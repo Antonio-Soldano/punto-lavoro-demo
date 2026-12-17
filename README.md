@@ -31,10 +31,11 @@ Le fasi sono in ordine. Si passa alla successiva solo dopo prove automatiche e p
 1. **Pronti a invitare**: sito attivo sulla rete privata, primi accessi di prova, verifica che gli invitati raggiungano solo il sito.
 2. **Demo pubblica**: questa pagina.
 3. **Prova con utenti invitati**: un piccolo gruppo usa la versione simulata e segnala difetti e idee.
-4. **Ricerca di annunci reali, senza CV**: annunci presi da fonti ufficiali, con un limite di ricerche per utente.
-5. **Caricamento del CV**: con consenso esplicito, cancellazione su richiesta e controllo dei file caricati.
-6. **Revisione del CV**: l'agente propone le modifiche, l'utente decide.
-7. **Apertura fuori dalla rete privata**: solo dopo che le fasi precedenti hanno superato tutte le verifiche.
+4. **Ricerca di annunci reali, senza CV**: annunci presi da fonti ufficiali, cioè raccoglitori di annunci e piattaforme di selezione che offrono un accesso per i programmi. Niente raccolta automatica dai siti che la vietano. Il sito usa un solo account per fonte e ogni persona può fare una ricerca al giorno. Ogni annuncio porta il nome della fonte e rimanda al suo sito per leggere tutto e candidarsi.
+5. **Più ricerche al giorno**: quando gli utenti crescono, chiedere alle fonti un limite più alto. Il sito non toglie visite alle fonti: porta le persone sul loro sito, ed è un progetto per sviluppare competenze.
+6. **Caricamento del CV**: con consenso esplicito, cancellazione su richiesta e controllo dei file caricati.
+7. **Revisione del CV**: l'agente propone le modifiche, l'utente decide.
+8. **Apertura fuori dalla rete privata**: solo dopo che le fasi precedenti hanno superato tutte le verifiche.
 
 ## Note
 
