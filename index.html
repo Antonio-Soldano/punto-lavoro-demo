@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-VLBZFpE0zRHV5zisCXVUp+zZT85zWSLkMhoFBHno4ms='; style-src 'sha256-2IDgTNN+L0UakHoY9tEHcKUfgp49Qsvu/aoGyGgA2J8='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6PgO6HfZGcv+ZSNtM4JaW+aOv5zaUCudpjc7xA2j0Qw='; style-src 'sha256-2IDgTNN+L0UakHoY9tEHcKUfgp49Qsvu/aoGyGgA2J8='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -384,8 +384,8 @@ h1[tabindex="-1"]:focus{outline:none}
     <form id="form" autocomplete="off">
       <div class="campo">
         <span class="et">CV</span>
-        <label class="drop" id="drop" for="cv"><span><b>Carica il CV</b><br><span class="muted">PDF o Word, oppure trascinalo qui</span></span><input type="file" id="cv" name="cv" accept=".pdf,.doc,.docx"></label>
-        <p id="cvinfo" class="muted nota">Il file resta nel tuo browser</p>
+        <div class="drop spento" id="cv-spento" aria-disabled="true"><span><b>Carica il CV</b><br><span class="muted">Nella demo pubblica il caricamento è disattivato</span></span></div>
+        <p class="muted nota">La ricerca di esempio usa solo i criteri qui sotto</p>
       </div>
       <div class="campo">
         <span class="et" id="et-reg">Regioni</span>
@@ -691,12 +691,6 @@ $('#pos-cv').addEventListener('click', e => {
 $('#dal-cv').addEventListener('change', e => { st.dalCv = e.target.checked; salva(); });
 
 // CV e RAL
-function leggiFile(f){ if (!f) return; cvNome = f.name; $('#cvinfo').textContent = `${f.name}, ${Math.max(1, Math.round(f.size / 1024))} KB: resta nel tuo browser`; disegnaPos(); notaCv(); }
-$('#cv').addEventListener('change', e => leggiFile(e.target.files[0]));
-const drop = $('#drop');
-['dragover','dragenter'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave','drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
-drop.addEventListener('drop', e => { e.preventDefault(); leggiFile(e.dataTransfer.files[0]); });
 const ralR = $('#ral'), ralN = $('#ral-num'), RAL_MIN = 20000, RAL_MAX = 150000;
 // 33000 -> "33.000": il punto separa le migliaia anche sotto i 10.000 (toLocaleString non lo fa)
 const migliaia = cifre => cifre.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -1266,7 +1260,7 @@ let utente = null;  // profilo dell'accesso con LinkedIn (demo)
 function notaCv(){
   $('#cv-nota').textContent = (utente ? `Ciao ${utente.nome}. ` : '') + (cvNome
     ? `Hai caricato «${cvNome}». Nella demo il file non viene letto: le proposte usano il CV di esempio qui sotto.`
-    : 'Nella demo le proposte usano un CV di esempio. Il CV caricato nell’Ufficio, in «Nuova ricerca», resta nel tuo browser e non viene letto.');
+    : 'Nella demo pubblica le proposte usano un CV di esempio: il caricamento del CV è disattivato.');
 }
 disegnaCv();
 
