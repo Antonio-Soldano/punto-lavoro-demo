@@ -19,11 +19,28 @@ Il sito non invia candidature e non chiede l'accesso ad altri account.
 La versione completa, privata e in prova con utenti invitati, ha:
 - parte server in Python;
 - accesso su invito con ruoli amministratore e utente, e codice a tempo dal telefono;
-- rete privata.
+- rete privata;
+- **valutazione degli annunci con LangGraph e Transformers**: un modello di somiglianza multilingue, che gira in locale, confronta ogni annuncio con i criteri della persona. Nel dubbio il voto non supera il 4 e dice perché; un annuncio con segnali d'allarme resta da parte finché una persona non lo controlla;
+- **pipeline CI/CD su GitHub Actions**: una modifica viene accettata solo se tutti i controlli sono verdi (versioni e impronte dei pacchetti, ricerca di dati personali e di segreti, prove automatiche e prove d'attacco).
+
+Queste parti stanno nella versione privata: la demo mostra l'interfaccia con dati di esempio.
 
 Ogni modifica passa da prove automatiche, prove nel browser e prove d'attacco. Il progetto ha un'analisi del rischio basata su un framework di minacce e controlli.
 
 Il progetto è sviluppato in vibe coding, cioè con programmazione assistita dall'IA (Claude Code).
+
+## Che cosa manca ancora, e arriverà
+
+Sono progettate o in costruzione nella versione privata, e arrivano nell'ordine del Piano di rilascio qui sotto, ognuna dopo prove automatiche e prove d'attacco superate:
+
+- **Il CV salvato nell'account**: si carica una volta e non a ogni accesso. Ogni versione modificata si salva, si vede in anteprima e si scarica; ogni candidatura ricorda quale versione del CV è stata inviata a quell'azienda.
+- **Le scelte salvate**: criteri, posizioni e candidature restano da un accesso all'altro, anche da un altro dispositivo.
+- **Domande sul CV vero**: ricavate dal CV caricato e dalle posizioni scelte, solo dove un annuncio chiede qualcosa che il CV non chiarisce.
+- **Posizioni proposte dal CV**: il sito ne suggerisce alcune a partire dal CV, e la persona le conferma o le corregge.
+- **Un secondo lettore degli annunci**: un modello generativo in locale e gratuito rilegge ogni annuncio per intero e segnala le richieste sospette. Può solo mettere da parte un annuncio: a rilasciarlo è sempre una persona.
+- **Preparazione al colloquio**: domande probabili per l'annuncio scelto e competenze che mancano più spesso negli annunci della persona.
+- **I tuoi dati**: scaricarli tutti e cancellare l'account con un tasto; i dati di chi non entra da 12 mesi si cancellano, con un avviso un mese prima.
+- **Copia in rete cifrata**: i dati si cifrano sul computer prima di uscire, con un ripristino provato.
 
 ## Piano di rilascio
 
