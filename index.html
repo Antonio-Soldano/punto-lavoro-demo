@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-580VOGZxiO1d3cxlczZDf9wNxBCAI3vhVfbiP95/Y2U='; style-src 'sha256-mnEHOBksoRE4JJU/gKUf7Op20t2V6DvYX/61RIVw2JY='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-ykFR350ViMWZQ5ReH3mfnilZ5zegzBKhiJQKYVpD3/E='; style-src 'sha256-0kT74HXEGe/pKPC3IQwX5QpvzLh8Klg06wpSRaQ1Vsc='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -464,6 +464,7 @@ nav a[aria-current=page]::before{opacity:1}
 .pagina-cv .esp span{font-size:9pt;color:#5b687d}
 .pagina-cv ul{margin:3pt 0 0;padding-left:14pt}
 .pagina-cv li+li{margin-top:1.5pt}
+.pagina-cv .consenso{margin-top:16pt;padding-top:5pt;border-top:.75pt solid #cbd4e0;font-size:8pt;line-height:1.4;color:#4a5568}
 @media(max-width:600px){
   .dlg-cv{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
   .ac-tavolo{padding:12px}
@@ -1525,11 +1526,14 @@ function nomeFile(){
   const {o, n} = contaCv();
   return (n ? `CV ${CV.nome} - ${o.az}` : `CV ${CV.nome}`).replace(/[\\/:*?"<>|\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim() || 'CV';
 }
+// in fondo a ogni CV che esce dal sito, la frase del consenso al trattamento dei dati personali (regola dell'utente, 20/12)
+const CONSENSO = 'Autorizzo il trattamento dei dati personali contenuti nel mio curriculum vitae ai sensi del D.Lgs. 196/2003 e del Regolamento UE 2016/679 (GDPR).';
 function paginaCv(dest){
   const f = $('#foglio').cloneNode(true);
   f.querySelectorAll('.nr').forEach(x => x.remove());
   f.querySelectorAll('.slot').forEach(s => s.replaceWith(s.textContent));
-  dest.replaceChildren(...f.childNodes);
+  const c = document.createElement('p'); c.className = 'consenso'; c.textContent = CONSENSO;
+  dest.replaceChildren(...f.childNodes, c);
 }
 // gira alla fine di disegnaFoglio e all'inizio di avviaRevisione: riga del file, barra in fondo, tasti e pagina da stampare
 function aggiornaFile(){
