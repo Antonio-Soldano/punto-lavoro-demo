@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-8VYNLj7SZccuQ/vV6bkBW8ZuosnLHX7nxwy3DqTbXCI='; style-src 'sha256-nzyn5D6Ge1ls/9w5AQlTWmx+v1+lGFxPxfDq+2gkXwE='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-580VOGZxiO1d3cxlczZDf9wNxBCAI3vhVfbiP95/Y2U='; style-src 'sha256-mnEHOBksoRE4JJU/gKUf7Op20t2V6DvYX/61RIVw2JY='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -434,6 +434,50 @@ nav a[aria-current=page]::before{opacity:1}
 .vista-testa{align-items:flex-start}
 /* B · nel registro, «Nuovo annuncio per te» (e «Serve il tuo ok» nella demo completa) nel colore principale, non in rosso */
 .pt.decide{background:var(--pri)}
+/* L-012 · anteprima del CV e «Salva in PDF» (demo): la pagina del file è la stessa nell'anteprima e nella stampa */
+/* colonna del CV e barra in fondo alle proposte */
+.foglio-testa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:6px}
+.foglio-testa .h-sez{margin:0}
+.cv-az{display:flex;flex-wrap:wrap;gap:8px}
+.cv-file{margin-bottom:10px}
+.cv-fine{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.cv-fine p{flex:1 1 220px;font-size:14px;color:var(--ink2)}
+@media(min-width:1101px) and (min-height:760px){.cv-fine{display:none}}
+@media(pointer:coarse){.cv-az .btn,.ac-az .btn{min-height:44px}}
+/* la finestra dell'anteprima e la pagina del file: sempre bianca con testo scuro, anche nel tema scuro */
+.dlg-cv{width:min(880px,calc(100vw - 32px));max-width:none}
+.dlg-cv .dlg-testa{flex-wrap:wrap;z-index:1}
+.dlg-cv .dlg-testa>div:first-child{flex:1 1 240px}
+.ac-az{display:flex;gap:8px;align-items:center;flex:none}
+.ac-tavolo{background:var(--sub);padding:24px}
+.dlg-cv .dlg-piede{padding-top:14px}
+.dlg-cv .dlg-piede p+p{margin-top:4px}
+.pagina-cv{color-scheme:light;width:100%;max-width:210mm;margin:0 auto;aspect-ratio:210/297;padding:18mm 20mm;background:#fff;color:#0f1e33;font-size:10pt;line-height:1.5;box-shadow:0 1px 2px rgb(15 30 51/.06),0 12px 32px rgb(15 30 51/.12)}
+@media(prefers-color-scheme:dark){.pagina-cv{box-shadow:0 1px 3px rgb(0 0 0/.4),0 16px 40px rgb(0 0 0/.45)}}
+.pagina-cv:focus-visible{outline:2px solid var(--pri);outline-offset:4px}
+.pagina-cv h3{font-size:20pt;font-weight:600;letter-spacing:-.01em;line-height:1.15;color:#0f1e33}
+.pagina-cv .ruolo{margin-top:2pt;font-size:11.5pt;font-weight:500;color:#0e6b74}
+.pagina-cv .contatti{margin-top:2pt;font-size:9pt;color:#5b687d}
+.pagina-cv h4{margin:14pt 0 4pt;padding-bottom:3pt;border-bottom:.75pt solid #cbd4e0;font-size:11pt;font-weight:600;color:#0e6b74}
+.pagina-cv .esp{margin-top:7pt;break-inside:avoid}
+.pagina-cv .esp b{font-weight:600}
+.pagina-cv .esp span{font-size:9pt;color:#5b687d}
+.pagina-cv ul{margin:3pt 0 0;padding-left:14pt}
+.pagina-cv li+li{margin-top:1.5pt}
+@media(max-width:600px){
+  .dlg-cv{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+  .ac-tavolo{padding:12px}
+  .pagina-cv{aspect-ratio:auto;padding:24px 20px;font-size:14px}
+  .pagina-cv h3{font-size:24px}
+}
+/* la stampa: nel Profilo esce solo la pagina del file, in A4, senza intestazioni del browser */
+#cv-stampa{display:none}
+@page cv{size:A4;margin:0}
+@media print{
+  body:has(#v-profilo:not([hidden])){display:block;min-height:0;background:#fff;color-scheme:light}
+  body:has(#v-profilo:not([hidden]))>:not(#cv-stampa){display:none!important}
+  body:has(#v-profilo:not([hidden])) #cv-stampa{display:block;page:cv;max-width:none;aspect-ratio:auto;box-shadow:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -571,11 +615,20 @@ nav a[aria-current=page]::before{opacity:1}
       <p id="cv-annuncio" class="sr" role="status"></p>
       <p id="cv-nota" class="muted"></p>
       <div class="cv-griglia">
-        <section aria-labelledby="t-foglio"><h3 class="h-sez" id="t-foglio">Il CV</h3><div class="foglio" id="foglio"></div></section>
+        <section aria-labelledby="t-foglio">
+          <div class="foglio-testa"><h3 class="h-sez" id="t-foglio">Il CV</h3>
+            <div class="cv-az"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf">Salva in PDF</button></div></div>
+          <p class="muted cv-file" id="cv-file"></p>
+          <div class="foglio" id="foglio"></div>
+        </section>
         <section aria-labelledby="t-prop">
           <h3 class="h-sez" id="t-prop">Proposte di modifica</h3>
           <div class="punteggio" id="cv-punti"></div>
           <div class="proposte" id="proposte"></div>
+          <div class="cv-fine" id="cv-fine" hidden>
+            <p id="cv-fine-t"></p>
+            <div class="cv-az"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo pri" data-cv="pdf">Salva in PDF</button></div>
+          </div>
           <div class="limiti"><h3>Cosa non fa il CV Reviewer</h3><ul>
             <li>Non inventa esperienze, titoli o date: se a una domanda rispondi no, la modifica non viene proposta.</li>
             <li>Non cambia il CV da solo: ogni modifica la decidi tu.</li>
@@ -593,6 +646,14 @@ nav a[aria-current=page]::before{opacity:1}
   <div class="dlg-corpo sc-griglia" id="sc-corpo"></div>
   <p class="muted dlg-piede" id="sc-piede">Dati di esempio: aziende e numeri sono inventati.</p>
 </dialog>
+
+<dialog id="anteprima-cv" class="dlg dlg-cv" aria-labelledby="ac-titolo" aria-describedby="ac-sotto">
+  <div class="dlg-testa"><div><h2 id="ac-titolo">Anteprima del CV</h2><p id="ac-sotto"></p></div>
+    <div class="ac-az"><button type="button" class="btn piccolo pri" data-cv="pdf">Salva in PDF</button><button type="button" class="btn piccolo" data-chiudi aria-label="Chiudi l’anteprima">Chiudi</button></div></div>
+  <div class="ac-tavolo"><article class="pagina-cv" id="ac-pagina" tabindex="0" aria-label="CV di esempio"></article></div>
+  <div class="muted dlg-piede"><p>Il file contiene solo le modifiche che hai accettato. «Salva in PDF» apre la finestra di stampa del browser: come destinazione scegli «Salva come PDF».</p><p id="ac-nome"></p></div>
+</dialog>
+<div class="pagina-cv" id="cv-stampa"></div>
 
 <footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1.</div></footer>
 
@@ -1328,6 +1389,7 @@ function disegnaFoglio(){
     if (i >= 0) el.insertAdjacentHTML('beforeend', `<span class="nr${sc === 'si' ? ' ok' : ''}" aria-hidden="true">${i + 1}</span>`);
     el.classList.toggle('ok', sc === 'si');
   }
+  aggiornaFile();
 }
 function disegnaPunti(){
   const o = OFFERTE[offerta], fatta = avviate.has(offerta);
@@ -1375,6 +1437,7 @@ async function avviaRevisione(){
   if (inCorso || avviate.has(offerta)) return;
   inCorso = true; const o = OFFERTE[offerta], qui = offerta;
   $('#cv-avvia').disabled = true; $('#cv-offerta').disabled = true;
+  aggiornaFile();                                    // «Revisione in corso» e tasti dell'anteprima spenti fino alla fine
   const li = [...document.querySelectorAll('#passi-cv li')];
   for (let i = 0; i < li.length; i++){
     li[i].className = 'ora'; statoCv('lavoro', `${PASSI_CV[i]}…`);
@@ -1433,6 +1496,100 @@ $('#domande').addEventListener('click', e => {
   disegnaDomande();
   if (!inCorso) disegnaCv();                         // a revisione in corso le proposte si ridisegnano alla fine, già con le risposte
   $(`#domande button[data-id="${id}"][data-r="${r}"]`).focus();
+});
+// ------------------------------------------------ anteprima del CV e «Salva in PDF» (demo)
+// La pagina del file è il foglio di lavoro senza i numeri delle proposte e senza segni. Si copia da #foglio come nodi:
+// i testi del CV restano testo e non passano mai da una stringa HTML. Il PDF lo fa la stampa del browser, con le regole
+// di stampa di stile.css che mostrano solo #cv-stampa: nessun file creato nel codice, nessuna rete.
+function contaCv(){
+  const o = OFFERTE[offerta], fatta = avviate.has(offerta);
+  const vive = o.proposte.map((p, i) => i).filter(i => !ritirata(o.proposte[i]));     // quelle ritirate da un «no» non contano
+  return {o, fatta, n: fatta ? vive.filter(i => scelte[chiave(i)] === 'si').length : 0, d: vive.filter(i => !scelte[chiave(i)]).length};
+}
+function accettate(n){ return `${n} ${n === 1 ? 'modifica accettata' : 'modifiche accettate'}`; }
+function rigaFile(){
+  if (inCorso) return 'Revisione in corso: il CV si aggiorna alla fine.';
+  const {o, fatta, n, d} = contaCv();
+  if (!fatta) return `Nel file: il CV di partenza. Avvia la revisione per adattarlo a ${o.az}.`;
+  return (n ? `Nel file: ${accettate(n)} per ${o.az}.` : `Nel file: il CV di partenza, nessuna modifica accettata per ${o.az}.`)
+    + (d === 0 ? '' : d === 1 ? ' Quella ancora da decidere non entra.' : ` Le ${d} ancora da decidere non entrano.`);
+}
+function sottoAnteprima(){
+  const {o, fatta, n} = contaCv();
+  return !fatta ? `CV di partenza: la revisione per ${o.az} non è ancora avviata`
+    : n ? `Per ${o.az}, ${o.pos}: ${accettate(n)}` : `CV di partenza: nessuna modifica accettata per ${o.az}`;
+}
+// Chrome propone come nome del file il titolo della pagina: via i caratteri che un nome di file non accetta
+// (\ / : * ? " < > |) e quelli di controllo o invisibili, poi gli spazi doppi e i punti in fondo
+function nomeFile(){
+  const {o, n} = contaCv();
+  return (n ? `CV ${CV.nome} - ${o.az}` : `CV ${CV.nome}`).replace(/[\\/:*?"<>|\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim() || 'CV';
+}
+function paginaCv(dest){
+  const f = $('#foglio').cloneNode(true);
+  f.querySelectorAll('.nr').forEach(x => x.remove());
+  f.querySelectorAll('.slot').forEach(s => s.replaceWith(s.textContent));
+  dest.replaceChildren(...f.childNodes);
+}
+// gira alla fine di disegnaFoglio e all'inizio di avviaRevisione: riga del file, barra in fondo, tasti e pagina da stampare
+function aggiornaFile(){
+  const t = rigaFile();
+  $('#cv-file').textContent = t; $('#cv-fine-t').textContent = t;
+  $('#cv-fine').hidden = inCorso || !avviate.has(offerta);
+  document.querySelectorAll('button[data-cv]').forEach(b => { b.disabled = inCorso; });
+  paginaCv($('#cv-stampa'));
+}
+let apertaDa = null, titoloDaRimettere = false;
+function apriAnteprima(da){
+  const d = $('#anteprima-cv');
+  if (inCorso) return;
+  $('#ac-sotto').textContent = sottoAnteprima();
+  paginaCv($('#ac-pagina'));
+  $('#ac-pagina').setAttribute('aria-label', `CV di ${CV.nome}`);
+  $('#ac-nome').textContent = `Nome proposto per il file: ${nomeFile()}.pdf`;
+  apertaDa = da;
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+  d.querySelector('[data-cv=pdf]').focus();
+}
+function salvaPdf(){
+  if (inCorso) return;
+  paginaCv($('#cv-stampa'));
+  document.title = nomeFile();
+  window.print();
+  rimettiTitoloDopo();
+}
+// su Android print() torna subito: il titolo si rimette al primo tocco o tasto dopo, quando la stampa ha già letto il nome
+function rimettiTitolo(){ titoloDaRimettere = false; document.removeEventListener('pointerdown', rimettiTitolo, true); document.removeEventListener('keydown', rimettiTitolo, true); titolo(); }
+function rimettiTitoloDopo(){
+  if (titoloDaRimettere) return;
+  titoloDaRimettere = true;
+  document.addEventListener('pointerdown', rimettiTitolo, true); document.addEventListener('keydown', rimettiTitolo, true);
+}
+// Ctrl+P o la voce Stampa del browser nel Profilo: stessa pagina e stesso nome del file di «Salva in PDF»
+addEventListener('beforeprint', () => {
+  if (vista !== 'profilo') return;
+  paginaCv($('#cv-stampa'));
+  document.title = nomeFile();
+  rimettiTitoloDopo();
+});
+// se l'indirizzo cambia con l'anteprima aperta (Indietro, un collegamento, #cv-<altra offerta>) la finestra si chiude
+// e il titolo torna quello della sezione; questo ascoltatore viene prima di mostraVista, che poi mostra la sezione nuova
+addEventListener('hashchange', () => {
+  const d = $('#anteprima-cv');
+  if (d.open) d.close();
+  if (titoloDaRimettere) rimettiTitolo();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-cv]'); if (!b || b.disabled) return;
+  if (b.dataset.cv === 'anteprima') apriAnteprima(b); else if (b.dataset.cv === 'pdf') salvaPdf();
+});
+$('#anteprima-cv').addEventListener('close', () => { if (apertaDa && apertaDa.isConnected) apertaDa.focus(); apertaDa = null; });
+// il fuoco gira dentro la finestra: dopo l'ultimo elemento torna al primo, e al contrario con Maiuscolo+Tab
+$('#anteprima-cv').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const f = [...e.currentTarget.querySelectorAll('button:not(:disabled),[tabindex="0"]')], i = f.indexOf(document.activeElement);
+  if (e.shiftKey ? i <= 0 : i === f.length - 1){ e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
 });
 let utente = null;                                   // chi è dentro: lo dice il server (nella demo senza server non c'è nessun account)
 function notaCv(){
