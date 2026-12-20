@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-hC6y6WcMOO9yDd+oPL+on3XtfIi+UN2EHt+dSe512Rg='; style-src 'sha256-heUUhMaLB7Fx5q6Rt0VKruMxSEHDpoFedKVvjJHJn7Q='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-Z9enYv/dOJ4KdPdlTYjWjUfH0lP+FYVZyc19i5jzvY4='; style-src 'sha256-BW+wozpcZzDM6J9XUMdDIgRZvRmYptFcZVjkQPAxE8I='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -593,6 +593,8 @@ nav a[aria-current=page]::before{opacity:1}
 .prep-fonte{color:var(--ink2);font-size:13px}
 .prep-domande .prep-fonte{display:block}
 .sc-griglia .prep li p{margin-top:2px;font-size:14px;color:var(--ink2)}
+/* correzione 1: l'avviso sopra l'esempio mostrato a un'altra candidatura, con i colori della striscia */
+.sc-griglia .prep p.prep-avviso{margin:4px 0 10px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--pri) 40%,var(--line));border-radius:10px;background:var(--pri-bg);font-size:14px;font-weight:500;color:var(--ink)}
 /* Il tuo CV: il CV di base in una colonna; la striscia della candidatura che stai preparando */
 .pf-base{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .pf-parte h2{font-size:20px}
@@ -1175,14 +1177,18 @@ const piatto = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // un elemento con i suoi figli: le stringhe entrano come nodi di testo
 function crea(tag, classe, ...figli){ const e = nodo(tag, classe); e.append(...figli.filter(f => f !== null && f !== undefined && f !== false && f !== '')); return e; }
 function tastoI(testo, classe, az, i, nome){ const b = crea('button', classe, testo); b.type = 'button'; b.dataset.az = az; b.dataset.i = i; if (nome) b.setAttribute('aria-label', nome); return b; }
-// «Preparati al colloquio» (C25–C28): un esempio scritto a mano, solo per Nivra Insurtech, coerente con il CV inviato a Nivra
+// «Preparati al colloquio» (C25–C28): un esempio scritto a mano per Nivra Insurtech, coerente con il CV inviato a Nivra
 // (fisso: CV di esempio con le modifiche PROFILO_ICT e ISO) e con l'annuncio. Le frasi dopo «Dall’annuncio:» sono compiti e
 // requisiti della scheda di Nivra; i punti citano righe del CV di esempio (CV.slot). Niente DORA né audit tra le cose fatte.
+// Correzione 1: ogni altra candidatura in «Colloquio» (e Nivra rimandata con un altro CV) mostra lo stesso esempio, dagli stessi
+// testi qui sotto, con l'avviso al posto della riga grigia e le fonti che dicono di quale annuncio sono.
 const PREP = {
   passo:'Preparati con le domande probabili e i punti del CV da raccontare.',
   passoScheda:'Preparati con le domande probabili e i punti del CV da raccontare: sono qui sotto.',
   grigia:'Esempio scritto a mano per la demo. Nel sito vero lo preparerà un modello in locale, sul computer del sito, a partire dal CV che hai inviato e dall’annuncio.',
-  apertura:'Domande, punti e requisiti vengono dall’annuncio di Nivra Insurtech e dal CV che hai inviato il 10/12. Rispondi con ciò che hai fatto davvero.',
+  avviso:'Nella demo c’è un solo esempio di preparazione, quello scritto per Nivra Insurtech: qui lo vedi uguale, non adattato a questa candidatura. Nel sito vero un modello in locale la scriverà per ogni colloquio, dall’annuncio e dal CV che hai inviato.',
+  apertura: altri => `Domande, punti e requisiti vengono dall’annuncio di Nivra Insurtech e dal CV che ${altri ? 'le ' : ''}hai inviato il 10/12. Rispondi con ciò che hai fatto davvero.`,
+  fonte: altri => `Dall’annuncio${altri ? ' di Nivra Insurtech' : ''}`,
   domande:[
     ['Come imposti l’analisi dei rischi ICT di un servizio affidato a un fornitore esterno?', 'Mappare i rischi ICT dei processi'],
     ['Che parte hai avuto nei test di continuità operativa? Che cosa non ha funzionato, e come l’avete gestito?', 'Seguire i test di continuità operativa'],
@@ -1202,8 +1208,10 @@ const PREP = {
     ['Conoscenza della ISO/IEC 27001', '(coperto solo in parte)', 'Nel CV inviato c’è come «conoscenza della norma», non come certificazione né come progetto. Se te lo chiedono, resta su quella misura: che cosa conosci della norma, senza dire di averla applicata.'],
   ],
 };
-const conPrep = r => r.az === 'Nivra Insurtech' && r.stato === 'colloquio';
-const prossimo = r => r.stato === 'rifiutata' ? '' : conPrep(r) ? PREP.passo : PASSO_C[r.stato] || '';
+// la preparazione c'è per ogni candidatura in «Colloquio»; con i testi propri (senza l'avviso) solo per Nivra Insurtech con il CV inviato fisso
+const conPrep = r => r.stato === 'colloquio';
+const prepNivraFisso = r => conPrep(r) && r.az === 'Nivra Insurtech' && !!r.fisso;
+const prossimo = r => r.stato === 'rifiutata' ? '' : prepNivraFisso(r) ? PREP.passo : PASSO_C[r.stato] || '';
 const cvInviato = r => r.cv ? `adattato, ${accettate(r.cv)}` : 'di base';
 // dentro ogni stato la più recente in alto: prima quelle segnate adesso, l'ultima segnata per prima
 const quando = r => r.ora ? 1e5 + (r.seq || 0) : (([g, m]) => (Number(m) || 0) * 100 + (Number(g) || 0))(String(r.data).split('/'));
@@ -1493,21 +1501,22 @@ function partiCandidatura(r, i, d){
   sel.id = 'sc-stato'; sel.name = 'stato'; sel.dataset.i = i; lab.htmlFor = 'sc-stato';
   for (const s of FILTRI_C.slice(1)) sel.add(new Option(STATO_C[s], s, false, s === r.stato));
   sel.add(new Option('Non inviata: torna tra i nuovi annunci', 'nuovo'));
-  const passo = r.stato === 'rifiutata' ? '' : conPrep(r) ? PREP.passoScheda : PASSO_C[r.stato];
+  const passo = r.stato === 'rifiutata' ? '' : prepNivraFisso(r) ? PREP.passoScheda : PASSO_C[r.stato];
   const dl = coppie([['Inviata', dataLunga(r)], ['Canale', d.canale],
     ['CV inviato', r.cv ? `Adattato per questa offerta: ${accettate(r.cv)}` : 'Di base: nessuna modifica per questa offerta'],
     ['Ultimo aggiornamento', r.nota || d.ultimo], ...(passo ? [['Prossimo passo', passo]] : [])]);
   dl.prepend(crea('dt', '', lab), crea('dd', '', sel));
   return [dl, r.fisso && crea('div', 'az', tastoI('Vedi il CV inviato', 'btn', 'cv-inviato', i))];
 }
-// la preparazione al colloquio di Nivra Insurtech: si legge soltanto, nessun comando; il titolo prende il fuoco dal pulsante della riga
-function prepNivra(){
+// la preparazione al colloquio di Nivra Insurtech: si legge soltanto, nessun comando; il titolo prende il fuoco dal pulsante della riga.
+// `altri`: la stessa preparazione mostrata a un'altra candidatura (correzione 1): avviso al posto della riga grigia, fonti con il nome di Nivra
+function prepNivra(altri){
   const h = crea('h3', 'prep-titolo', 'Preparati al colloquio', ' ', crea('span', 'pill prep-es', 'Esempio'));
   h.id = 'sc-prep'; h.tabIndex = -1;
-  const domande = crea('ol', 'prep-domande', ...PREP.domande.map(([q, f]) => crea('li', '', q, ' ', crea('span', 'prep-fonte', `Dall’annuncio: «${f}».`))));
+  const domande = crea('ol', 'prep-domande', ...PREP.domande.map(([q, f]) => crea('li', '', q, ' ', crea('span', 'prep-fonte', `${PREP.fonte(altri)}: «${f}».`))));
   const punti = crea('ul', 'prep-punti', ...PREP.punti.map(([id, c]) => crea('li', '', crea('b', '', `«${CV.slot[id]}»`), ' ', crea('span', 'prep-fonte', `· ${SEZIONE[id]}`), crea('p', '', c))));
   const requisiti = crea('ul', 'prep-punti', ...PREP.requisiti.map(([t, agg, c]) => crea('li', '', crea('b', '', t), agg && ' ', agg && crea('span', 'prep-fonte', agg), crea('p', '', c))));
-  return crea('section', 'prep sc-largo', h, crea('p', 'muted', PREP.grigia), crea('p', '', PREP.apertura),
+  return crea('section', 'prep sc-largo', h, altri ? crea('p', 'prep-avviso', PREP.avviso) : crea('p', 'muted', PREP.grigia), crea('p', '', PREP.apertura(altri)),
     crea('h4', '', 'Domande che potrebbero farti'), domande, crea('h4', '', 'Punti del tuo CV da saper raccontare'), punti,
     crea('h4', '', 'Requisiti che il CV non copre'), requisiti);
 }
@@ -1530,7 +1539,7 @@ function apriScheda(i, modo = '', da){
   const ral = crea('section', 'sc-ral', crea('h3', '', d.ral ? 'RAL' : 'Compenso'), crea('p', 'cifra', pagaScheda(d)), crea('p', 'muted', d.fonteRal), crea('p', '', confronto));
   const c = crea('section', dentro ? 'sc-largo' : '', crea('h3', '', 'Candidatura'), ...(dentro ? partiCandidatura(r, i, d) : trePassi(r, i, d)));
   c.id = 'sc-cand';
-  $('#sc-corpo').replaceChildren(...(dentro ? [c, conPrep(r) && prepNivra(), azienda, posizione, ral] : [azienda, posizione, ral, c]).filter(Boolean));
+  $('#sc-corpo').replaceChildren(...(dentro ? [c, conPrep(r) && prepNivra(!prepNivraFisso(r)), azienda, posizione, ral] : [azienda, posizione, ral, c]).filter(Boolean));
   if (!d$.open){
     const box = da && da.closest('#cand-elenco, #nuovi');
     ritorno = box ? {el: da, sel: `#${box.id} button[data-az="${da.dataset.az}"][data-i="${i}"]`} : null;
@@ -1543,7 +1552,9 @@ function apriScheda(i, modo = '', da){
   else if (modo === 'stato') $('#sc-stato')?.focus();
   else if (modo === 'prep'){ const h = $('#sc-prep'); if (h){ h.scrollIntoView({block:'start'}); h.focus({preventScroll:true}); } }
 }
-$('#scheda').addEventListener('close', () => {
+$('#scheda').addEventListener('close', e => {
+  // l'evento arriva dopo: se intanto la scheda si è riaperta per un'altra riga, il ritorno è di quella e resta per la sua chiusura
+  if (e.target.open) return;
   const r = ritorno; ritorno = null; if (!r) return;
   const b = r.el.isConnected ? r.el : $(r.sel);
   if (b && b.getClientRects().length) b.focus();
@@ -1556,9 +1567,13 @@ function vaiA(h){
 $('#sc-corpo').addEventListener('change', e => {
   if (e.target.id !== 'sc-stato') return;
   const i = +e.target.dataset.i; if (!cand[i]) return;
+  const d$ = $('#scheda'), c$ = $('#sc-corpo'), y = [d$.scrollTop, c$.scrollTop];
   if (daElenco(e.target.value)) cambiaStato(i, e.target.value);        // un valore non previsto è rifiutato: lo stato resta quello di prima
   apriScheda(i);
-  ($('#sc-stato') || $('#sc-cand [data-az="inviata"]'))?.focus();
+  // ancora inviata: la parte «Preparati al colloquio» può comparire o sparire, ma la scheda non scorre e il fuoco resta sull'elenco
+  const sel = $('#sc-stato');
+  if (sel){ d$.scrollTop = y[0]; c$.scrollTop = y[1]; sel.focus({preventScroll:true}); }
+  else $('#sc-cand [data-az="inviata"]')?.focus();
 });
 $('#sc-corpo').addEventListener('click', e => {
   const b = e.target.closest('button[data-az][data-i]'); if (!b) return;
