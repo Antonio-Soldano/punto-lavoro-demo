@@ -8,9 +8,11 @@ Questa è la **versione dimostrativa**: una sola pagina, senza accesso e senza s
 
 ## Che cosa si vede
 
-- **Ufficio**: i criteri di ricerca (posizioni, regioni e città, contratto, RAL minima), i numeri della ricerca e i nuovi annunci che hanno passato i controlli. Da qui decidi: ti candidi tu, sul sito dell'azienda, e segni la candidatura come inviata; oppure scarti l'annuncio.
-- **Candidature**: le candidature inviate, con lo stato di ognuna, gli esiti e la scheda dell'azienda.
-- **Profilo**: il CV, le domande sui punti che il CV non chiarisce e le modifiche proposte per ogni offerta, da accettare o rifiutare. Il riquadro **«Caratteristiche essenziali del CV»** segnala ciò che manca (per esempio la foto o il telefono) e propone le aggiunte, così il CV di esempio diventa completo. L'**anteprima del CV** mostra il foglio A4 con le sole modifiche e aggiunte accettate, e in fondo al foglio la frase del consenso al trattamento dei dati personali. Nella demo il caricamento è disattivato, i campi da scrivere sono bloccati, «Salva in PDF» è spento e si lavora su un CV di esempio, di una persona inventata.
+Il menù segue i passi di chi cerca lavoro: **1 Cerca lavoro · 2 Il tuo CV · 3 Candidature**.
+
+- **Cerca lavoro**: i criteri di ricerca (posizioni, regioni e città, contratto, RAL minima) e i nuovi annunci che hanno passato i controlli. Per ogni annuncio, **«Prepara la candidatura»** apre tre passi: adatta il CV a questa offerta, candidati tu sul sito dell'azienda, segna la candidatura come inviata. Oppure scarti l'annuncio.
+- **Il tuo CV**: il CV di base e la sua revisione per l'offerta scelta, con le sole domande che quell'annuncio pone e le modifiche proposte, da accettare o rifiutare. Il riquadro **«Caratteristiche essenziali del CV»** segnala ciò che manca (per esempio la foto o il telefono) e propone le aggiunte, così il CV di esempio diventa completo. L'**anteprima del CV** mostra il foglio A4 con le sole modifiche e aggiunte accettate, e in fondo al foglio la frase del consenso al trattamento dei dati personali. Nella demo il caricamento è disattivato, i campi da scrivere sono bloccati, «Salva in PDF» è spento e si lavora su un CV di esempio, di una persona inventata.
+- **Candidature**: il riepilogo delle candidature inviate, in corso e chiuse, con il CV inviato, lo stato (in attesa di risposta, colloquio, offerta, rifiutata) e il prossimo passo. Per una candidatura di esempio c'è **«Preparati al colloquio»**: domande probabili ricavate dall'annuncio, punti del CV da saper raccontare e requisiti che il CV non copre. È un esempio scritto a mano: nel sito vero lo preparerà un modello in locale.
 
 Il sito non invia candidature e non chiede l'accesso ad altri account.
 
@@ -38,7 +40,7 @@ Sono progettate o in costruzione nella versione privata, e arrivano nell'ordine 
 - **Domande sul CV vero**: ricavate dal CV caricato e dalle posizioni scelte, solo dove un annuncio chiede qualcosa che il CV non chiarisce.
 - **Posizioni proposte dal CV**: il sito ne suggerisce alcune a partire dal CV, e la persona le conferma o le corregge.
 - **Un secondo lettore degli annunci**: un modello generativo in locale e gratuito rilegge ogni annuncio per intero e segnala le richieste sospette. Può solo mettere da parte un annuncio: a rilasciarlo è sempre una persona.
-- **Preparazione al colloquio**: domande probabili per l'annuncio scelto e competenze che mancano più spesso negli annunci della persona.
+- **Preparazione al colloquio per ogni candidatura**: domande probabili per l'annuncio scelto, scritte da un modello in locale (nella demo c'è un solo esempio, scritto a mano), e competenze che mancano più spesso negli annunci della persona.
 - **I tuoi dati**: scaricarli tutti e cancellare l'account con un tasto; i dati di chi non entra da 12 mesi si cancellano, con un avviso un mese prima.
 - **Copia in rete cifrata**: i dati si cifrano sul computer prima di uscire, con un ripristino provato.
 

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-4MhNQOV3sQ0NR1+m4Z/+Rdp2eNFBL6W5z5jmTdWT47s='; style-src 'sha256-BBpvqhWJQ3n9Bb73NUuXo/FOXxliXVX+Mso9BE/CG5o='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-hC6y6WcMOO9yDd+oPL+on3XtfIi+UN2EHt+dSe512Rg='; style-src 'sha256-heUUhMaLB7Fx5q6Rt0VKruMxSEHDpoFedKVvjJHJn7Q='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -442,7 +442,7 @@ nav a[aria-current=page]::before{opacity:1}
 .cv-file{margin-bottom:10px}
 .cv-fine{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
 .cv-fine p{flex:1 1 220px;font-size:14px;color:var(--ink2)}
-@media(min-width:1101px) and (min-height:760px){.cv-fine{display:none}}
+/* L-013 · il riquadro di fine si vede anche sugli schermi larghi: porta «Torna alla candidatura» */
 @media(pointer:coarse){.cv-az .btn,.ac-az .btn{min-height:44px}}
 /* aggiunta 2 · «Salva in PDF» spento: si vede, non nel colore principale, e il testo resta leggibile (contrasto almeno 4,5, niente opacità) */
 .btn[data-cv=pdf]:disabled{opacity:1;background:var(--sub);border-color:var(--line);color:var(--muted)}
@@ -472,6 +472,12 @@ nav a[aria-current=page]::before{opacity:1}
 .ess-campo input[readonly]{background:var(--sub);border-color:var(--line);color:var(--ink2);cursor:default}
 .ess-perche{margin-bottom:8px}
 @media(pointer:coarse){.ess-campo input{min-height:44px}}
+/* R4, ritocchi del 20/12: nel tema scuro il fondo del campo bloccato si stacca da quello della scheda (ΔL* 8,2 invece di 3,9);
+   nel chiaro resta quello di --sub. Solo i campi bloccati: --sub serve anche ad altri elementi e non cambia */
+.ess-campo input[readonly]{background:light-dark(#eef2f6,#222c3b);border-color:light-dark(#e0e6ee,#344158)}
+/* R2, ritocchi del 20/12: sul telefono la testa della scheda è una riga di testo, non una fila di blocchi; così
+   «· Contatti, facoltativa» va a capo tra le parole e nessuna riga comincia con il punto (il punto resta nel testo) */
+@media(max-width:600px){#ess-prop .prop-testa{display:block}#ess-prop .prop-testa span{margin-left:8px}}
 /* aggiunta 2 · le aggiunte nel foglio di lavoro: fondo verde come le modifiche accettate; la foto rotonda con un anello verde */
 .foglio .agg:not(.foto){border-radius:3px;background:var(--ok-bg);box-shadow:0 0 0 3px var(--ok-bg)}
 .foglio .foto{float:left;margin:2px 16px 8px 0;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--d-ok)}
@@ -514,8 +520,9 @@ nav a[aria-current=page]::before{opacity:1}
   .pagina-cv h3{font-size:24px}
   .pagina-cv .foto{margin:0 14px 8px 0}
   .pagina-cv .foto .ritratto{width:56px;height:56px}
+  .pagina-cv .contatti{display:flow-root}            /* R1, ritocchi del 20/12: la riga dei contatti resta tutta accanto alla foto */
 }
-/* la stampa: nel Profilo esce solo la pagina del file, in A4, senza intestazioni del browser */
+/* la stampa: in Il tuo CV esce solo la pagina del file, in A4, senza intestazioni del browser */
 #cv-stampa{display:none}
 @page cv{size:A4;margin:0}
 @media print{
@@ -524,6 +531,77 @@ nav a[aria-current=page]::before{opacity:1}
   body:has(#v-profilo:not([hidden])) #cv-stampa{display:flex;min-height:296mm;page:cv;max-width:none;aspect-ratio:auto;box-shadow:none}
   body:has(#v-profilo:not([hidden])) #cv-stampa .foto .ritratto{width:20mm;height:20mm}
 }
+/* ---- L-013 · il percorso cerca → adatta il CV → candidati → segui (demo) */
+/* il menù nell'ordine dei passi: un numero in un cerchio prima di ogni voce; la voce fuori dai passi (demo completa) è staccata, senza numero */
+.menu-passi a{grid-template-columns:auto auto;column-gap:8px;row-gap:0;align-items:center}
+.menu-passi a::after{grid-column:2}
+.nr-passo{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);font-size:12px;font-weight:600;line-height:1;color:var(--ink2);font-variant-numeric:tabular-nums}
+.menu-passi a[aria-current=page] .nr-passo{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.menu-passi a.fuori-passi{grid-template-columns:auto;margin-left:10px;box-shadow:inset 1px 0 0 var(--line)}
+.menu-passi a.fuori-passi::after{grid-column:1}
+/* Candidature: una riga per candidatura, su tre righe di testo */
+.cand-blocco .cerca-riga{margin-top:0}
+.cand-gruppo{margin:18px 0 0;color:var(--muted);font-size:13px;font-weight:600;text-transform:none}
+.cand-lista{list-style:none;margin:6px 0 0;padding:0}
+.cand{padding:14px 0;border-top:1px solid var(--line);font-size:14px}
+.cand-1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px}
+.cand-chi{min-width:0;color:var(--ink2)}
+.cand-chi .link-riga{font-size:15px}
+.cand-2{margin-top:4px;color:var(--muted);font-size:13px}
+.cand-3{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:8px}
+.cand-3>p{flex:1 1 260px;color:var(--ink2)}
+.cand-3 b{font-weight:600;color:var(--ink)}
+.cand-az{display:flex;flex-wrap:wrap;gap:8px}
+.cand-az .btn{min-height:36px;padding:6px 12px;font-size:13px}
+/* il segno dello stato: sempre con il nome scritto; il colore aiuta, non è l'unica informazione (contrasto almeno 4,5 nei due temi) */
+.segno{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.segno[data-s=attesa]{background:light-dark(#eef2f6,#1f2937);color:light-dark(#334155,#cbd5e1);border-color:light-dark(#cbd4e0,#475569)}
+.segno[data-s=colloquio]{background:light-dark(#1d4ed8,#1e3a8a);color:#fff;border-color:light-dark(#1d4ed8,#3b82f6)}
+.segno[data-s=offerta]{background:light-dark(#15803d,#14532d);color:#fff;border-color:light-dark(#15803d,#22c55e)}
+.segno[data-s=rifiutata]{background:light-dark(#b91c1c,#7f1d1d);color:#fff;border-color:light-dark(#b91c1c,#ef4444)}
+#cand-nuovi{margin-top:14px;font-size:14px;color:var(--ink2)}
+#cand-nuovi:empty{display:none}
+@media(pointer:coarse){.cand-az .btn,#sc-cand .btn,.an-az .btn,.striscia .btn{min-height:44px}}
+@media(max-width:600px){.cand-3{display:block}.cand-az{flex-direction:column;align-items:stretch;margin-top:10px}.cand-az .btn{width:100%;min-height:44px}}
+/* la scheda: «Candidatura» con i tre passi, oppure in cima su tutta la larghezza se la candidatura è inviata */
+.sc-largo{grid-column:1/-1}
+#sc-cand{border-top:1px solid var(--line);padding-top:16px}
+#sc-cand.sc-largo{border-top:0;padding-top:0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+#sc-cand:not(.sc-largo){grid-column:1/-1}
+.passi-sc{list-style:none;margin:12px 0 0;padding:0;counter-reset:passo}
+.passo{counter-increment:passo;position:relative;padding:12px 0 12px 38px;border-top:1px solid var(--line)}
+.passo::before{content:counter(passo);position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pri-bg);color:var(--pri);font-size:13px;font-weight:600}
+.passo-testa{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.passo-testa b{font-size:14px;font-weight:600;color:var(--ink)}
+.passo p{margin-top:4px}
+.passo-st[data-fase=fatto]{background:var(--ok-bg);color:var(--ok)}
+.passo-st[data-fase=corso]{background:var(--warn-bg);color:var(--warn)}
+#sc-corpo .passo .az{margin-top:10px}
+.nota-passo{font-size:13px}
+#sc-cand .sel-stato{max-width:100%}
+/* la preparazione al colloquio: si legge soltanto */
+.prep{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--sub)}
+.sc-griglia .prep h3.prep-titolo{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);margin-bottom:6px;scroll-margin-top:84px}
+.prep-titolo:focus{outline:none}
+.prep-titolo:focus-visible{outline:2px solid var(--pri);outline-offset:4px;border-radius:4px}
+.prep-es{background:var(--card);color:var(--ink2);border:1px solid var(--line2)}
+.sc-griglia .prep h4{margin-top:16px}
+.prep-domande,.prep-punti{padding-left:20px}
+.prep-punti{list-style:disc}
+.prep-domande li+li,.prep-punti li+li{margin-top:8px}
+.sc-griglia .prep li{color:var(--ink)}
+.prep-fonte{color:var(--ink2);font-size:13px}
+.prep-domande .prep-fonte{display:block}
+.sc-griglia .prep li p{margin-top:2px;font-size:14px;color:var(--ink2)}
+/* Il tuo CV: il CV di base in una colonna; la striscia della candidatura che stai preparando */
+.pf-base{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.pf-parte h2{font-size:20px}
+.striscia{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--pri) 40%,var(--line));border-radius:10px;background:var(--pri-bg)}
+.striscia[hidden]{display:none}
+.striscia p{flex:1 1 240px;font-size:14px;font-weight:500;color:var(--ink)}
+.dom-offerta{margin-top:12px}
+.dom-offerta #dom-prima[hidden]{display:none}
+.an-cv .spunta{color:var(--ok);font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -531,10 +609,10 @@ nav a[aria-current=page]::before{opacity:1}
 <a class="salta" href="#contenuto">Vai al contenuto</a>
 <header class="barra-top">
   <div class="wrap">
-    <a class="marchio" id="marchio" href="#ufficio" title="Torna all’Ufficio"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--pri)"/><circle cx="14" cy="14" r="5" fill="var(--pri-ink)"/></svg>Punto Lavoro</a>
-    <nav aria-label="Sezioni" id="menu"><a href="#ufficio" data-t="Ufficio">Ufficio</a>
-      <a href="#candidature" data-t="Candidature">Candidature</a>
-      <a href="#profilo" data-t="Profilo">Profilo</a>
+    <a class="marchio" id="marchio" href="#cerca" title="Torna a Cerca lavoro"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--pri)"/><circle cx="14" cy="14" r="5" fill="var(--pri-ink)"/></svg>Punto Lavoro</a>
+    <nav aria-label="Sezioni, nell’ordine dei passi" id="menu" class="menu-passi"><a href="#cerca" data-v="ufficio" data-t="Cerca lavoro"><span class="nr-passo" aria-hidden="true">1</span><span class="voce">Cerca lavoro</span></a>
+      <a href="#cv" data-v="profilo" data-t="Il tuo CV"><span class="nr-passo" aria-hidden="true">2</span><span class="voce">Il tuo CV</span></a>
+      <a href="#candidature" data-v="candidature" data-t="Candidature"><span class="nr-passo" aria-hidden="true">3</span><span class="voce">Candidature</span></a>
     </nav>
     <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span></span>
   </div>
@@ -597,15 +675,15 @@ nav a[aria-current=page]::before{opacity:1}
       <div class="vista-testa">
         <div>
           <p class="occhiello" id="per-chi" hidden></p>
-          <h1 id="t-ufficio" tabindex="-1">Ufficio</h1>
-          <p>Qui imposti la ricerca e trovi gli annunci nuovi. Gli agenti li leggono, li confrontano con quello che cerchi e mettono da parte quelli doppi, poco chiari o pubblicati su siti non affidabili. Candidarti o no lo decidi tu.</p>
+          <h1 id="t-ufficio" tabindex="-1">Cerca lavoro</h1>
+          <p>Scegli che cosa cerchi e dove. Gli agenti leggono gli annunci e mettono da parte quelli doppi, poco chiari o pubblicati su siti non affidabili: qui sotto arrivano quelli che passano. Candidarti o no lo decidi tu.</p>
         </div>
-        <button type="button" class="btn" id="pausa" aria-pressed="false">Metti in pausa</button>
+        <button type="button" class="btn" id="pausa" aria-pressed="false">Ferma gli arrivi</button>
       </div>
       <div class="kpi" id="kpi"></div>
       <section class="blocco" aria-labelledby="t-nuovi">
         <h2 class="h-sez" id="t-nuovi">Nuovi annunci<span class="muted" id="nuovi-conta"></span></h2>
-        <p class="muted">Hanno passato valutazione e controlli. Clicca una posizione per leggere l’annuncio. Quando ti sei candidato segnalo: l’annuncio passa in <a href="#candidature">Candidature</a>.</p>
+        <p class="muted">Hanno passato valutazione e controlli. Clicca una posizione per leggere l’annuncio. Prima di candidarti adatta il CV all’offerta; quando ti sei candidato sul sito dell’azienda, segnalo: l’annuncio passa in <a href="#candidature">Candidature</a>.</p>
         <p class="esito-riga" id="nuovi-esito" role="status"></p>
         <ol id="nuovi"></ol>
       </section>
@@ -613,44 +691,34 @@ nav a[aria-current=page]::before{opacity:1}
     </section>
 
     <section class="vista" id="v-candidature" aria-labelledby="t-dash" hidden>
-      <div class="vista-testa"><div><h1 id="t-dash">Le tue candidature</h1><p id="sintesi"></p></div><span class="muted">Dati di esempio</span></div>
-      <div class="nums" id="nums"></div>
-      <div class="dash">
-        <div class="blocco"><h2 class="h-sez">Esito delle candidature inviate</h2><div class="barra" id="esiti" role="img"></div><div class="leg" id="legenda"></div></div>
-        <div class="blocco"><h2 class="h-sez">Invii per settimana</h2><div class="sett" id="settimane"></div></div>
-      </div>
-      <div class="blocco">
-        <h2 class="h-sez">Candidature inviate<span class="muted">Clicca un’azienda per la scheda; lo stato lo cambi tu</span></h2>
+      <div class="vista-testa"><div><h1 id="t-dash">Candidature</h1><p id="sintesi"></p></div><span class="muted">Dati di esempio</span></div>
+      <div class="blocco cand-blocco">
         <div class="cerca-riga">
-          <div class="cerca"><label for="cerca-az" class="sr">Cerca un’azienda</label><input type="search" id="cerca-az" name="azienda" placeholder="Cerca un’azienda…" autocomplete="off" spellcheck="false" maxlength="60"></div>
           <div class="filtri" id="filtri" role="group" aria-label="Filtra per stato"></div>
+          <div class="cerca"><label for="cerca-az" class="sr">Cerca un’azienda</label><input type="search" id="cerca-az" name="azienda" placeholder="Cerca un’azienda…" autocomplete="off" spellcheck="false" maxlength="60"></div>
         </div>
         <p class="muted conta" id="conta" role="status"></p>
-        <div class="scroll"><table class="stack"><thead><tr><th>Azienda</th><th>Posizione</th><th>Città</th><th>Inviata il</th><th>Stato</th></tr></thead><tbody id="righe"></tbody></table></div>
+        <div id="cand-elenco"></div>
         <p class="muted nota-an" id="cand-nuovi"></p>
       </div>
     </section>
 
     <section class="vista" id="v-profilo" aria-labelledby="t-profilo" hidden>
-      <div class="vista-testa"><div><h1 id="t-profilo" tabindex="-1">Il tuo profilo</h1>
-        <p>Il tuo CV, le domande sui punti che il CV non chiarisce e le modifiche proposte per ogni offerta. Nella demo si lavora su un CV di esempio.</p>
+      <div class="vista-testa"><div><h1 id="t-profilo" tabindex="-1">Il tuo CV</h1>
+        <p>Prima il CV di base, che vale per ogni offerta; poi il CV adattato all’offerta a cui vuoi candidarti. Nella demo si lavora su un CV di esempio.</p>
       </div></div>
-      <div class="pf-cv">
+      <div class="pf-sez pf-parte"><h2 id="t-base">Il CV di base</h2></div>
+      <div class="pf-base">
         <div class="blocco">
-          <h2 class="h-sez" id="t-carica">Il tuo CV</h2>
+          <h3 class="h-sez" id="t-carica">Il file del CV</h3>
           <div class="drop spento" id="cv-spento" aria-disabled="true"><span><b>Carica il CV</b><br><span class="muted">Nella demo pubblica il caricamento è disattivato</span></span></div>
           <p class="muted nota">Nessun file lascia il tuo dispositivo. Domande e proposte usano un CV di esempio, quello di una persona inventata.</p>
           <ul class="si-no si pf-passi"><li>il CV Reviewer legge il CV e lo confronta con gli annunci</li><li>dove il CV non chiarisce un punto, ti fa una domanda</li><li>propone le modifiche, che accetti o rifiuti tu</li></ul>
         </div>
-        <div class="blocco">
-          <h2 class="h-sez" id="t-domande">Domande sul tuo CV<span class="muted" id="dom-conta"></span></h2>
-          <p class="muted">Sono i punti che gli annunci chiedono e che il CV non chiarisce. Rispondi solo il vero: con un sì la modifica non ha più bisogno di conferma, con un no non viene proposta.</p>
-          <ol class="domande" id="domande"></ol>
-        </div>
       </div>
       <div class="blocco ess" id="ess" aria-labelledby="t-ess">
         <h2 class="h-sez" id="t-ess">Caratteristiche essenziali del CV<span class="muted" id="ess-conta"></span></h2>
-        <p class="muted">Ciò che ogni CV deve avere, qualunque sia l’offerta. Per ognuna che manca nel CV di esempio c’è un’aggiunta: la accetti o la rifiuti tu, e compare nel CV qui sotto e nell’anteprima.</p>
+        <p class="muted">Ciò che ogni CV deve avere, qualunque sia l’offerta. Per ognuna che manca nel CV di esempio c’è un’aggiunta: la accetti o la rifiuti tu, e compare nel CV di base, in ogni CV adattato e nell’anteprima.</p>
         <div class="ess-griglia">
           <ol class="ess-lista" id="ess-lista" aria-label="Le 9 caratteristiche"></ol>
           <section class="ess-agg" aria-labelledby="t-ess-agg">
@@ -663,9 +731,10 @@ nav a[aria-current=page]::before{opacity:1}
         <p class="sr" id="ess-annuncio" role="status"></p>
       </div>
       <div class="pf-sez" id="v-cv">
-        <h2 id="t-cv" tabindex="-1">Modifiche proposte al CV</h2>
+        <h2 id="t-cv" tabindex="-1">Adatta il CV a un’offerta</h2>
         <p>Il CV Reviewer legge il CV, lo confronta con l’offerta scelta e propone modifiche. Ogni modifica la accetti o la rifiuti tu: non cambia nulla da solo e non inventa esperienze.</p>
       </div>
+      <div class="striscia" id="striscia" hidden><p id="striscia-t"></p><button type="button" class="btn piccolo" id="striscia-torna">Torna alla candidatura</button></div>
       <div class="cv-testa">
         <div class="chi" id="cv-chi"></div>
         <div class="cv-stato"><span class="stato" id="cv-stato" data-s="attesa">In attesa</span><span id="cv-ora"></span></div>
@@ -674,6 +743,12 @@ nav a[aria-current=page]::before{opacity:1}
       <ol class="passi-cv" id="passi-cv" aria-label="Fasi della revisione"></ol>
       <p id="cv-annuncio" class="sr" role="status"></p>
       <p id="cv-nota" class="muted"></p>
+      <div class="blocco dom-offerta">
+        <h3 class="h-sez" id="t-domande">Domande per questa offerta<span class="muted" id="dom-conta"></span></h3>
+        <p class="muted">Sono i punti che l’annuncio chiede e che il CV non chiarisce. Rispondi solo il vero: con un sì la modifica non ha più bisogno di conferma, con un no non viene proposta. La risposta vale per tutte le offerte in cui la domanda compare.</p>
+        <p class="vuoto" id="dom-prima">Avvia la revisione per vedere le domande e le proposte per questa offerta.</p>
+        <ol class="domande" id="domande"></ol>
+      </div>
       <div class="cv-griglia">
         <section aria-labelledby="t-foglio">
           <div class="foglio-testa"><h3 class="h-sez" id="t-foglio">Il CV</h3>
@@ -688,7 +763,7 @@ nav a[aria-current=page]::before{opacity:1}
           <div class="proposte" id="proposte"></div>
           <div class="cv-fine" id="cv-fine" hidden>
             <p id="cv-fine-t"></p>
-            <div class="cv-az"><button type="button" class="btn piccolo pri" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-fine-perche">Salva in PDF</button></div>
+            <div class="cv-az"><button type="button" class="btn piccolo pri" id="cv-torna">Torna alla candidatura</button><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-fine-perche">Salva in PDF</button></div>
             <p class="cv-perche" id="cv-fine-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p>
           </div>
           <div class="limiti"><h3>Cosa non fa il CV Reviewer</h3><ul>
@@ -713,7 +788,7 @@ nav a[aria-current=page]::before{opacity:1}
   <div class="dlg-testa"><div><h2 id="ac-titolo">Anteprima del CV</h2><p id="ac-sotto"></p></div>
     <div class="ac-az"><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="ac-perche">Salva in PDF</button><button type="button" class="btn piccolo" data-chiudi aria-label="Chiudi l’anteprima">Chiudi</button></div></div>
   <div class="ac-tavolo"><article class="pagina-cv" id="ac-pagina" tabindex="0" aria-label="CV di esempio"></article></div>
-  <div class="muted dlg-piede"><p>L’anteprima mostra solo le modifiche che hai accettato e le aggiunte che hai scelto. La frase sul consenso al trattamento dei dati la mette il sito in fondo al foglio.</p><p id="ac-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p><p id="ac-nome" hidden></p></div>
+  <div class="muted dlg-piede"><p>L’anteprima mostra solo le modifiche che hai accettato e le aggiunte che hai scelto. La frase sul consenso al trattamento dei dati la mette il sito in fondo al foglio.</p><p id="ac-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p></div>
 </dialog>
 <div class="pagina-cv" id="cv-stampa"></div>
 
@@ -827,7 +902,7 @@ $('#elenco-pos').innerHTML = POSIZIONI.map(p => `<option value="${esc(p)}">`).jo
 let cvNome = '';
 function disegnaPos(){
   $('#pos-scelte').innerHTML = st.ruoli.map((r, i) => chip(r, i, 'la posizione')).join('');
-// le posizioni suggerite dal CV ci sono solo dove il CV si può caricare (nel Profilo): la demo completa
+// le posizioni suggerite dal CV ci sono solo dove il CV si può caricare (in Il tuo CV): la demo completa
 }
 function cambiaRuolo(r, forza){
   const c = st.ruoli.findIndex(x => x.toLowerCase() === r.toLowerCase());
@@ -849,7 +924,7 @@ $('#add-pos').addEventListener('click', aggiungiPos);
 $('#pos').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiPos(); } });
 $('#pos-scelte').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.ruoli.splice(+b.dataset.i, 1); salva(); disegnaPos(); $('#pos-nota').textContent = ''; $('#pos').focus(); } });
 
-// CV (si carica dal Profilo) e RAL
+// CV (si carica in Il tuo CV) e RAL
 const ralR = $('#ral'), ralN = $('#ral-num'), RAL_MIN = 20000, RAL_MAX = 150000;
 // 33000 -> "33.000": il punto separa le migliaia anche sotto i 10.000 (toLocaleString non lo fa)
 const migliaia = cifre => cifre.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -1061,7 +1136,7 @@ function avviaUfficio(){
   ciclo(ridotto.matches ? 40 : Infinity);
   $('#pausa').addEventListener('click', e => {
     pausa = !pausa; e.currentTarget.setAttribute('aria-pressed', String(pausa));
-    e.currentTarget.textContent = pausa ? 'Riprendi' : 'Metti in pausa';
+    e.currentTarget.textContent = pausa ? 'Riprendi gli arrivi' : 'Ferma gli arrivi';
   });
   if (ridotto.matches) $('#pausa').hidden = true;
 }
@@ -1069,74 +1144,133 @@ function avviaUfficio(){
 // Un solo elenco, di esempio. `stato` dice dove sta ogni voce: nuovo = tra i nuovi annunci dell'Ufficio;
 // attesa, colloquio, rifiutata = in Candidature, perché la candidatura l'hai inviata; scartata = tolta da te.
 // Il sito non invia candidature: «inviata» lo segni tu, dopo esserti candidato sul sito dell'azienda.
-const STATO_C = {attesa:'Candidatura inviata', colloquio:'Colloquio', rifiutata:'Rifiutata'};
-const ESITO = {attesa:'Senza risposta', colloquio:'Colloquio', rifiutata:'Rifiutata'};
-const COL = {attesa:'#475569', colloquio:'#15803d', rifiutata:'#b91c1c'};
-const SETT = ['30 nov-4 dic', '7-11 dic', '14-18 dic'];       // `w` di una candidatura: la settimana in cui è stata inviata
+// Demo (L-013): Candidature è l'elenco delle cose da seguire. In più lo stato «Offerta»; `cv` è il CV inviato, cioè quante
+// modifiche avevi accettato per quell'offerta quando l'hai segnata come inviata: si fissa in quel momento e le decisioni
+// prese dopo in Il tuo CV non lo cambiano. Tutti i testi entrano come testo (nodi), mai come HTML.
+const STATO_C = {attesa:'In attesa di risposta', colloquio:'Colloquio', offerta:'Offerta', rifiutata:'Rifiutata'};
+const ORDINE_C = ['offerta', 'colloquio', 'attesa', 'rifiutata'];          // ordine dell'elenco e della frase in testa
+const FILTRI_C = ['tutte', 'attesa', 'colloquio', 'offerta', 'rifiutata'];
+const PASSO_C = {attesa:'Aspetti la risposta dell’azienda. Quando arriva, aggiorna lo stato.', colloquio:'Rileggi i requisiti dell’annuncio e il CV che hai inviato.',
+  offerta:'Valuta l’offerta: confronta contratto e RAL con l’annuncio, poi rispondi all’azienda.'};
 const cand = [
-  {az:'Lumetra Analytics', pos:'AI Engineer', dove:'Milano', voto:5, data:'16/12', stato:'attesa', w:2},
-  {az:'Banca Selvara', pos:'Risk Analyst', dove:'Firenze', voto:4, data:'15/12', stato:'attesa', w:2},
-  {az:'Ombrina AI', pos:'Stage Machine Learning', dove:'Firenze', voto:4, data:'14/12', stato:'attesa', w:2},
-  {az:'Velaro Consulting', pos:'Data Scientist', dove:'Bologna', voto:3, data:'11/12', stato:'attesa', w:1},
-  {az:'Nivra Insurtech', pos:'ICT Risk Specialist', dove:'Milano', voto:5, data:'10/12', stato:'colloquio', w:1},
-  {az:'Quarzo Energia', pos:'Data Analyst', dove:'Torino', voto:3, data:'09/12', stato:'rifiutata', w:1},
-  {az:'Orbisa Pagamenti', pos:'Risk Analyst', dove:'Milano', voto:4, data:'04/12', stato:'colloquio', w:0},
-  {az:'Tessera Retail', pos:'Business Analyst', dove:'Verona', voto:3, data:'03/12', stato:'rifiutata', w:0},
-  {az:'Corvina Tech', pos:'AI Engineer', dove:'Padova', voto:4, data:'01/12', stato:'colloquio', w:0},
+  {az:'Lumetra Analytics', pos:'AI Engineer', dove:'Milano', voto:5, data:'16/12', stato:'attesa', cv:2},
+  {az:'Banca Selvara', pos:'Risk Analyst', dove:'Firenze', voto:4, data:'15/12', stato:'attesa', cv:2},
+  {az:'Ombrina AI', pos:'Stage Machine Learning', dove:'Firenze', voto:4, data:'14/12', stato:'attesa', cv:0},
+  {az:'Velaro Consulting', pos:'Data Scientist', dove:'Bologna', voto:3, data:'11/12', stato:'attesa', cv:0},
+  {az:'Nivra Insurtech', pos:'ICT Risk Specialist', dove:'Milano', voto:5, data:'10/12', stato:'colloquio', cv:2, fisso:true},   // fisso: il CV inviato si può rivedere (C28)
+  {az:'Quarzo Energia', pos:'Data Analyst', dove:'Torino', voto:3, data:'09/12', stato:'rifiutata', cv:0},
+  {az:'Orbisa Pagamenti', pos:'Risk Analyst', dove:'Milano', voto:4, data:'04/12', stato:'offerta', cv:2},
+  {az:'Tessera Retail', pos:'Business Analyst', dove:'Verona', voto:3, data:'03/12', stato:'rifiutata', cv:0},
+  {az:'Corvina Tech', pos:'AI Engineer', dove:'Padova', voto:4, data:'01/12', stato:'colloquio', cv:1},
   {az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', voto:4, data:'', stato:'nuovo'},
   {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', voto:3, data:'', stato:'nuovo'},
   {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', voto:4, data:'', stato:'nuovo'},
 ];
 const inviata = s => ha(STATO_C, s);
-const daElenco = s => inviata(s) || s === 'nuovo';            // i soli valori che un elenco a tendina può chiedere
+const daElenco = s => inviata(s) || s === 'nuovo';            // i soli valori che l'elenco «Stato» può chiedere
 const nuoviAnnunci = () => cand.map((r, i) => [r, i]).filter(([r]) => r.stato === 'nuovo');
 const giaTuo = a => !!a.k && cand.some(r => r.az === a.az);
-let filtro = 'tutte', cerca = '';
+let filtro = 'tutte', cerca = '', segnate = 0;
 const piatto = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const selStato = (i, s, id) => `<select id="${id}" name="stato" class="sel-stato" data-i="${i}" data-s="${s}">${Object.entries(STATO_C).map(([k, v]) => `<option value="${k}"${k === s ? ' selected' : ''}>${v}</option>`).join('')}<option value="nuovo">Non inviata: torna nell’Ufficio</option></select>`;
+// un elemento con i suoi figli: le stringhe entrano come nodi di testo
+function crea(tag, classe, ...figli){ const e = nodo(tag, classe); e.append(...figli.filter(f => f !== null && f !== undefined && f !== false && f !== '')); return e; }
+function tastoI(testo, classe, az, i, nome){ const b = crea('button', classe, testo); b.type = 'button'; b.dataset.az = az; b.dataset.i = i; if (nome) b.setAttribute('aria-label', nome); return b; }
+// «Preparati al colloquio» (C25–C28): un esempio scritto a mano, solo per Nivra Insurtech, coerente con il CV inviato a Nivra
+// (fisso: CV di esempio con le modifiche PROFILO_ICT e ISO) e con l'annuncio. Le frasi dopo «Dall’annuncio:» sono compiti e
+// requisiti della scheda di Nivra; i punti citano righe del CV di esempio (CV.slot). Niente DORA né audit tra le cose fatte.
+const PREP = {
+  passo:'Preparati con le domande probabili e i punti del CV da raccontare.',
+  passoScheda:'Preparati con le domande probabili e i punti del CV da raccontare: sono qui sotto.',
+  grigia:'Esempio scritto a mano per la demo. Nel sito vero lo preparerà un modello in locale, sul computer del sito, a partire dal CV che hai inviato e dall’annuncio.',
+  apertura:'Domande, punti e requisiti vengono dall’annuncio di Nivra Insurtech e dal CV che hai inviato il 10/12. Rispondi con ciò che hai fatto davvero.',
+  domande:[
+    ['Come imposti l’analisi dei rischi ICT di un servizio affidato a un fornitore esterno?', 'Mappare i rischi ICT dei processi'],
+    ['Che parte hai avuto nei test di continuità operativa? Che cosa non ha funzionato, e come l’avete gestito?', 'Seguire i test di continuità operativa'],
+    ['Che cosa sai del regolamento DORA, e che cosa cambia per una compagnia assicurativa come la nostra?', 'Conoscenza di DORA e della ISO/IEC 27001'],
+    ['Hai mai preparato documenti o dati per un audit? Come ti organizzeresti?', 'Supportare gli audit interni ed esterni'],
+    ['Come usi Python o SQL per analizzare i rischi? Fai un esempio concreto.', 'Python o SQL per l’analisi dei dati'],
+    ['Puoi presentarti in inglese in due minuti?', 'Inglese B2'],
+  ],
+  punti:[
+    ['e1b1', 'È il punto più vicino al primo compito dell’annuncio. Prepara un esempio: quale servizio, quali rischi hai trovato, che cosa è cambiato dopo la tua analisi.'],
+    ['e1b3', 'L’annuncio chiede di seguire questi test. Racconta che cosa facevi tu, distinto da ciò che faceva il gruppo: «supporto» non vuol dire averli guidati.'],
+    ['e1b2', 'Mostra come passi dai dati a una decisione: da dove prendi i dati, con quale strumento li analizzi (nel CV: Python e SQL), che cosa chiede il comitato.'],
+  ],
+  requisiti:[
+    ['Conoscenza di DORA', '', 'Il CV non lo cita. Non dire di applicarlo se nel lavoro non lo fai: racconta che cosa ne sai e collegalo all’analisi dei rischi sui servizi in outsourcing, che hai fatto davvero. Se non lo conosci, dillo e spiega come lo studieresti.'],
+    ['Supportare gli audit interni ed esterni', '', 'Il CV non parla di audit. Se hai raccolto evidenze o risposto alle richieste degli auditor, raccontalo con un esempio; se no, dillo chiaramente e porta l’esperienza più vicina: i report per il comitato rischi.'],
+    ['Conoscenza della ISO/IEC 27001', '(coperto solo in parte)', 'Nel CV inviato c’è come «conoscenza della norma», non come certificazione né come progetto. Se te lo chiedono, resta su quella misura: che cosa conosci della norma, senza dire di averla applicata.'],
+  ],
+};
+const conPrep = r => r.az === 'Nivra Insurtech' && r.stato === 'colloquio';
+const prossimo = r => r.stato === 'rifiutata' ? '' : conPrep(r) ? PREP.passo : PASSO_C[r.stato] || '';
+const cvInviato = r => r.cv ? `adattato, ${accettate(r.cv)}` : 'di base';
+// dentro ogni stato la più recente in alto: prima quelle segnate adesso, l'ultima segnata per prima
+const quando = r => r.ora ? 1e5 + (r.seq || 0) : (([g, m]) => (Number(m) || 0) * 100 + (Number(g) || 0))(String(r.data).split('/'));
+const contaStato = (s, n) => s === 'offerta' ? (n === 1 ? '1 offerta' : `${n} offerte`) : s === 'colloquio' ? (n === 1 ? '1 colloquio' : `${n} colloqui`)
+  : s === 'attesa' ? `${n} in attesa di risposta` : (n === 1 ? '1 rifiutata' : `${n} rifiutate`);
+const quante = n => `${n} ${n === 1 ? 'candidatura' : 'candidature'}`;
+// il segno dello stato porta sempre il nome scritto: il colore non è l'unica informazione
+function segno(s){ const e = crea('span', 'segno', STATO_C[s]); e.dataset.s = s; return e; }
+// una candidatura, tre righe: azienda e segno; inviata il e CV inviato; prossimo passo e pulsanti (le rifiutate non hanno la terza)
+function rigaCandidatura([r, i]){
+  const passo = prossimo(r), nome = tastoI(r.az, 'link-riga', 'nome', i);
+  nome.setAttribute('aria-haspopup', 'dialog');
+  const li = crea('li', 'cand',
+    crea('div', 'cand-1', crea('p', 'cand-chi', nome, ` · ${r.pos}, ${r.dove}`), segno(r.stato)),
+    crea('p', 'cand-2', `Inviata il ${r.data} · CV: ${cvInviato(r)}`));
+  if (passo){
+    const az = crea('div', 'cand-az', conPrep(r) && tastoI('Preparati al colloquio', 'btn pri', 'prep', i, `Preparati al colloquio: ${r.pos}, ${r.az}`),
+      tastoI('Aggiorna lo stato', 'btn', 'stato', i, `Aggiorna lo stato: ${r.az}`));
+    az.querySelectorAll('button').forEach(b => b.setAttribute('aria-haspopup', 'dialog'));
+    li.append(crea('div', 'cand-3', crea('p', '', crea('b', '', 'Prossimo passo:'), ' ', passo), az));
+  }
+  return li;
+}
 function dash(){
   const inv = cand.filter(r => inviata(r.stato)), n = s => inv.filter(r => r.stato === s).length;
-  $('#sintesi').textContent = inv.length ? `${inv.length} candidature inviate, ${n('colloquio')} colloqui ottenuti, ${n('attesa')} aziende devono ancora rispondere`
-    : 'Non hai ancora segnato nessuna candidatura come inviata';
-  $('#nums').innerHTML = [['Candidature inviate', inv.length, 1], ['Senza risposta', n('attesa')], ['Colloqui', n('colloquio')], ['Rifiuti', n('rifiutata')]]
-    .map(([l, v, hi]) => `<div class="num${hi ? ' hi' : ''}"><b>${v}</b><span>${l}</span></div>`).join('');
-  const parti = ['colloquio', 'attesa', 'rifiutata'].map(s => [s, n(s)]).filter(([, v]) => v);
-  $('#esiti').innerHTML = parti.map(([s, v]) => `<div data-fl="${v}" data-bg="${COL[s]}" title="${ESITO[s]}: ${v} su ${inv.length}">${v}</div>`).join('');
-  $('#esiti').setAttribute('aria-label', parti.map(([s, v]) => `${ESITO[s]} ${v}`).join(', ') || 'Nessuna candidatura inviata');
-  $('#legenda').innerHTML = parti.map(([s, v]) => `<span><i data-bg="${COL[s]}"></i>${ESITO[s]}, ${v}</span>`).join('') || '<span>Nessuna candidatura inviata</span>';
-  const perSett = SETT.map((l, w) => [l, inv.filter(r => r.w === w).length]), max = Math.max(1, ...perSett.map(s => s[1]));
-  $('#settimane').innerHTML = perSett.map(([l, v]) => `<div title="${l}: ${v} candidature inviate"><span>${l}</span><i data-w="${v / max * 100}"></i><b>${v}</b></div>`).join('');
-  stili($('#v-candidature .dash'));
-  $('#filtri').innerHTML = ['tutte', ...Object.keys(STATO_C)].map(s => `<button type="button" class="chip" data-k="${s}" aria-pressed="${filtro === s}">${s === 'tutte' ? 'Tutte' : STATO_C[s]}</button>`).join('');
+  $('#sintesi').textContent = inv.length ? `${inv.length} ${inv.length === 1 ? 'candidatura inviata' : 'candidature inviate'}: ${ORDINE_C.filter(s => n(s)).map(s => contaStato(s, n(s))).join(', ')}.`
+    : 'Non hai ancora segnato nessuna candidatura come inviata.';
+  $('#filtri').replaceChildren(...FILTRI_C.map(s => {
+    const b = crea('button', 'chip', s === 'tutte' ? 'Tutte' : STATO_C[s], ' ', crea('span', 'n', String(s === 'tutte' ? inv.length : n(s))));
+    b.type = 'button'; b.dataset.k = s; b.setAttribute('aria-pressed', String(filtro === s));
+    return b;
+  }));
   const q = piatto(cerca.trim());
   const vis = cand.map((r, i) => [r, i]).filter(([r]) => inviata(r.stato) && (filtro === 'tutte' || r.stato === filtro) && (!q || piatto(r.az).includes(q)))
-    .sort((a, b) => (b[0].ora ? 1 : 0) - (a[0].ora ? 1 : 0));       // quelle segnate adesso in cima
-  $('#righe').innerHTML = vis.map(([r, i]) => `<tr><td><button type="button" class="link-riga" data-i="${i}" aria-haspopup="dialog">${esc(r.az)}</button></td><td>${esc(r.pos)}</td><td>${esc(r.dove)}</td><td>${esc(r.data)}</td><td><label class="sr" for="st-${i}">Stato della candidatura a ${esc(r.az)}</label>${selStato(i, r.stato, 'st-' + i)}</td></tr>`).join('')
-    || `<tr class="vuota"><td colspan="5" data-l="">${inv.length ? `Nessuna candidatura${q ? ` per «${esc(cerca.trim())}»` : ''}${filtro !== 'tutte' ? ` con stato ${STATO_C[filtro]}` : ''}` : 'Nessuna candidatura inviata: i nuovi annunci ti aspettano nell’Ufficio'}</td></tr>`;
-  $('#conta').textContent = vis.length === inv.length ? `${inv.length} candidature` : `${vis.length} di ${inv.length} candidature`;
+    .sort(([a], [b]) => ORDINE_C.indexOf(a.stato) - ORDINE_C.indexOf(b.stato) || quando(b) - quando(a));
+  const gruppo = (t, v) => v.length ? [crea('h3', 'h-sez cand-gruppo', t), crea('ul', 'cand-lista', ...v.map(rigaCandidatura))] : [];
+  let vuoto = null;
+  if (!inv.length){ const a = crea('a', '', 'Vai a Cerca lavoro'); a.href = '#cerca'; vuoto = crea('p', 'vuoto', 'Nessuna candidatura per ora. Quando ti candidi a un annuncio e lo segni come inviato, lo trovi qui. ', a); }
+  else if (!vis.length) vuoto = crea('p', 'vuoto', q ? `Nessuna candidatura per «${cerca.trim()}»${filtro !== 'tutte' ? ` con stato «${STATO_C[filtro]}»` : ''}.` : `Nessuna candidatura con stato «${STATO_C[filtro]}».`);
+  $('#cand-elenco').replaceChildren(...(vuoto ? [vuoto]
+    : [...gruppo('In corso', vis.filter(([r]) => r.stato !== 'rifiutata')), ...gruppo('Chiuse', vis.filter(([r]) => r.stato === 'rifiutata'))]));
+  $('#conta').textContent = vis.length === inv.length ? quante(inv.length) : `${vis.length} di ${quante(inv.length)}`;
 }
 // lo stato lo cambi tu: gli agenti non leggono la posta e il sito non invia nulla
 const fmtGiorno = new Intl.DateTimeFormat('it-IT', {day:'2-digit', month:'2-digit'});
 const oggi = () => fmtGiorno.format(new Date());
 const dataLunga = r => r.data + '/' + (r.ora ? new Date().getFullYear() : 2026);
+// il CV di questo momento per l'offerta: le modifiche accettate e non ritirate da un «no» (0 se la revisione non è avviata)
+function cvAdesso(r){
+  const k = ha(SCHEDE, r.az) ? SCHEDE[r.az].k : '';
+  if (!k || !ha(OFFERTE, k) || !avviate.has(k)) return 0;
+  return OFFERTE[k].proposte.filter((p, i) => !ritirata(p) && scelte[k + ':' + i] === 'si').length;
+}
 function cambiaStato(i, s){
   const r = cand[i];
   if (!r || !(inviata(s) || s === 'nuovo' || s === 'scartata') || s === r.stato) return false;
-  if (inviata(s) && !inviata(r.stato)){ if (!r.data){ r.data = oggi(); r.ora = true; } if (r.w === undefined) r.w = SETT.length - 1; }
-  if (!inviata(s) && r.ora){ r.data = ''; r.ora = false; r.w = undefined; }
+  const prima = r.stato;
+  if (inviata(s) && !inviata(prima)){ if (!r.data){ r.data = oggi(); r.ora = true; r.seq = ++segnate; } r.cv = cvAdesso(r); }
+  if (!inviata(s)){ if (r.ora){ r.data = ''; r.ora = false; } r.cv = undefined; r.fisso = false; }
   r.stato = s; r.fresco = false;
-  r.nota = inviata(s) ? `Stato cambiato da te il ${oggi()}: ${STATO_C[s]}` : '';
+  r.nota = !inviata(s) ? '' : !inviata(prima) ? `Segnata come inviata da te il ${oggi()}` : `Stato cambiato da te il ${oggi()}: ${STATO_C[s]}`;
   dash(); disegnaNuovi(); disegnaKpi();
   if (inviata(s)) $('#conta').textContent = `${r.az}: stato cambiato in ${STATO_C[s]}`;
-  else if (s === 'nuovo') $('#conta').textContent = `${r.az}: tolta dalle candidature, è di nuovo tra i nuovi annunci dell’Ufficio`;
+  else if (s === 'nuovo') $('#conta').textContent = `${r.az}: tolta dalle candidature, è di nuovo tra i nuovi annunci in Cerca lavoro`;
   return true;
 }
 $('#cerca-az').addEventListener('input', e => { cerca = e.target.value; dash(); });
-$('#righe').addEventListener('change', e => {
-  const t = e.target.closest('.sel-stato'); if (!t) return;
-  if (!daElenco(t.value) || cambiaStato(+t.dataset.i, t.value) === false) dash();   // valore non previsto: la tabella torna com'era
-  ($('#st-' + t.dataset.i) || $('#cerca-az')).focus();        // una candidatura tornata tra i nuovi annunci non è più nella tabella
-});
 function scegliFiltro(k, url){
   filtro = ha(STATO_C, k) ? k : 'tutte'; dash();
   if (url) try { history.replaceState(null, '', filtro === 'tutte' ? '#candidature' : '#candidature-' + filtro); } catch (err) {}
@@ -1145,6 +1279,12 @@ $('#filtri').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   scegliFiltro(b.dataset.k, true);
   const dopo = $(`#filtri [data-k="${filtro}"]`); if (dopo) dopo.focus();
+});
+// il nome dell'azienda apre la scheda in cima; «Aggiorna lo stato» sull'elenco «Stato»; «Preparati al colloquio» sulla preparazione
+$('#cand-elenco').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const i = +b.dataset.i; if (!cand[i] || !inviata(cand[i].stato)) return;
+  apriScheda(i, b.dataset.az === 'stato' || b.dataset.az === 'prep' ? b.dataset.az : '', b);
 });
 dash();
 
@@ -1173,7 +1313,7 @@ const SCHEDE = {
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Mappare i rischi ICT dei processi', 'Seguire i test di continuità operativa', 'Supportare gli audit interni ed esterni'],
     requisiti:['Conoscenza di DORA e della ISO/IEC 27001', 'Python o SQL per l’analisi dei dati', 'Inglese B2'],
-    ral:[36000, 42000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Colloquio lunedì 21 dicembre, ore 15:00, su Teams', k:'nivra'},
+    ral:[36000, 42000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Colloquio fissato con il responsabile del rischio ICT, su Teams', k:'nivra'},
   'Quarzo Energia':{settore:'Energia', sede:'Torino', dim:'circa 900 dipendenti', anno:1998,
     storia:'Fornisce luce e gas a famiglie e imprese del Nord-Ovest. Dal 2020 investe nell’analisi dei consumi dei clienti.',
     contratto:'Tempo determinato, 12 mesi', modo:'In sede',
@@ -1185,7 +1325,7 @@ const SCHEDE = {
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Analizzare i rischi operativi e di frode', 'Seguire gli indicatori di rischio', 'Collaborare con la funzione di compliance'],
     requisiti:['Laurea scientifica o economica', 'SQL', 'Conoscenza della normativa sui pagamenti (PSD2)'],
-    ral:[35000, 40000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Primo colloquio fatto l’11/12, in attesa del secondo'},
+    ral:[35000, 40000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Offerta ricevuta il 17/12: tempo indeterminato, RAL 38.000 €'},
   'Tessera Retail':{settore:'Abbigliamento', sede:'Verona', dim:'circa 2.500 dipendenti', anno:1985,
     storia:'Catena di negozi di abbigliamento con 210 punti vendita in Italia.',
     contratto:'Tempo indeterminato', modo:'In sede',
@@ -1197,7 +1337,7 @@ const SCHEDE = {
     contratto:'Tempo indeterminato', modo:'Ibrido, 1 giorno in sede',
     compiti:['Sviluppare servizi Python con modelli linguistici', 'Misurare la qualità delle risposte', 'Integrare le API dei modelli nei prodotti'],
     requisiti:['Python', 'Esperienza con modelli di machine learning', 'Git'],
-    ral:[40000, 48000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Prova tecnica consegnata, colloquio finale il 18/12', k:'corvina'},
+    ral:[40000, 48000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Prova tecnica consegnata, in attesa della data del colloquio finale', k:'corvina'},
   'Ombrina AI':{settore:'Software e intelligenza artificiale', sede:'Firenze', dim:'circa 40 dipendenti', anno:2021,
     storia:'Startup nata nel 2021 che sviluppa assistenti vocali per il servizio clienti delle aziende di trasporto.',
     contratto:'Stage extracurricolare, 6 mesi', modo:'Ibrido, 3 giorni in sede',
@@ -1209,59 +1349,85 @@ const SCHEDE = {
     contratto:'Graduate program, 18 mesi con tre rotazioni', modo:'In sede, 4 giorni a settimana',
     compiti:['Tre rotazioni di sei mesi: rischi, dati, finanza', 'Un progetto finale presentato alla direzione'],
     requisiti:['Laurea magistrale da non più di 12 mesi', 'Inglese B2', 'Disponibilità a cambiare ufficio a ogni rotazione'],
-    ral:null, compenso:'Non indicato', fonteRal:'il programma non pubblica una RAL: il compenso si conosce al colloquio', canale:'Sito carriere dell’azienda', ultimo:'Candidatura inviata'},
+    ral:null, compenso:'Non indicato', fonteRal:'il programma non pubblica una RAL: il compenso si conosce al colloquio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'verdisa'},
   'Ardesia Bank':{settore:'Banca online', sede:'Milano', dim:'circa 600 dipendenti', anno:2012,
     storia:'Banca solo online nata nel 2012, con conti correnti e prestiti per privati.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 3 giorni in sede',
     compiti:['Verificare la conformità dei processi alle norme bancarie', 'Seguire i controlli antiriciclaggio'],
     requisiti:['Laurea in giurisprudenza o economia', 'Conoscenza della normativa antiriciclaggio'],
-    ral:[37000, 41000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Candidatura inviata'},
+    ral:[37000, 41000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'ardesia'},
   'Fiordo Data':{settore:'Analisi dei dati per la sanità', sede:'Firenze', dim:'circa 60 dipendenti', anno:2020,
     storia:'Startup nata nel 2020 che analizza i dati delle liste d’attesa per ospedali e regioni.',
     contratto:'Tempo indeterminato', modo:'Da remoto, con un incontro al mese in sede',
     compiti:['Costruire modelli sui tempi d’attesa', 'Preparare analisi per i clienti pubblici'],
     requisiti:['Python', 'Statistica', 'Inglese B2'],
-    ral:[33000, 38000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Candidatura inviata', k:'fiordo'},
+    ral:[33000, 38000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Segnata come inviata da te', k:'fiordo'},
   'Quilvia Labs':{settore:'Software e intelligenza artificiale per le assicurazioni', sede:'Milano', dim:'circa 90 dipendenti', anno:2020,
     storia:'Nata nel 2020, sviluppa assistenti che leggono le denunce di sinistro e preparano la pratica per il liquidatore. Lavora con compagnie italiane e spagnole.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Sviluppare assistenti basati su modelli linguistici', 'Misurare la qualità delle risposte su casi reali', 'Seguire i modelli una volta in produzione'],
     requisiti:['Python', 'Esperienza con modelli linguistici o RAG', 'Inglese B2'],
-    ral:[39000, 46000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Candidatura inviata', k:'quilvia'},
+    ral:[39000, 46000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'quilvia'},
   'Ostrena Assicurazioni':{settore:'Assicurazioni', sede:'Bologna', dim:'circa 1.200 dipendenti', anno:1964,
     storia:'Compagnia assicurativa emiliana nata nel 1964, con rami danni e vita. Nel 2025 ha riunito in un’unica funzione i rischi operativi e quelli ICT.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 3 giorni in sede',
     compiti:['Misurare i rischi operativi e ICT dei processi', 'Aggiornare gli indicatori di rischio per il comitato', 'Seguire le verifiche sui fornitori ICT'],
     requisiti:['Laurea in discipline economiche o scientifiche', 'Conoscenza di DORA', 'Excel avanzato e SQL'],
-    ral:[34000, 39000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Candidatura inviata', k:'ostrena'},
+    ral:[34000, 39000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Segnata come inviata da te', k:'ostrena'},
   'Calvesa Finanza':{settore:'Credito al consumo', sede:'Roma', dim:'circa 700 dipendenti', anno:2003,
     storia:'Società finanziaria nata nel 2003 che concede prestiti personali e cessioni del quinto. È vigilata dalla Banca d’Italia e soggetta a DORA.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Mappare i rischi ICT dei sistemi di erogazione', 'Raccogliere le evidenze per audit e vigilanza', 'Seguire i piani di continuità operativa'],
     requisiti:['Conoscenza di DORA e della ISO/IEC 27001', 'Due anni nel rischio ICT o nella sicurezza', 'Inglese B1'],
-    ral:[35000, 41000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', canale:'Sito carriere dell’azienda', ultimo:'Candidatura inviata', k:'calvesa'},
+    ral:[35000, 41000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'calvesa'},
 };
 const euro = n => n.toLocaleString('it-IT').replace(/^(\d{1,3})(\d{3})$/, '$1.$2') + ' €';
 const pagaScheda = d => d.ral ? `${euro(d.ral[0])} – ${euro(d.ral[1])}` : d.compenso;
-const azioniNuovo = (r, i) => `<button type="button" class="btn piccolo pri" data-az="candidati" data-i="${i}" aria-haspopup="dialog" aria-label="Candidati: ${esc(r.pos)}, ${esc(r.az)}">Candidati</button>`
-  + `<button type="button" class="btn piccolo" data-az="scarta" data-i="${i}" aria-label="Scarta: ${esc(r.pos)}, ${esc(r.az)}">Scarta</button>`;
-// ------------------------------------------------ nuovi annunci nell'Ufficio
-function rigaNuovo(r, i){
-  const d = SCHEDE[r.az], n = d.k ? OFFERTE[d.k].proposte.length : 0;
-  return `<li class="an${r.fresco ? ' fresca' : ''}"><div class="nw"><b class="voto">${Number(r.voto)}</b><span class="muted"> su 5</span></div>
-    <div><button type="button" class="link-riga" data-i="${i}" aria-haspopup="dialog">${esc(r.pos)}</button>${r.fresco ? ' <span class="pill att">Appena arrivato</span>' : ''}<span class="sotto">${esc(r.az)}, ${esc(r.dove)}</span></div>
-    <div>${esc(d.contratto)}<span class="sotto cifre">${esc(pagaScheda(d))}</span></div>
-    <div class="an-az">${azioniNuovo(r, i)}</div>
-    ${n ? `<p class="an-cv"><a href="${VERSO_CV}-${d.k}">${n} modifiche al CV proposte per questa offerta</a></p>` : ''}</li>`;
+// ------------------------------------------------ nuovi annunci in Cerca lavoro (demo, L-013)
+// lo stato del CV per un'offerta (C5, C6): proposte vive (non ritirate da un «no»); decise e accettate contano solo a revisione avviata
+function statoCvOfferta(k){
+  const o = OFFERTE[k], fatta = avviate.has(k), vive = o.proposte.map((p, i) => i).filter(i => !ritirata(o.proposte[i]));
+  const sc = i => fatta ? scelte[k + ':' + i] : undefined;
+  const dec = vive.filter(i => sc(i)).length, acc = vive.filter(i => sc(i) === 'si').length;
+  return {vive: vive.length, dec, acc, fase: dec === vive.length ? 'fatto' : dec ? 'corso' : 'fare'};
 }
+const modifiche = n => `${n} ${n === 1 ? 'modifica' : 'modifiche'}`;
+function testoCvOfferta(s){
+  return s.fase === 'fare' ? `CV da adattare: ${s.vive} ${s.vive === 1 ? 'modifica proposta' : 'modifiche proposte'}`
+    : s.fase === 'corso' ? `CV in corso: decise ${modifiche(s.dec)} su ${s.vive}`
+    : `CV adattato: ${s.acc === 1 ? 'accettata' : 'accettate'} ${modifiche(s.acc)} su ${s.vive}`;
+}
+// sotto la riga di un annuncio: il collegamento a #cv-<offerta> con lo stato del CV; la spunta, quando è adattato, non si legge
+function rigaCv(k){
+  const s = statoCvOfferta(k), a = crea('a', '', testoCvOfferta(s));
+  a.href = VERSO_CV + '-' + k;
+  if (s.fase === 'fatto'){ const v = crea('span', 'spunta', '✓'); v.setAttribute('aria-hidden', 'true'); a.prepend(v, ' '); }
+  return a;
+}
+function rigaNuovo(r, i){
+  const d = SCHEDE[r.az], k = d.k && ha(OFFERTE, d.k) ? d.k : '';
+  const pos = tastoI(r.pos, 'link-riga', 'apri', i), prep = tastoI('Prepara la candidatura', 'btn piccolo pri', 'prepara', i, `Prepara la candidatura: ${r.pos}, ${r.az}`);
+  pos.setAttribute('aria-haspopup', 'dialog'); prep.setAttribute('aria-haspopup', 'dialog');
+  const li = crea('li', r.fresco ? 'an fresca' : 'an',
+    crea('div', 'nw', crea('b', 'voto', String(Number(r.voto))), crea('span', 'muted', ' su 5')),
+    crea('div', '', pos, r.fresco && ' ', r.fresco && crea('span', 'pill att', 'Appena arrivato'), crea('span', 'sotto', `${r.az}, ${r.dove}`)),
+    crea('div', '', d.contratto, crea('span', 'sotto cifre', pagaScheda(d))),
+    crea('div', 'an-az', prep, tastoI('Scarta', 'btn piccolo', 'scarta', i, `Scarta: ${r.pos}, ${r.az}`)));
+  if (k){ const p = crea('p', 'an-cv', rigaCv(k)); p.dataset.k = k; li.append(p); }
+  return li;
+}
+// tornando a Cerca lavoro lo stato del CV si aggiorna nelle righe che ci sono, senza ridisegnarle
+function aggiornaCvNuovi(){ for (const p of document.querySelectorAll('#nuovi .an-cv[data-k]')) if (ha(OFFERTE, p.dataset.k)) p.replaceChildren(rigaCv(p.dataset.k)); }
 function contaNuovi(){
   const n = nuoviAnnunci().length;
   $('#nuovi-conta').textContent = n === 1 ? '1 da valutare' : `${n} da valutare`;
-  $('#cand-nuovi').innerHTML = n ? `${n === 1 ? 'Un nuovo annuncio ti aspetta' : n + ' nuovi annunci ti aspettano'} nell’<a href="#ufficio">Ufficio</a>.` : '';
+  if (!n){ $('#cand-nuovi').replaceChildren(); return; }
+  const a = crea('a', '', 'Cerca lavoro'); a.href = '#cerca';
+  $('#cand-nuovi').replaceChildren(n === 1 ? 'Un nuovo annuncio ti aspetta' : `${n} nuovi annunci ti aspettano`, ' in ', a, '.');
 }
 function disegnaNuovi(){
-  $('#nuovi').innerHTML = nuoviAnnunci().map(([r, i]) => rigaNuovo(r, i)).join('')
-    || '<li class="vuoto">Nessun annuncio nuovo. Quando ne arriva uno che passa i controlli, lo trovi qui.</li>';
+  const righe = nuoviAnnunci().map(([r, i]) => rigaNuovo(r, i));
+  $('#nuovi').replaceChildren(...(righe.length ? righe : [crea('li', 'vuoto', 'Nessun annuncio nuovo. Quando ne arriva uno che passa i controlli, lo trovi qui.')]));
   contaNuovi();
 }
 // Un annuncio che ha passato valutazione e controlli arriva in fondo all'elenco: le righe che ci sono già non vengono ridisegnate,
@@ -1273,9 +1439,9 @@ function arriva(a){
   for (const p of document.querySelectorAll('#nuovi .pill.att')) p.remove();
   const r = {az:a.az, pos:a.pos, dove:a.dove, voto:a.voto, data:'', stato:'nuovo', fresco:true};
   cand.push(r);
-  $('#nuovi').insertAdjacentHTML('beforeend', rigaNuovo(r, cand.length - 1));
+  $('#nuovi').append(rigaNuovo(r, cand.length - 1));
   const k = SCHEDE[a.az].k;
-  if (k && ![...$('#cv-offerta').options].some(o => o.value === k)) $('#cv-offerta').add(new Option(etichettaOfferta(OFFERTE[k]), k));
+  if (k && ha(OFFERTE, k) && ![...$('#cv-offerta').options].some(o => o.value === k)) $('#cv-offerta').add(new Option(etichettaOfferta(OFFERTE[k]), k));
   contaNuovi(); disegnaKpi();
 }
 // riga di conferma sopra l'elenco, con la possibilità di tornare indietro
@@ -1295,54 +1461,115 @@ $('#nuovi').addEventListener('click', e => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
   const i = +b.dataset.i;
   if (b.dataset.az === 'scarta'){ scarta(i); $('#nuovi-esito .link')?.focus(); }
-  else apriScheda(i, b.dataset.az === 'candidati');
+  else apriScheda(i, b.dataset.az === 'prepara' ? 'prepara' : '', b);
 });
 
-// ------------------------------------------------ scheda di un annuncio o di una candidatura
+// ------------------------------------------------ scheda di un annuncio o di una candidatura (demo, L-013)
+// Annuncio nuovo: azienda, posizione e RAL, poi «Candidatura» con i tre passi (C6). Per una candidatura già inviata: «Candidatura» in cima
+// (C18), per Nivra Insurtech in colloquio la preparazione subito sotto (C26), poi azienda, posizione e RAL.
 const NOTA_SITO = 'Nella demo le aziende sono inventate e non si apre nessun sito.';
-function candidaturaHtml(r, i, d){
-  const cv = d.k ? `<p><a href="${VERSO_CV}-${d.k}" data-chiudi>Vedi le modifiche al CV proposte per questa offerta</a></p>` : '';
-  if (inviata(r.stato)) return `<dl><dt><label for="sc-stato">Stato</label></dt><dd>${selStato(i, r.stato, 'sc-stato')}</dd><dt>Inviata</dt><dd>${esc(dataLunga(r))}</dd><dt>Canale</dt><dd>${esc(d.canale)}</dd><dt>Ultimo aggiornamento</dt><dd>${esc(r.nota || d.ultimo)}</dd></dl>${cv}`;
-  return `<p>Punto Lavoro non invia candidature: ti candidi tu, sul sito dell’azienda o del portale che pubblica l’annuncio. ${NOTA_SITO}</p>
-    <p>Quando l’hai inviata segnalo qui: l’annuncio passa in Candidature, dove segui la risposta.</p>
-    <div class="az"><button type="button" class="btn pri" data-az="inviata" data-i="${i}">Segna come inviata</button><button type="button" class="btn" data-az="scarta" data-i="${i}">Scarta</button></div>${cv}`;
+const FASE_CV = {fare:'Da fare', corso:'In corso', fatto:'Fatto'};
+function coppie(v){ const d = crea('dl'); for (const [t, x] of v) d.append(crea('dt', '', t), crea('dd', '', x)); return d; }
+const elencoVoci = v => crea('ul', '', ...v.map(x => crea('li', '', x)));
+function trePassi(r, i, d){
+  const k = d.k && ha(OFFERTE, d.k) ? d.k : '', s = k ? statoCvOfferta(k) : null, fase = s ? s.fase : 'fatto';
+  const testa = (t, x) => crea('div', 'passo-testa', crea('b', '', t), x);
+  const segnoFase = crea('span', 'pill passo-st', FASE_CV[fase]); segnoFase.dataset.fase = fase;
+  const p1 = crea('li', 'passo', testa('Adatta il CV a questa offerta', segnoFase),
+    crea('p', '', !s ? 'Per questa offerta il CV Reviewer non propone modifiche: vale il CV di base.'
+      : fase === 'fatto' ? `Hai accettato ${modifiche(s.acc)} su ${s.vive}.` : `Il CV Reviewer propone ${modifiche(s.vive)} per questa offerta: decidi tu quali tenere.`),
+    k && crea('div', 'az', tastoI(fase === 'fatto' ? 'Rivedi il CV' : 'Adatta il CV', 'btn', 'adatta', i)));
+  const p2 = crea('li', 'passo', testa('Candidati sul sito dell’azienda'),
+    crea('p', '', 'Ti candidi tu, sul sito dell’azienda o del portale che pubblica l’annuncio, con il CV adattato.'), crea('p', 'muted', NOTA_SITO),
+    k && crea('div', 'az', tastoI('Anteprima del CV', 'btn', 'anteprima', i)));
+  const p3 = crea('li', 'passo', testa('Segna la candidatura come inviata'),
+    crea('p', '', 'Quando l’hai inviata, segnalo qui: l’annuncio passa in Candidature, dove segui la risposta.'),
+    crea('div', 'az', tastoI('Segna come inviata', 'btn pri', 'inviata', i), tastoI('Scarta', 'btn', 'scarta', i)),
+    fase !== 'fatto' && crea('p', 'muted nota-passo', 'Non hai ancora adattato il CV a questa offerta. Puoi segnarla lo stesso.'));
+  return [crea('p', '', 'Tre passi, in quest’ordine. Punto Lavoro non invia candidature: il secondo passo lo fai tu, sul sito dell’azienda.'), crea('ol', 'passi-sc', p1, p2, p3)];
 }
-function apriScheda(i, versoCandidatura){
+function partiCandidatura(r, i, d){
+  const sel = crea('select', 'sel-stato'), lab = crea('label', '', 'Stato');
+  sel.id = 'sc-stato'; sel.name = 'stato'; sel.dataset.i = i; lab.htmlFor = 'sc-stato';
+  for (const s of FILTRI_C.slice(1)) sel.add(new Option(STATO_C[s], s, false, s === r.stato));
+  sel.add(new Option('Non inviata: torna tra i nuovi annunci', 'nuovo'));
+  const passo = r.stato === 'rifiutata' ? '' : conPrep(r) ? PREP.passoScheda : PASSO_C[r.stato];
+  const dl = coppie([['Inviata', dataLunga(r)], ['Canale', d.canale],
+    ['CV inviato', r.cv ? `Adattato per questa offerta: ${accettate(r.cv)}` : 'Di base: nessuna modifica per questa offerta'],
+    ['Ultimo aggiornamento', r.nota || d.ultimo], ...(passo ? [['Prossimo passo', passo]] : [])]);
+  dl.prepend(crea('dt', '', lab), crea('dd', '', sel));
+  return [dl, r.fisso && crea('div', 'az', tastoI('Vedi il CV inviato', 'btn', 'cv-inviato', i))];
+}
+// la preparazione al colloquio di Nivra Insurtech: si legge soltanto, nessun comando; il titolo prende il fuoco dal pulsante della riga
+function prepNivra(){
+  const h = crea('h3', 'prep-titolo', 'Preparati al colloquio', ' ', crea('span', 'pill prep-es', 'Esempio'));
+  h.id = 'sc-prep'; h.tabIndex = -1;
+  const domande = crea('ol', 'prep-domande', ...PREP.domande.map(([q, f]) => crea('li', '', q, ' ', crea('span', 'prep-fonte', `Dall’annuncio: «${f}».`))));
+  const punti = crea('ul', 'prep-punti', ...PREP.punti.map(([id, c]) => crea('li', '', crea('b', '', `«${CV.slot[id]}»`), ' ', crea('span', 'prep-fonte', `· ${SEZIONE[id]}`), crea('p', '', c))));
+  const requisiti = crea('ul', 'prep-punti', ...PREP.requisiti.map(([t, agg, c]) => crea('li', '', crea('b', '', t), agg && ' ', agg && crea('span', 'prep-fonte', agg), crea('p', '', c))));
+  return crea('section', 'prep sc-largo', h, crea('p', 'muted', PREP.grigia), crea('p', '', PREP.apertura),
+    crea('h4', '', 'Domande che potrebbero farti'), domande, crea('h4', '', 'Punti del tuo CV da saper raccontare'), punti,
+    crea('h4', '', 'Requisiti che il CV non copre'), requisiti);
+}
+let ritorno = null;            // da dove si è aperta la scheda: chiusa, il fuoco torna lì (o sul pulsante uguale, se la riga è stata ridisegnata)
+function apriScheda(i, modo = '', da){
   const r = cand[i]; if (!r || !ha(SCHEDE, r.az)) return;
-  const d = SCHEDE[r.az], soglia = Number(st.ral) || 0, d$ = $('#scheda');
+  const d = SCHEDE[r.az], soglia = Number(st.ral) || 0, d$ = $('#scheda'), dentro = inviata(r.stato);
   $('#sc-piede').textContent = 'Dati di esempio: aziende e numeri sono inventati.';
   const confronto = !d.ral || !CON_SOGLIA.some(c => d.contratto.startsWith(c)) ? 'La RAL minima della ricerca vale solo per tempo indeterminato e determinato'
     : !soglia ? 'Nessuna RAL minima impostata nella ricerca'
     : d.ral[1] < soglia ? `Sotto la tua RAL minima di ${euro(soglia)}`
     : d.ral[0] >= soglia ? `Sopra la tua RAL minima di ${euro(soglia)}` : `A cavallo della tua RAL minima di ${euro(soglia)}`;
-  const elenco = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   $('#sc-titolo').textContent = r.az;
   $('#sc-sotto').textContent = `${r.pos}, ${r.dove}`;
-  $('#sc-corpo').innerHTML = `
-    <section><h3>L’azienda</h3><p>${esc(d.storia)}</p>
-      <dl><dt>Settore</dt><dd>${esc(d.settore)}</dd><dt>Sede</dt><dd>${esc(d.sede)}</dd><dt>Dimensione</dt><dd>${esc(d.dim)}</dd><dt>Fondata nel</dt><dd>${d.anno}</dd></dl></section>
-    <section><h3>La posizione</h3>
-      <dl><dt>Ruolo</dt><dd>${esc(r.pos)}</dd><dt>Contratto</dt><dd>${esc(d.contratto)}</dd><dt>Modalità</dt><dd>${esc(d.modo)}</dd><dt>Voto</dt><dd>${Number(r.voto)} su 5</dd></dl>
-      <h4>Cosa farai</h4>${elenco(d.compiti)}<h4>Requisiti</h4>${elenco(d.requisiti)}</section>
-    <section class="sc-ral"><h3>${d.ral ? 'RAL' : 'Compenso'}</h3><p class="cifra">${esc(pagaScheda(d))}</p><p class="muted">${esc(d.fonteRal)}</p><p>${esc(confronto)}</p></section>
-    <section id="sc-cand"><h3>Candidatura</h3>${candidaturaHtml(r, i, d)}</section>`;
-  if (!d$.open) d$.showModal();
-  if (versoCandidatura){ const b = $('#sc-cand [data-az="inviata"]'); if (b){ b.scrollIntoView({block:'nearest'}); b.focus(); } }
+  const azienda = crea('section', '', crea('h3', '', 'L’azienda'), crea('p', '', d.storia),
+    coppie([['Settore', d.settore], ['Sede', d.sede], ['Dimensione', d.dim], ['Fondata nel', String(d.anno)]]));
+  const posizione = crea('section', '', crea('h3', '', 'La posizione'),
+    coppie([['Ruolo', r.pos], ['Contratto', d.contratto], ['Modalità', d.modo], ['Voto', `${Number(r.voto)} su 5: quanto l’annuncio è vicino a ciò che cerchi. Non guarda il CV.`]]),
+    crea('h4', '', 'Cosa farai'), elencoVoci(d.compiti), crea('h4', '', 'Requisiti'), elencoVoci(d.requisiti));
+  const ral = crea('section', 'sc-ral', crea('h3', '', d.ral ? 'RAL' : 'Compenso'), crea('p', 'cifra', pagaScheda(d)), crea('p', 'muted', d.fonteRal), crea('p', '', confronto));
+  const c = crea('section', dentro ? 'sc-largo' : '', crea('h3', '', 'Candidatura'), ...(dentro ? partiCandidatura(r, i, d) : trePassi(r, i, d)));
+  c.id = 'sc-cand';
+  $('#sc-corpo').replaceChildren(...(dentro ? [c, conPrep(r) && prepNivra(), azienda, posizione, ral] : [azienda, posizione, ral, c]).filter(Boolean));
+  if (!d$.open){
+    const box = da && da.closest('#cand-elenco, #nuovi');
+    ritorno = box ? {el: da, sel: `#${box.id} button[data-az="${da.dataset.az}"][data-i="${i}"]`} : null;
+    d$.showModal();
+  }
+  if (modo === 'prepara' || modo === 'torna'){
+    const fatto = $('#sc-cand .passo-st')?.dataset.fase === 'fatto', b = $(`#sc-cand [data-az="${modo === 'prepara' && !fatto ? 'adatta' : 'inviata'}"]`) || $('#sc-cand [data-az="inviata"]');
+    if (b){ b.scrollIntoView({block:'nearest'}); b.focus(); }
+  }
+  else if (modo === 'stato') $('#sc-stato')?.focus();
+  else if (modo === 'prep'){ const h = $('#sc-prep'); if (h){ h.scrollIntoView({block:'start'}); h.focus({preventScroll:true}); } }
+}
+$('#scheda').addEventListener('close', () => {
+  const r = ritorno; ritorno = null; if (!r) return;
+  const b = r.el.isConnected ? r.el : $(r.sel);
+  if (b && b.getClientRects().length) b.focus();
+});
+// si va in un'altra sezione senza aspettare l'evento del browser: la sezione cambia subito, poi si apre ciò che serve
+function vaiA(h){
+  if (location.hash !== h) try { history.pushState(null, '', h); } catch (err) { location.hash = h; return; }
+  mostraVista();
 }
 $('#sc-corpo').addEventListener('change', e => {
   if (e.target.id !== 'sc-stato') return;
   const i = +e.target.dataset.i; if (!cand[i]) return;
-  if (daElenco(e.target.value)) cambiaStato(i, e.target.value);
+  if (daElenco(e.target.value)) cambiaStato(i, e.target.value);        // un valore non previsto è rifiutato: lo stato resta quello di prima
   apriScheda(i);
   ($('#sc-stato') || $('#sc-cand [data-az="inviata"]'))?.focus();
 });
 $('#sc-corpo').addEventListener('click', e => {
   const b = e.target.closest('button[data-az][data-i]'); if (!b) return;
-  const i = +b.dataset.i; if (!cand[i]) return;
-  if (b.dataset.az === 'inviata'){ segnaInviata(i); apriScheda(i); $('#sc-stato')?.focus(); }
-  else if (b.dataset.az === 'scarta'){ scarta(i); $('#scheda').close(); }
+  const i = +b.dataset.i, r = cand[i]; if (!r) return;
+  const k = ha(SCHEDE, r.az) && ha(OFFERTE, SCHEDE[r.az].k || '') ? SCHEDE[r.az].k : '', az = b.dataset.az;
+  if (az === 'inviata'){ segnaInviata(i); apriScheda(i); $('#sc-stato')?.focus(); }
+  else if (az === 'scarta'){ ritorno = null; scarta(i); $('#scheda').close(); $('#nuovi-esito .link')?.focus(); }
+  else if (az === 'adatta' && k){ ritorno = null; $('#scheda').close(); vaiA(VERSO_CV + '-' + k); }
+  else if (az === 'anteprima' && k) anteprimaOfferta(k, b);
+  else if (az === 'cv-inviato' && r.fisso) anteprimaInviata(b);
 });
-$('#righe').addEventListener('click', e => { const t = e.target.closest('.link-riga'); if (t) apriScheda(+t.dataset.i); });
 document.querySelectorAll('dialog').forEach(d => {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-chiudi]')) d.close(); });
 });
@@ -1422,6 +1649,21 @@ const OFFERTE = {
   ostrena:{az:'Ostrena Assicurazioni', pos:'Risk Analyst', dove:'Bologna', base:63, proposte:[DORA, KRI, {...ISO, motivo:'L’annuncio chiede di conoscere le norme sulla sicurezza delle informazioni. Scritta così non sembra una certificazione che non hai.'}]},
   calvesa:{az:'Calvesa Finanza', pos:'ICT Risk Specialist', dove:'Roma', base:61, proposte:[PROFILO_ICT, DORA, AUDIT]},
 };
+// Demo (L-013, C20): anche Ardesia Bank e Banca Verdisa, nuovi annunci di Cerca lavoro, hanno la loro revisione. Le proposte vengono
+// da compiti e requisiti della loro scheda e non aggiungono esperienze: quelle che il CV non dice restano da confermare con una domanda.
+OFFERTE.ardesia = {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', base:50, proposte:[
+  {slot:'profilo', tipo:'Profilo più mirato', dopo:'Laureata in Matematica, da due anni analizzo i rischi per le banche clienti di una società di servizi IT. Uso Python e SQL per controllare i dati e preparare i report.',
+    motivo:'Per un ruolo di compliance in banca conviene dire subito che lavori con le banche e con i controlli.', punti:7},
+  {...AUDIT, motivo:'Verificare che i processi rispettino le norme vuol dire lavorare con gli audit: se hai raccolto evidenze, va detto.', punti:6},
+  {...KRI, motivo:'Seguire i controlli vuol dire leggere degli indicatori: se nei report usi dei KRI, va detto.', punti:5},
+]};
+OFFERTE.verdisa = {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', base:58, proposte:[
+  {slot:'profilo', tipo:'Profilo più mirato', dopo:'Laureata in Matematica, lavoro tra rischi e dati: da due anni analizzo i rischi ICT con Python e SQL e preparo i report per il comitato rischi.',
+    motivo:'Il programma ruota tra rischi, dati e finanza: il profilo deve tenere insieme le prime due cose, che hai già fatto.', punti:6},
+  {...MODELLO, motivo:'La rotazione sui dati chiede di saper costruire un modello: se l’hai fatto durante lo stage, va detto.', punti:6},
+  {slot:'e2b2', tipo:'Parole chiave del settore', dopo:'Dashboard in Power BI per il controllo di gestione (analisi dei dati e reporting)',
+    motivo:'Il programma chiede di leggere e presentare i dati: «reporting» è la parola che cerca chi seleziona. Non aggiunge nulla a ciò che hai fatto.', punti:4},
+]};
 const PASSI_CV = ['Legge il CV', 'Legge l’annuncio', 'Confronta requisiti e parole chiave', 'Prepara le proposte'];
 let offerta = 'nivra', inCorso = false;
 const avviate = new Set(), scelte = {};
@@ -1434,6 +1676,7 @@ $('#foglio').innerHTML = `<h3>${esc(CV.nome)}</h3><p class="ruolo">${esc(CV.ruol
   <div class="esp"><b>Data Analyst, stage</b> <span>· Società di consulenza, Bologna · 2023</span><ul><li>${slotHtml('e2b1')}</li><li>${slotHtml('e2b2')}</li></ul></div>
   <h4>Competenze</h4><p>${slotHtml('competenze')}</p>
   <h4>Formazione</h4><p>${slotHtml('formazione')}</p>`;
+const FOGLIO_0 = $('#foglio').cloneNode(true);     // il foglio vuoto, da cui si compone il CV inviato a Nivra Insurtech (fisso, C28)
 // nell'elenco ci sono le offerte che hai già davanti: quelle nuove dell'Ufficio e quelle a cui ti sei candidato
 const etichettaOfferta = o => `${o.az}, ${o.pos} (${o.dove})`;
 $('#cv-offerta').innerHTML = Object.entries(OFFERTE).filter(([, o]) => cand.some(r => r.az === o.az)).map(([id, o]) => `<option value="${id}">${esc(etichettaOfferta(o))}</option>`).join('');
@@ -1493,13 +1736,14 @@ function disegnaProposte(){
   $('#cv-avvia').hidden = fatta;
   if (!inCorso) fatta ? statoCv('decide', `${o.proposte.filter(p => !ritirata(p)).length} proposte per ${o.az}: decidi tu quali tenere`) : statoCv('attesa', 'Aspetta che tu scelga un’offerta');
 }
-function disegnaCv(){ disegnaFoglio(); disegnaPunti(); disegnaProposte(); }
+function disegnaCv(){ disegnaFoglio(); disegnaPunti(); disegnaProposte(); disegnaDomande(); }
 const aspetta = ms => ridotto.matches ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
 async function avviaRevisione(){
   if (inCorso || avviate.has(offerta)) return;
   inCorso = true; const o = OFFERTE[offerta], qui = offerta;
   $('#cv-avvia').disabled = true; $('#cv-offerta').disabled = true;
   aggiornaFile();                                    // «Revisione in corso» e tasti dell'anteprima spenti fino alla fine
+  disegnaDomande();                                  // le domande dell'offerta arrivano alla fine, con le proposte
   const li = [...document.querySelectorAll('#passi-cv li')];
   for (let i = 0; i < li.length; i++){
     li[i].className = 'ora'; statoCv('lavoro', `${PASSI_CV[i]}…`);
@@ -1519,6 +1763,24 @@ function scegliOfferta(id, url){
 }
 $('#cv-offerta').addEventListener('change', e => scegliOfferta(e.target.value, true));
 $('#cv-avvia').addEventListener('click', avviaRevisione);
+// Demo (L-013, C7, C12): la striscia «Stai preparando la candidatura per…» c'è quando si arriva a #cv-<offerta> per un annuncio
+// ancora nuovo, e sparisce scegliendo un'altra offerta. «Torna alla candidatura» riapre la scheda: in Cerca lavoro sul passo 3,
+// oppure in Candidature sull'elenco «Stato» se la candidatura è già inviata.
+let inPreparazione = null;
+function disegnaStriscia(){
+  const o = inPreparazione && OFFERTE[inPreparazione];
+  $('#striscia').hidden = !o;
+  $('#striscia-t').textContent = o ? `Stai preparando la candidatura per ${o.az}, ${o.pos}.` : '';
+}
+function tornaAllaCandidatura(){
+  const o = OFFERTE[offerta], i = cand.findIndex(r => r.az === o.az), r = cand[i];
+  if (r && r.stato === 'nuovo'){ vaiA('#cerca'); apriScheda(i, 'torna'); }
+  else if (r && inviata(r.stato)){ vaiA('#candidature'); apriScheda(i, 'stato'); }
+  else vaiA('#cerca');
+}
+$('#cv-offerta').addEventListener('change', () => { inPreparazione = null; disegnaStriscia(); });
+$('#striscia-torna').addEventListener('click', tornaAllaCandidatura);
+$('#cv-torna').addEventListener('click', tornaAllaCandidatura);
 $('#proposte').addEventListener('click', e => {
   const d = e.target.closest('button[data-dom]');
   if (d){ const q = $(`#domande button[data-id="${d.dataset.dom}"]`); if (q){ q.scrollIntoView({block:'center'}); q.focus({preventScroll:true}); } return; }
@@ -1538,15 +1800,22 @@ $('#proposte').addEventListener('mouseout', e => mira(e, false));
 $('#proposte').addEventListener('focusin', e => mira(e, true));
 $('#proposte').addEventListener('focusout', e => mira(e, false));
 // le domande: un clic risponde, un secondo clic sulla stessa risposta la toglie
+// Demo (L-013, C11): solo le domande legate alle proposte dell'offerta scelta, nel loro ordine, e solo a revisione finita.
+// La risposta resta una per domanda e vale per tutte le offerte in cui la domanda compare.
 function disegnaDomande(){
-  const ids = Object.keys(DOMANDE), date = ids.filter(id => risposte[id]).length;
-  $('#dom-conta').textContent = date ? `Hai risposto a ${date} su ${ids.length}` : `${ids.length} domande`;
-  $('#domande').innerHTML = ids.map(id => {
-    const d = DOMANDE[id], r = risposte[id];
-    return `<li class="dom"><div><p class="dom-t" id="dom-t-${id}">${esc(d.t)}</p><p class="muted">${esc(d.perche)}</p></div>
-      <div class="dom-az" role="group" aria-labelledby="dom-t-${id}">${[['si', 'Sì'], ['no', 'No']].map(([v, t]) => `<button type="button" class="chip" data-id="${id}" data-r="${v}" aria-pressed="${r === v}">${t}</button>`).join('')}</div>
-      <p class="dom-esito">${r === 'si' ? 'Le modifiche che dipendono da questa risposta non hanno più bisogno di conferma.' : r === 'no' ? 'Le modifiche che dipendono da questa risposta non vengono proposte.' : ''}</p></li>`;
-  }).join('');
+  const o = OFFERTE[offerta], pronta = avviate.has(offerta) && !inCorso;
+  const ids = pronta ? [...new Set(o.proposte.map(p => p.domanda).filter(id => id && ha(DOMANDE, id)))] : [];
+  const date = ids.filter(id => risposte[id]).length;
+  $('#dom-conta').textContent = !pronta ? '' : !ids.length ? 'Nessuna domanda per questa offerta' : date ? `Hai risposto a ${date} su ${ids.length}`
+    : ids.length === 1 ? '1 domanda per questa offerta' : `${ids.length} domande per questa offerta`;
+  $('#dom-prima').hidden = pronta;
+  $('#domande').replaceChildren(...ids.map(id => {
+    const d = DOMANDE[id], r = risposte[id], t = crea('p', 'dom-t', d.t), gruppo = crea('div', 'dom-az');
+    t.id = 'dom-t-' + id; gruppo.setAttribute('role', 'group'); gruppo.setAttribute('aria-labelledby', t.id);
+    for (const [v, x] of [['si', 'Sì'], ['no', 'No']]){ const b = crea('button', 'chip', x); b.type = 'button'; b.dataset.id = id; b.dataset.r = v; b.setAttribute('aria-pressed', String(r === v)); gruppo.append(b); }
+    return crea('li', 'dom', crea('div', '', t, crea('p', 'muted', d.perche)), gruppo,
+      crea('p', 'dom-esito', r === 'si' ? 'Le modifiche che dipendono da questa risposta non hanno più bisogno di conferma.' : r === 'no' ? 'Le modifiche che dipendono da questa risposta non vengono proposte.' : ''));
+  }));
 }
 $('#domande').addEventListener('click', e => {
   const b = e.target.closest('button[data-r]'); if (!b) return;
@@ -1587,6 +1856,7 @@ const formazioneCv = () => `${UNIVERSITA} · ${ANNO}`;
 // Le parti sono testi, oppure {agg, t} per un'aggiunta; unite con « · » danno la riga intera
 function partiContatti(tel, link){
   const p = CV.contatti.split(' · ');
+  // prima il link e poi il telefono: il telefono entra prima dell'email e ne sposterebbe l'indice
   if (link){ const e = p.findIndex(x => x.includes('@')); p.splice(e < 0 ? p.length : e + 1, 0, {agg:'link', t:PROFILO_LINK}); }
   if (tel) p.splice(Math.min(1, p.length), 0, {agg:'telefono', t:TELEFONO});
   return p;
@@ -1598,22 +1868,22 @@ const AGGIUNTE = [
     testo:() => `Ritratto disegnato di ${CV.nome}`, testoNota:() => `Nella demo la foto è un ritratto disegnato, perché ${CV.nome} è una persona inventata.`},
   {id:'telefono', voce:2, titolo:'Aggiungi il telefono', sez:'Contatti', et:'Aggiunta',
     consiglio:'Ci sono città ed email, manca il telefono: è il modo più rapido per fissare un colloquio.',
-    campi:[{id:'telefono', et:'Telefono', val:() => TELEFONO, im:'tel', ml:20}],
+    campi:[{id:'telefono', et:'Telefono', val:TELEFONO, im:'tel', ml:20}],
     perche:'Nella demo il campo è bloccato: il numero è finto. Nel sito vero qui scriverai il tuo.',
     testo:() => rigaContatti(true, false)},
   {id:'link', voce:null, nome:'Link al profilo LinkedIn', titolo:'Aggiungi il link al profilo LinkedIn', sez:'Contatti, facoltativa', et:'Aggiunta, nei contatti dopo l’email',
     consiglio:'È buona regola aggiungere anche il link al profilo LinkedIn, se è aggiornato e dice le stesse cose del CV.',
-    campi:[{id:'link', et:'Link al profilo LinkedIn', val:() => PROFILO_LINK, im:'url', ml:120}],
+    campi:[{id:'link', et:'Link al profilo LinkedIn', val:PROFILO_LINK, im:'url', ml:120}],
     perche:'Nella demo il campo è bloccato e l’indirizzo è lasciato a metà apposta: non porta al profilo di nessuno e nel CV non si apre. Nel sito vero qui scriverai il tuo.',
     testo:() => rigaContatti(false, true)},
   {id:'formazione', voce:6, titolo:'Completa la formazione', sez:'Formazione', et:'Aggiunta, sotto il titolo di studio',
     consiglio:'C’è il titolo di studio, mancano l’università e l’anno in cui l’hai concluso.',
-    campi:[{id:'universita', et:'Università', val:() => UNIVERSITA, ml:80}, {id:'anno', et:'Anno', val:() => ANNO, im:'numeric', ml:4}],
+    campi:[{id:'universita', et:'Università', val:UNIVERSITA, ml:80}, {id:'anno', et:'Anno', val:ANNO, im:'numeric', ml:4}],
     perche:'Nella demo i campi sono bloccati: università e anno sono inventati. Nel sito vero qui scriverai i tuoi.',
     testo:formazioneCv},
   {id:'lingue', voce:7, titolo:'Aggiungi le lingue', sez:'Lingue', et:'Aggiunta, in fondo al CV',
     consiglio:'L’inglese è tra le competenze, ma manca una sezione Lingue con ogni lingua e il suo livello.',
-    campi:[{id:'lingue', et:'Lingue con il livello', val:() => LINGUE, ml:80}],
+    campi:[{id:'lingue', et:'Lingue con il livello', val:LINGUE, ml:80}],
     perche:'Nella demo il campo è bloccato: lingue e livelli sono inventati. Nel sito vero qui scriverai i tuoi.',
     testo:() => `Lingue: ${LINGUE}`},
 ];
@@ -1663,7 +1933,7 @@ function campoBloccato(c, perche){
   i.setAttribute('type', 'text'); i.readOnly = true; i.setAttribute('autocomplete', 'off'); i.setAttribute('spellcheck', 'false');
   if (c.im) i.setAttribute('inputmode', c.im);
   i.maxLength = c.ml; i.setAttribute('aria-describedby', perche);
-  i.value = c.val();
+  i.value = c.val;
   box.append(lab, i);
   return box;
 }
@@ -1675,9 +1945,22 @@ function aggiornaAggiunta(id){
     ? [nodo('span', sc === 'si' ? 'pill ok' : 'pill', sc === 'si' ? 'Accettata: è nel CV' : 'Rifiutata'), tastoAgg('Annulla', 'annulla')]
     : [tastoAgg('Accetta', 'si', true), tastoAgg('Rifiuta', 'no')]));
 }
+// R3, ritocchi del 20/12: con l'aggiunta delle lingue accettata, le lingue già scritte nelle Competenze (oggi «Inglese B2»,
+// anche quando le porta una proposta accettata) si tolgono da lì, perché stanno nella sezione Lingue; rifiutata o annullata, tornano.
+// Il testo pieno è quello che disegnaFoglio ha appena scritto nel nodo di testo: lo si ricorda per quel nodo, così ogni giro
+// riparte da lì. Il testo delle proposte («Ora» e «Proposta») non cambia: cambia solo il CV.
+const LINGUE_VOCI = LINGUE.split(' · '), competenzePiene = new WeakMap();
+function competenzeSenzaLingue(){
+  const t = $('#foglio .slot[data-slot="competenze"]')?.firstChild;
+  if (!t || t.nodeType !== Node.TEXT_NODE) return;
+  if (!competenzePiene.has(t)) competenzePiene.set(t, t.data);
+  const pieno = competenzePiene.get(t);
+  t.data = aggSi('lingue') ? pieno.split(', ').filter(x => !LINGUE_VOCI.includes(x)).join(', ') : pieno;
+}
 // le aggiunte accettate nel foglio di lavoro, fuori dalle parti .slot che disegnaFoglio riscrive; quelle non accettate non ci sono
 function disegnaAggiunte(){
   const f = $('#foglio'), cont = f.querySelector('.contatti');
+  competenzeSenzaLingue();
   f.querySelectorAll('[data-agg]').forEach(x => x.remove());
   if (cont) cont.replaceChildren(...partiContatti(aggSi('telefono'), aggSi('link')).flatMap((x, i) => {
     const s = typeof x === 'string' ? x : nodo('span', 'agg', x.t);
@@ -1708,7 +1991,7 @@ $('#ess-prop').addEventListener('click', e => {
 // ------------------------------------------------ anteprima del CV e «Salva in PDF» spento (demo)
 // La pagina del file è il foglio di lavoro senza i numeri delle proposte e senza segni. Si copia da #foglio come nodi:
 // i testi del CV restano testo e non passano mai da una stringa HTML. «Salva in PDF» si vede ma è spento (richiesta
-// dell'utente, 20/12): nessun tasto del sito chiama la stampa. La stampa del browser (Ctrl+P) nel Profilo stampa solo
+// dell'utente, 20/12): nessun tasto del sito chiama la stampa. La stampa del browser (Ctrl+P) in Il tuo CV stampa solo
 // #cv-stampa, con le regole di stampa di stile.css: nessun file creato nel codice, nessuna rete.
 function contaCv(){
   const o = OFFERTE[offerta], fatta = avviate.has(offerta);
@@ -1740,8 +2023,7 @@ function nomeFile(){
 const CONSENSO = 'Autorizzo il trattamento dei miei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR) e del D.Lgs. 196/2003, come modificato dal D.Lgs. 101/2018.';
 // La pagina è una colonna: il corpo del CV si allunga e la frase del consenso resta appoggiata al fondo del foglio.
 // Le aggiunte perdono i loro segni; la foto si ridisegna con una chiamata nuova a ritratto(), così nessun id compare due volte.
-function paginaCv(dest){
-  const f = $('#foglio').cloneNode(true);
+function paginaCv(dest, f = $('#foglio').cloneNode(true)){
   f.querySelectorAll('.nr').forEach(x => x.remove());
   f.querySelectorAll('.slot').forEach(s => s.replaceWith(s.textContent));
   f.querySelectorAll('span.agg').forEach(s => s.replaceWith(s.textContent));
@@ -1762,11 +2044,12 @@ function aggiornaFile(){
   paginaCv($('#cv-stampa'));
 }
 let apertaDa = null, titoloDaRimettere = false;
-function apriAnteprima(da){
+// `fisso`: un CV già inviato ({foglio, sotto}), che non dipende dalle decisioni prese in Il tuo CV
+function apriAnteprima(da, fisso){
   const d = $('#anteprima-cv');
-  if (inCorso) return;
-  $('#ac-sotto').textContent = sottoAnteprima();
-  paginaCv($('#ac-pagina'));
+  if (inCorso && !fisso) return;
+  $('#ac-sotto').textContent = fisso ? fisso.sotto : sottoAnteprima();
+  paginaCv($('#ac-pagina'), fisso ? fisso.foglio : undefined);
   $('#ac-pagina').setAttribute('aria-label', `CV di ${CV.nome}`);
   apertaDa = da;
   if (!d.open) d.showModal();
@@ -1780,7 +2063,23 @@ function rimettiTitoloDopo(){
   titoloDaRimettere = true;
   document.addEventListener('pointerdown', rimettiTitolo, true); document.addEventListener('keydown', rimettiTitolo, true);
 }
-// Ctrl+P o la voce Stampa del browser nel Profilo: solo la pagina del CV, con il nome del file come titolo
+// L-013 (C8): «Anteprima del CV» nella scheda di un annuncio, per l'offerta della scheda: il foglio si compone per un momento
+// per quell'offerta (con le modifiche accettate per lei, o il CV di partenza se la revisione non è avviata), poi torna com'era
+function anteprimaOfferta(k, da){
+  if (inCorso || !ha(OFFERTE, k)) return;
+  const era = offerta;
+  offerta = k; disegnaFoglio();
+  try { apriAnteprima(da); } finally { offerta = era; disegnaFoglio(); }
+}
+// L-013 (C28): il CV inviato a Nivra Insurtech è fisso, il CV di esempio con le sole modifiche «Profilo più mirato» e ISO:
+// né le aggiunte né le decisioni prese dopo in Il tuo CV lo cambiano
+const CV_NIVRA = {profilo: PROFILO_ICT.dopo, competenze: ISO.dopo};
+function anteprimaInviata(da){
+  const f = FOGLIO_0.cloneNode(true);
+  for (const s of f.querySelectorAll('.slot')) s.textContent = ha(CV_NIVRA, s.dataset.slot) ? CV_NIVRA[s.dataset.slot] : CV.slot[s.dataset.slot];
+  apriAnteprima(da, {foglio: f, sotto: 'CV inviato a Nivra Insurtech il 10/12: 2 modifiche accettate'});
+}
+// Ctrl+P o la voce Stampa del browser in Il tuo CV: solo la pagina del CV, con il nome del file come titolo
 addEventListener('beforeprint', () => {
   if (vista !== 'profilo') return;
   paginaCv($('#cv-stampa'));
@@ -1819,37 +2118,43 @@ disegnaCv();
 disegnaNuovi();
 
 // ------------------------------------------------ sezioni dal menù
-// Le sezioni di ogni versione. Il CV sta nel Profilo: gli indirizzi #cv e #cv-offerta portano lì, al punto delle modifiche.
+// Le sezioni di ogni versione. Nelle demo i nomi seguono i passi (L-013): Cerca lavoro, Il tuo CV, Candidature; le chiavi interne restano.
 // demo pubblica: solo le sezioni di chi cerca lavoro
 const VISTE = ['ufficio', 'candidature', 'profilo'];
-const TITOLI = {ufficio:'Ufficio', candidature:'Candidature', profilo:'Il tuo profilo'};
+const TITOLI = {ufficio:'Cerca lavoro', candidature:'Candidature', profilo:'Il tuo CV'};
 function titolo(){ document.title = TITOLI[vista] + ' – Punto Lavoro'; }
-let daCv = false;
+// Demo (L-013, C2): #cerca e #ufficio portano a Cerca lavoro; #cv e #profilo a Il tuo CV dall'inizio; #cv-<offerta> al titolo
+// «Adatta il CV a un’offerta», con quell'offerta scelta e la revisione avviata; #candidature-<stato> con quel filtro.
 function mostraVista(){
   const m = /^([a-z]+)(?:[\/-](.*))?$/.exec(location.hash.slice(1)) || [], sub = m[2];
-  const alCv = m[1] === 'cv', h = alCv ? 'profilo' : m[1];
-  const v = VISTE.includes(h) ? h : 'ufficio', cambia = v !== vista;
+  const alCv = m[1] === 'cv', h = alCv ? 'profilo' : m[1] === 'cerca' ? 'ufficio' : m[1];
+  const v = VISTE.includes(h) ? h : 'ufficio', cambia = v !== vista, suOfferta = v === 'profilo' && alCv && !!sub && ha(OFFERTE, sub);
   vista = v;
   VISTE.forEach(x => { $('#v-' + x).hidden = x !== v; });
-  // la «Nuova ricerca» sta solo nell'Ufficio: nelle altre sezioni il contenuto prende tutta la larghezza
+  // la «Nuova ricerca» sta solo in Cerca lavoro: nelle altre sezioni il contenuto prende tutta la larghezza
   $('aside.pannello').hidden = v !== 'ufficio'; $('.app').classList.toggle('sola', v !== 'ufficio');
   document.querySelectorAll('#menu a').forEach(a => {
-    if (a.getAttribute('href') === '#' + v){ a.setAttribute('aria-current', 'page'); a.scrollIntoView({block:'nearest', inline:'nearest'}); }
+    if (a.dataset.v === v){ a.setAttribute('aria-current', 'page'); a.scrollIntoView({block:'nearest', inline:'nearest'}); }
     else a.removeAttribute('aria-current');
   });
-  if (v === 'profilo'){ notaCv(); if (alCv && sub && ha(OFFERTE, sub)){ scegliOfferta(sub); if (offerta === sub) avviaRevisione(); } }
+  if (v === 'profilo'){
+    notaCv(); inPreparazione = null;
+    if (suOfferta){ scegliOfferta(sub); if (offerta === sub){ avviaRevisione(); if (cand.some(r => r.az === OFFERTE[sub].az && r.stato === 'nuovo')) inPreparazione = sub; } }
+    disegnaStriscia();
+  }
+  if (v === 'ufficio') aggiornaCvNuovi();
   if (v === 'candidature' && sub !== undefined) scegliFiltro(sub);
   titolo();
-  // #profilo apre il profilo dall'inizio; #cv porta al punto delle modifiche proposte
-  if (cambia || (v === 'profilo' && daCv && !alCv)) scrollTo({top:0});
-  if (v === 'profilo' && alCv) $('#t-cv').scrollIntoView({block:'start'});
-  daCv = alCv;
+  if (cambia || (v === 'profilo' && !suOfferta)) scrollTo({top:0});
+  if (suOfferta) $('#t-cv').scrollIntoView({block:'start'});
 }
+// #cv è anche l'id del campo per il file (demo completa): in una pagina nuova il browser scorrerebbe fin lì, ma Il tuo CV si apre dall'inizio
+addEventListener('load', () => { if (vista === 'profilo' && /^#(cv|profilo)$/.test(location.hash)) { scrollTo({top:0}); requestAnimationFrame(() => scrollTo({top:0})); } });
 addEventListener('hashchange', mostraVista);
-// il marchio riporta sempre all'Ufficio, in cima alla pagina
+// il marchio riporta sempre a Cerca lavoro, in cima alla pagina
 $('#marchio').addEventListener('click', e => {
   e.preventDefault();
-  if (location.hash !== '#ufficio') try { history.pushState(null, '', '#ufficio'); } catch (err) { location.hash = '#ufficio'; }
+  if (location.hash !== '#cerca') try { history.pushState(null, '', '#cerca'); } catch (err) { location.hash = '#cerca'; }
   mostraVista();                                    // non aspetta l'evento del browser: la sezione cambia subito
   scrollTo({top:0});
   $('#t-ufficio').focus({preventScroll:true});
