@@ -10,7 +10,7 @@ Questa è la **versione dimostrativa**: una sola pagina, senza accesso e senza s
 
 - **Ufficio**: i criteri di ricerca (posizioni, regioni e città, contratto, RAL minima), i numeri della ricerca e i nuovi annunci che hanno passato i controlli. Da qui decidi: ti candidi tu, sul sito dell'azienda, e segni la candidatura come inviata; oppure scarti l'annuncio.
 - **Candidature**: le candidature inviate, con lo stato di ognuna, gli esiti e la scheda dell'azienda.
-- **Profilo**: il CV, le domande sui punti che il CV non chiarisce e le modifiche proposte per ogni offerta, da accettare o rifiutare. L'**anteprima del CV** mostra il CV con le sole modifiche accettate per l'offerta scelta, e **«Salva in PDF»** lo salva in un foglio A4 con la stampa del browser. Nella demo il caricamento è disattivato e si lavora su un CV di esempio.
+- **Profilo**: il CV, le domande sui punti che il CV non chiarisce e le modifiche proposte per ogni offerta, da accettare o rifiutare. Il riquadro **«Caratteristiche essenziali del CV»** segnala ciò che manca (per esempio la foto o il telefono) e propone le aggiunte, così il CV di esempio diventa completo. L'**anteprima del CV** mostra il foglio A4 con le sole modifiche e aggiunte accettate, e in fondo al foglio la frase del consenso al trattamento dei dati personali. Nella demo il caricamento è disattivato, i campi da scrivere sono bloccati, «Salva in PDF» è spento e si lavora su un CV di esempio, di una persona inventata.
 
 Il sito non invia candidature e non chiede l'accesso ad altri account.
 
@@ -33,7 +33,7 @@ Il progetto è sviluppato in vibe coding, cioè con programmazione assistita dal
 
 Sono progettate o in costruzione nella versione privata, e arrivano nell'ordine del Piano di rilascio qui sotto, ognuna dopo prove automatiche e prove d'attacco superate:
 
-- **Il CV salvato nell'account**: si carica una volta e non a ogni accesso. Ogni versione modificata si salva, con l'anteprima e il PDF che la demo mostra già; ogni candidatura ricorda quale versione del CV è stata inviata a quell'azienda.
+- **Il CV salvato nell'account**: si carica una volta e non a ogni accesso. Ogni versione modificata si salva e si scarica in PDF, con l'anteprima che la demo mostra già; ogni candidatura ricorda quale versione del CV è stata inviata a quell'azienda.
 - **Le scelte salvate**: criteri, posizioni e candidature restano da un accesso all'altro, anche da un altro dispositivo.
 - **Domande sul CV vero**: ricavate dal CV caricato e dalle posizioni scelte, solo dove un annuncio chiede qualcosa che il CV non chiarisce.
 - **Posizioni proposte dal CV**: il sito ne suggerisce alcune a partire dal CV, e la persona le conferma o le corregge.

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-ykFR350ViMWZQ5ReH3mfnilZ5zegzBKhiJQKYVpD3/E='; style-src 'sha256-0kT74HXEGe/pKPC3IQwX5QpvzLh8Klg06wpSRaQ1Vsc='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-4MhNQOV3sQ0NR1+m4Z/+Rdp2eNFBL6W5z5jmTdWT47s='; style-src 'sha256-BBpvqhWJQ3n9Bb73NUuXo/FOXxliXVX+Mso9BE/CG5o='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -444,6 +444,42 @@ nav a[aria-current=page]::before{opacity:1}
 .cv-fine p{flex:1 1 220px;font-size:14px;color:var(--ink2)}
 @media(min-width:1101px) and (min-height:760px){.cv-fine{display:none}}
 @media(pointer:coarse){.cv-az .btn,.ac-az .btn{min-height:44px}}
+/* aggiunta 2 · «Salva in PDF» spento: si vede, non nel colore principale, e il testo resta leggibile (contrasto almeno 4,5, niente opacità) */
+.btn[data-cv=pdf]:disabled{opacity:1;background:var(--sub);border-color:var(--line);color:var(--muted)}
+.cv-fine .cv-perche{flex:1 0 100%;font-size:13px;color:var(--muted)}
+/* aggiunta 2 · il riquadro «Caratteristiche essenziali del CV»: elenco a sinistra, aggiunte a destra; una colonna fino a 900 px */
+.ess-griglia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.ess-griglia{grid-template-columns:minmax(0,1fr)}}
+.ess-lista{list-style:none;margin:0;padding:0}
+.ess-lista li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.ess-lista i{width:20px;height:20px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;background:var(--warn-bg);color:var(--warn)}
+.ess-lista li:not([data-s=m]) i{background:var(--ok-bg);color:var(--ok)}
+.ess-lista b{display:block;font-size:14px;font-weight:600}
+.ess-lista p{font-size:13px;color:var(--ink2)}
+.ess-lista .pill{white-space:nowrap}
+.ess-agg .h-sez{margin-bottom:8px}
+.ess-completo{margin-bottom:10px;padding:8px 12px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-size:14px;font-weight:500}
+.ess-ritratto{display:flex;align-items:center;gap:10px;margin-top:2px}
+.ess-ritratto .ritratto{width:48px;height:48px}
+.ess-fine{display:flex;justify-content:flex-end;margin-top:12px}
+@media(max-width:900px){.ess-fine{justify-content:flex-start}}
+@media(pointer:coarse){#ess .btn{min-height:44px}}
+/* aggiunta 3 · i campi da scrivere, bloccati nella demo (readonly): si leggono, non sbiadiscono, non si scrive */
+.ess-campi{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 12px;margin:10px 0 4px}
+.ess-campi.due{grid-template-columns:minmax(0,1fr) 7em}
+@media(max-width:600px){.ess-campi.due{grid-template-columns:minmax(0,1fr)}}
+.ess-campo label{display:block;font-size:13px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.ess-campo input[readonly]{background:var(--sub);border-color:var(--line);color:var(--ink2);cursor:default}
+.ess-perche{margin-bottom:8px}
+@media(pointer:coarse){.ess-campo input{min-height:44px}}
+/* aggiunta 2 · le aggiunte nel foglio di lavoro: fondo verde come le modifiche accettate; la foto rotonda con un anello verde */
+.foglio .agg:not(.foto){border-radius:3px;background:var(--ok-bg);box-shadow:0 0 0 3px var(--ok-bg)}
+.foglio .foto{float:left;margin:2px 16px 8px 0;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--d-ok)}
+.foglio .foto .ritratto{width:64px;height:64px}
+.foglio .foto~h4,.pagina-cv .foto~h4{clear:left}
+.foglio .dett{font-size:13px;color:var(--ink2)}
+.foglio div.agg{margin-top:20px}
+.foglio div.agg h4{margin-top:0}
 /* la finestra dell'anteprima e la pagina del file: sempre bianca con testo scuro, anche nel tema scuro */
 .dlg-cv{width:min(880px,calc(100vw - 32px));max-width:none}
 .dlg-cv .dlg-testa{flex-wrap:wrap;z-index:1}
@@ -465,11 +501,19 @@ nav a[aria-current=page]::before{opacity:1}
 .pagina-cv ul{margin:3pt 0 0;padding-left:14pt}
 .pagina-cv li+li{margin-top:1.5pt}
 .pagina-cv .consenso{margin-top:16pt;padding-top:5pt;border-top:.75pt solid #cbd4e0;font-size:8pt;line-height:1.4;color:#4a5568}
+/* aggiunta 2 · la pagina è una colonna: il corpo si allunga e la frase del consenso tocca il margine basso del foglio */
+.pagina-cv{display:flex;flex-direction:column}
+.pagina-cv .cv-corpo{flex:1 0 auto}
+.pagina-cv .foto{float:left;margin:0 5mm 2mm 0}
+.pagina-cv .foto .ritratto{width:20mm;height:20mm}
+.pagina-cv .dett{font-size:9pt;color:#5b687d}
 @media(max-width:600px){
   .dlg-cv{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
   .ac-tavolo{padding:12px}
   .pagina-cv{aspect-ratio:auto;padding:24px 20px;font-size:14px}
   .pagina-cv h3{font-size:24px}
+  .pagina-cv .foto{margin:0 14px 8px 0}
+  .pagina-cv .foto .ritratto{width:56px;height:56px}
 }
 /* la stampa: nel Profilo esce solo la pagina del file, in A4, senza intestazioni del browser */
 #cv-stampa{display:none}
@@ -477,7 +521,8 @@ nav a[aria-current=page]::before{opacity:1}
 @media print{
   body:has(#v-profilo:not([hidden])){display:block;min-height:0;background:#fff;color-scheme:light}
   body:has(#v-profilo:not([hidden]))>:not(#cv-stampa){display:none!important}
-  body:has(#v-profilo:not([hidden])) #cv-stampa{display:block;page:cv;max-width:none;aspect-ratio:auto;box-shadow:none}
+  body:has(#v-profilo:not([hidden])) #cv-stampa{display:flex;min-height:296mm;page:cv;max-width:none;aspect-ratio:auto;box-shadow:none}
+  body:has(#v-profilo:not([hidden])) #cv-stampa .foto .ritratto{width:20mm;height:20mm}
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -603,6 +648,20 @@ nav a[aria-current=page]::before{opacity:1}
           <ol class="domande" id="domande"></ol>
         </div>
       </div>
+      <div class="blocco ess" id="ess" aria-labelledby="t-ess">
+        <h2 class="h-sez" id="t-ess">Caratteristiche essenziali del CV<span class="muted" id="ess-conta"></span></h2>
+        <p class="muted">Ciò che ogni CV deve avere, qualunque sia l’offerta. Per ognuna che manca nel CV di esempio c’è un’aggiunta: la accetti o la rifiuti tu, e compare nel CV qui sotto e nell’anteprima.</p>
+        <div class="ess-griglia">
+          <ol class="ess-lista" id="ess-lista" aria-label="Le 9 caratteristiche"></ol>
+          <section class="ess-agg" aria-labelledby="t-ess-agg">
+            <h3 class="h-sez" id="t-ess-agg">Da aggiungere al CV</h3>
+            <p class="ess-completo" id="ess-completo" hidden>Il CV ha tutte le caratteristiche essenziali.</p>
+            <div class="proposte" id="ess-prop"></div>
+            <div class="ess-fine"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button></div>
+          </section>
+        </div>
+        <p class="sr" id="ess-annuncio" role="status"></p>
+      </div>
       <div class="pf-sez" id="v-cv">
         <h2 id="t-cv" tabindex="-1">Modifiche proposte al CV</h2>
         <p>Il CV Reviewer legge il CV, lo confronta con l’offerta scelta e propone modifiche. Ogni modifica la accetti o la rifiuti tu: non cambia nulla da solo e non inventa esperienze.</p>
@@ -618,8 +677,9 @@ nav a[aria-current=page]::before{opacity:1}
       <div class="cv-griglia">
         <section aria-labelledby="t-foglio">
           <div class="foglio-testa"><h3 class="h-sez" id="t-foglio">Il CV</h3>
-            <div class="cv-az"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf">Salva in PDF</button></div></div>
+            <div class="cv-az"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-pdf-perche">Salva in PDF</button></div></div>
           <p class="muted cv-file" id="cv-file"></p>
+          <p class="muted cv-file" id="cv-pdf-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p>
           <div class="foglio" id="foglio"></div>
         </section>
         <section aria-labelledby="t-prop">
@@ -628,13 +688,14 @@ nav a[aria-current=page]::before{opacity:1}
           <div class="proposte" id="proposte"></div>
           <div class="cv-fine" id="cv-fine" hidden>
             <p id="cv-fine-t"></p>
-            <div class="cv-az"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo pri" data-cv="pdf">Salva in PDF</button></div>
+            <div class="cv-az"><button type="button" class="btn piccolo pri" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-fine-perche">Salva in PDF</button></div>
+            <p class="cv-perche" id="cv-fine-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p>
           </div>
           <div class="limiti"><h3>Cosa non fa il CV Reviewer</h3><ul>
             <li>Non inventa esperienze, titoli o date: se a una domanda rispondi no, la modifica non viene proposta.</li>
             <li>Non cambia il CV da solo: ogni modifica la decidi tu.</li>
             <li>Non scrive lettere di presentazione e non invia candidature.</li>
-            <li>Tiene il CV leggibile dai sistemi di selezione automatica (ATS): niente tabelle, colonne o immagini.</li>
+            <li>Tiene il CV leggibile dai sistemi di selezione automatica (ATS): testo vero su una colonna, niente tabelle; la foto non contiene testo.</li>
           </ul></div>
         </section>
       </div>
@@ -650,9 +711,9 @@ nav a[aria-current=page]::before{opacity:1}
 
 <dialog id="anteprima-cv" class="dlg dlg-cv" aria-labelledby="ac-titolo" aria-describedby="ac-sotto">
   <div class="dlg-testa"><div><h2 id="ac-titolo">Anteprima del CV</h2><p id="ac-sotto"></p></div>
-    <div class="ac-az"><button type="button" class="btn piccolo pri" data-cv="pdf">Salva in PDF</button><button type="button" class="btn piccolo" data-chiudi aria-label="Chiudi l’anteprima">Chiudi</button></div></div>
+    <div class="ac-az"><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="ac-perche">Salva in PDF</button><button type="button" class="btn piccolo" data-chiudi aria-label="Chiudi l’anteprima">Chiudi</button></div></div>
   <div class="ac-tavolo"><article class="pagina-cv" id="ac-pagina" tabindex="0" aria-label="CV di esempio"></article></div>
-  <div class="muted dlg-piede"><p>Il file contiene solo le modifiche che hai accettato. «Salva in PDF» apre la finestra di stampa del browser: come destinazione scegli «Salva come PDF».</p><p id="ac-nome"></p></div>
+  <div class="muted dlg-piede"><p>L’anteprima mostra solo le modifiche che hai accettato e le aggiunte che hai scelto. La frase sul consenso al trattamento dei dati la mette il sito in fondo al foglio.</p><p id="ac-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p><p id="ac-nome" hidden></p></div>
 </dialog>
 <div class="pagina-cv" id="cv-stampa"></div>
 
@@ -1498,27 +1559,176 @@ $('#domande').addEventListener('click', e => {
   if (!inCorso) disegnaCv();                         // a revisione in corso le proposte si ridisegnano alla fine, già con le risposte
   $(`#domande button[data-id="${id}"][data-r="${r}"]`).focus();
 });
-// ------------------------------------------------ anteprima del CV e «Salva in PDF» (demo)
+// ------------------------------------------------ caratteristiche essenziali del CV e aggiunte (demo)
+// Le 9 caratteristiche che ogni CV deve avere, qualunque sia l'offerta; c dice se il CV di esempio la ha già. Per ognuna che
+// manca c'è un'aggiunta, che si accetta o si rifiuta come una modifica proposta e vale per tutte le offerte. Le aggiunte non
+// inventano esperienze: il dato è quello che la persona scrive nel suo campo. Nella demo i campi sono bloccati (readonly),
+// già compilati con i dati finti della persona inventata, e una riga dice perché; il testo nel CV si compone dagli stessi dati del campo.
+// Il link al profilo è un'aggiunta facoltativa: non è una delle 9 voci e nel CV è solo testo, senza collegamento.
+// Tutti i testi entrano come testo (textContent, value o nodi); il ritratto è il markup fisso di ritratto().
+const ESSENZIALI = [
+  {id:'foto', t:'Foto', d:'Recente, in primo piano, su fondo chiaro.', c:false, agg:'foto'},
+  {id:'nome', t:'Nome e ruolo', d:'In cima al foglio: chi sei e che lavoro fai o cerchi.', c:true},
+  {id:'contatti', t:'Contatti', d:'Città, telefono ed email. È buona regola aggiungere anche il link al profilo LinkedIn.', c:false, agg:'telefono'},
+  {id:'profilo', t:'Profilo', d:'Due o tre righe su che cosa sai fare e che cosa cerchi.', c:true},
+  {id:'esperienze', t:'Esperienze con le date', d:'Ruolo, azienda, luogo e anni, dalla più recente.', c:true},
+  {id:'competenze', t:'Competenze', d:'Strumenti e conoscenze che usi davvero.', c:true},
+  {id:'formazione', t:'Formazione con università e anno', d:'Titolo di studio, dove e quando l’hai preso.', c:false, agg:'formazione'},
+  {id:'lingue', t:'Lingue con il livello', d:'Madrelingua, oppure da A1 a C2.', c:false, agg:'lingue'},
+  {id:'consenso', t:'Consenso al trattamento dei dati', d:'La frase in fondo al foglio. Nella demo la aggiunge il sito.', c:true},
+];
+// la foto della demo: un ritratto disegnato con un aspetto suo (non quello del CV Reviewer), mai una foto vera
+const LOOK_CV = {pelle:'#f0c9a8', capelli:'#3d2516', stile:'chignon', giacca:'#3f4f63', camicia:'#ffffff', sfondo:'#dfe7ee'};
+// i dati che nel sito vero la persona scrive nei campi; nella demo sono finti e i campi sono bloccati.
+// L'indirizzo del profilo è lasciato a metà apposta: dopo /in/ c'è solo «…», che non è il nome di nessun profilo.
+const TELEFONO = '+39 000 000 0000', PROFILO_LINK = 'linkedin.com/in/…', UNIVERSITA = 'Università di Bologna', ANNO = '2023', LINGUE = 'Italiano madrelingua · Inglese B2';
+const formazioneCv = () => `${UNIVERSITA} · ${ANNO}`;
+// la riga dei contatti con le aggiunte: il telefono dopo la città, il link dopo l'email (prima di «CV di esempio»).
+// Le parti sono testi, oppure {agg, t} per un'aggiunta; unite con « · » danno la riga intera
+function partiContatti(tel, link){
+  const p = CV.contatti.split(' · ');
+  if (link){ const e = p.findIndex(x => x.includes('@')); p.splice(e < 0 ? p.length : e + 1, 0, {agg:'link', t:PROFILO_LINK}); }
+  if (tel) p.splice(Math.min(1, p.length), 0, {agg:'telefono', t:TELEFONO});
+  return p;
+}
+const rigaContatti = (tel, link) => partiContatti(tel, link).map(x => typeof x === 'string' ? x : x.t).join(' · ');
+const AGGIUNTE = [
+  {id:'foto', voce:0, titolo:'Aggiungi la foto', sez:'Foto', et:'Aggiunta',
+    consiglio:'Il CV di esempio non ha la foto. Mettila in alto, accanto al nome: recente, in primo piano, su fondo chiaro.',
+    testo:() => `Ritratto disegnato di ${CV.nome}`, testoNota:() => `Nella demo la foto è un ritratto disegnato, perché ${CV.nome} è una persona inventata.`},
+  {id:'telefono', voce:2, titolo:'Aggiungi il telefono', sez:'Contatti', et:'Aggiunta',
+    consiglio:'Ci sono città ed email, manca il telefono: è il modo più rapido per fissare un colloquio.',
+    campi:[{id:'telefono', et:'Telefono', val:() => TELEFONO, im:'tel', ml:20}],
+    perche:'Nella demo il campo è bloccato: il numero è finto. Nel sito vero qui scriverai il tuo.',
+    testo:() => rigaContatti(true, false)},
+  {id:'link', voce:null, nome:'Link al profilo LinkedIn', titolo:'Aggiungi il link al profilo LinkedIn', sez:'Contatti, facoltativa', et:'Aggiunta, nei contatti dopo l’email',
+    consiglio:'È buona regola aggiungere anche il link al profilo LinkedIn, se è aggiornato e dice le stesse cose del CV.',
+    campi:[{id:'link', et:'Link al profilo LinkedIn', val:() => PROFILO_LINK, im:'url', ml:120}],
+    perche:'Nella demo il campo è bloccato e l’indirizzo è lasciato a metà apposta: non porta al profilo di nessuno e nel CV non si apre. Nel sito vero qui scriverai il tuo.',
+    testo:() => rigaContatti(false, true)},
+  {id:'formazione', voce:6, titolo:'Completa la formazione', sez:'Formazione', et:'Aggiunta, sotto il titolo di studio',
+    consiglio:'C’è il titolo di studio, mancano l’università e l’anno in cui l’hai concluso.',
+    campi:[{id:'universita', et:'Università', val:() => UNIVERSITA, ml:80}, {id:'anno', et:'Anno', val:() => ANNO, im:'numeric', ml:4}],
+    perche:'Nella demo i campi sono bloccati: università e anno sono inventati. Nel sito vero qui scriverai i tuoi.',
+    testo:formazioneCv},
+  {id:'lingue', voce:7, titolo:'Aggiungi le lingue', sez:'Lingue', et:'Aggiunta, in fondo al CV',
+    consiglio:'L’inglese è tra le competenze, ma manca una sezione Lingue con ogni lingua e il suo livello.',
+    campi:[{id:'lingue', et:'Lingue con il livello', val:() => LINGUE, ml:80}],
+    perche:'Nella demo il campo è bloccato: lingue e livelli sono inventati. Nel sito vero qui scriverai i tuoi.',
+    testo:() => `Lingue: ${LINGUE}`},
+];
+// come lo dice il lettore di schermo: la voce delle 9, oppure il nome dell'aggiunta facoltativa
+const nomeAgg = a => a.voce === null ? a.nome : ESSENZIALI[a.voce].t;
+const aggiunte = {};                                 // aggiunta -> 'si' oppure 'no': restano nella pagina, non nella memoria del browser
+const aggSi = id => aggiunte[id] === 'si';
+const statoVoce = e => e.c ? 'c' : e.agg && aggSi(e.agg) ? 'a' : 'm';     // c'è, aggiunta da te, manca
+const contaEss = () => ESSENZIALI.filter(e => statoVoce(e) !== 'm').length;
+function nodo(tag, classe, testo){
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (testo !== undefined) e.textContent = testo;
+  return e;
+}
+function disegnaEss(){
+  const c = contaEss(), tot = ESSENZIALI.length;
+  $('#ess-conta').textContent = c === tot ? `Ci sono tutte e ${tot}` : `Ci sono ${c} su ${tot}`;
+  $('#ess-completo').hidden = c !== tot;
+  $('#ess-lista').replaceChildren(...ESSENZIALI.map(e => {
+    const s = statoVoce(e), li = nodo('li'), testi = nodo('div'), segno = nodo('i', '', s === 'm' ? '!' : '✓');
+    li.dataset.s = s; segno.setAttribute('aria-hidden', 'true');
+    testi.append(nodo('b', '', e.t), nodo('p', '', e.d));
+    li.append(segno, testi, nodo('span', s === 'm' ? 'pill att' : 'pill ok', s === 'c' ? 'C’è' : s === 'a' ? 'Aggiunta da te' : 'Manca'));
+    return li;
+  }));
+}
+function schedaAggiunta(a){
+  const art = nodo('article', 'prop'), testa = nodo('div', 'prop-testa'), dopo = nodo('div', 'dopo');
+  art.id = 'ess-' + a.id; art.dataset.agg = a.id;
+  testa.append(nodo('b', '', a.titolo), nodo('span', '', '· ' + a.sez));
+  dopo.append(nodo('span', 'et3', a.et));
+  if (a.id === 'foto'){ const r = nodo('div', 'ess-ritratto'); r.innerHTML = ritratto(LOOK_CV, 48); r.append(nodo('span', '', a.testo())); dopo.append(r); }
+  else dopo.append(a.testo());
+  if (!a.campi){ art.append(testa, nodo('p', 'motivo', a.consiglio), dopo, nodo('p', 'muted', a.testoNota()), nodo('div', 'prop-az')); return art; }
+  // i campi bloccati e, subito sotto, la riga del perché, a cui ogni campo rimanda (aria-describedby)
+  const campi = nodo('div', a.campi.length > 1 ? 'ess-campi due' : 'ess-campi'), perche = nodo('p', 'muted ess-perche', a.perche);
+  perche.id = 'ess-perche-' + a.id;
+  campi.append(...a.campi.map(c => campoBloccato(c, perche.id)));
+  art.append(testa, nodo('p', 'motivo', a.consiglio), campi, perche, dopo, nodo('div', 'prop-az'));
+  return art;
+}
+// un campo da scrivere, bloccato nella demo: si raggiunge con il Tab e si legge, ma non si scrive; il valore entra come value, mai come HTML
+function campoBloccato(c, perche){
+  const box = nodo('div', 'ess-campo'), lab = nodo('label', '', c.et), i = document.createElement('input');
+  i.id = 'ess-campo-' + c.id; lab.htmlFor = i.id;
+  i.setAttribute('type', 'text'); i.readOnly = true; i.setAttribute('autocomplete', 'off'); i.setAttribute('spellcheck', 'false');
+  if (c.im) i.setAttribute('inputmode', c.im);
+  i.maxLength = c.ml; i.setAttribute('aria-describedby', perche);
+  i.value = c.val();
+  box.append(lab, i);
+  return box;
+}
+function tastoAgg(testo, az, pri){ const b = nodo('button', pri ? 'btn piccolo pri' : 'btn piccolo', testo); b.type = 'button'; b.dataset.ess = az; return b; }
+function aggiornaAggiunta(id){
+  const art = $('#ess-' + id), sc = aggiunte[id];
+  art.classList.toggle('si', sc === 'si'); art.classList.toggle('no', sc === 'no');
+  art.querySelector('.prop-az').replaceChildren(...(sc
+    ? [nodo('span', sc === 'si' ? 'pill ok' : 'pill', sc === 'si' ? 'Accettata: è nel CV' : 'Rifiutata'), tastoAgg('Annulla', 'annulla')]
+    : [tastoAgg('Accetta', 'si', true), tastoAgg('Rifiuta', 'no')]));
+}
+// le aggiunte accettate nel foglio di lavoro, fuori dalle parti .slot che disegnaFoglio riscrive; quelle non accettate non ci sono
+function disegnaAggiunte(){
+  const f = $('#foglio'), cont = f.querySelector('.contatti');
+  f.querySelectorAll('[data-agg]').forEach(x => x.remove());
+  if (cont) cont.replaceChildren(...partiContatti(aggSi('telefono'), aggSi('link')).flatMap((x, i) => {
+    const s = typeof x === 'string' ? x : nodo('span', 'agg', x.t);
+    if (typeof x !== 'string') s.dataset.agg = x.agg;
+    return i ? [' · ', s] : [s];
+  }));
+  if (aggSi('foto')){
+    const d = nodo('div', 'agg foto'); d.dataset.agg = 'foto';
+    d.setAttribute('role', 'img'); d.setAttribute('aria-label', `Foto: ritratto disegnato di ${CV.nome}`);
+    d.innerHTML = ritratto(LOOK_CV, 64);
+    f.prepend(d);
+  }
+  const titolo = f.querySelector('.slot[data-slot="formazione"]')?.closest('p');
+  if (aggSi('formazione') && titolo){ const p = nodo('p', 'agg dett', formazioneCv()); p.dataset.agg = 'formazione'; titolo.after(p); }
+  if (aggSi('lingue')){ const d = nodo('div', 'agg'); d.dataset.agg = 'lingue'; d.append(nodo('h4', '', 'Lingue'), nodo('p', '', LINGUE)); f.append(d); }
+}
+$('#ess-prop').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ess]'); if (!b) return;
+  const a = AGGIUNTE.find(x => x.id === b.closest('.prop')?.dataset.agg), az = b.dataset.ess;
+  if (!a || !['si', 'no', 'annulla'].includes(az)) return;
+  if (az === 'annulla') delete aggiunte[a.id]; else aggiunte[a.id] = az;
+  aggiornaAggiunta(a.id); disegnaEss(); aggiornaFile();
+  const nome = nomeAgg(a);
+  $('#ess-annuncio').textContent = az === 'si' ? `Aggiunta accettata: ${nome}. Ci sono ${contaEss()} su ${ESSENZIALI.length}.`
+    : az === 'no' ? `Aggiunta rifiutata: ${nome} ${a.voce === null ? 'resta fuori dal CV' : 'resta tra le mancanti'}.` : `Scelta annullata: ${nome}.`;
+  $('#ess-' + a.id).querySelector('.prop-az button')?.focus();       // dopo una scelta «Annulla», dopo «Annulla» di nuovo «Accetta»
+});
+// ------------------------------------------------ anteprima del CV e «Salva in PDF» spento (demo)
 // La pagina del file è il foglio di lavoro senza i numeri delle proposte e senza segni. Si copia da #foglio come nodi:
-// i testi del CV restano testo e non passano mai da una stringa HTML. Il PDF lo fa la stampa del browser, con le regole
-// di stampa di stile.css che mostrano solo #cv-stampa: nessun file creato nel codice, nessuna rete.
+// i testi del CV restano testo e non passano mai da una stringa HTML. «Salva in PDF» si vede ma è spento (richiesta
+// dell'utente, 20/12): nessun tasto del sito chiama la stampa. La stampa del browser (Ctrl+P) nel Profilo stampa solo
+// #cv-stampa, con le regole di stampa di stile.css: nessun file creato nel codice, nessuna rete.
 function contaCv(){
   const o = OFFERTE[offerta], fatta = avviate.has(offerta);
   const vive = o.proposte.map((p, i) => i).filter(i => !ritirata(o.proposte[i]));     // quelle ritirate da un «no» non contano
-  return {o, fatta, n: fatta ? vive.filter(i => scelte[chiave(i)] === 'si').length : 0, d: vive.filter(i => !scelte[chiave(i)]).length};
+  return {o, fatta, n: fatta ? vive.filter(i => scelte[chiave(i)] === 'si').length : 0, d: vive.filter(i => !scelte[chiave(i)]).length,
+    k: AGGIUNTE.filter(a => aggSi(a.id)).length};
 }
 function accettate(n){ return `${n} ${n === 1 ? 'modifica accettata' : 'modifiche accettate'}`; }
+function quanteAggiunte(k){ return k === 1 ? '1 aggiunta' : `${k} aggiunte`; }
 function rigaFile(){
   if (inCorso) return 'Revisione in corso: il CV si aggiorna alla fine.';
-  const {o, fatta, n, d} = contaCv();
-  if (!fatta) return `Nel file: il CV di partenza. Avvia la revisione per adattarlo a ${o.az}.`;
-  return (n ? `Nel file: ${accettate(n)} per ${o.az}.` : `Nel file: il CV di partenza, nessuna modifica accettata per ${o.az}.`)
+  const {o, fatta, n, d, k} = contaCv(), base = k ? `il CV di partenza con ${quanteAggiunte(k)}` : 'il CV di partenza';
+  if (!fatta) return `Nell’anteprima: ${base}. Avvia la revisione per adattarlo a ${o.az}.`;
+  return (n ? `Nell’anteprima: ${k ? quanteAggiunte(k) + ' e ' : ''}${accettate(n)} per ${o.az}.` : `Nell’anteprima: ${base}, nessuna modifica accettata per ${o.az}.`)
     + (d === 0 ? '' : d === 1 ? ' Quella ancora da decidere non entra.' : ` Le ${d} ancora da decidere non entrano.`);
 }
 function sottoAnteprima(){
-  const {o, fatta, n} = contaCv();
-  return !fatta ? `CV di partenza: la revisione per ${o.az} non è ancora avviata`
-    : n ? `Per ${o.az}, ${o.pos}: ${accettate(n)}` : `CV di partenza: nessuna modifica accettata per ${o.az}`;
+  const {o, fatta, n, k} = contaCv(), base = k ? `CV di partenza con ${quanteAggiunte(k)}` : 'CV di partenza';
+  return !fatta ? `${base}: la revisione per ${o.az} non è ancora avviata`
+    : n ? `Per ${o.az}, ${o.pos}: ${k ? quanteAggiunte(k) + ' e ' : ''}${accettate(n)}` : `${base}: nessuna modifica accettata per ${o.az}`;
 }
 // Chrome propone come nome del file il titolo della pagina: via i caratteri che un nome di file non accetta
 // (\ / : * ? " < > |) e quelli di controllo o invisibili, poi gli spazi doppi e i punti in fondo
@@ -1527,20 +1737,28 @@ function nomeFile(){
   return (n ? `CV ${CV.nome} - ${o.az}` : `CV ${CV.nome}`).replace(/[\\/:*?"<>|\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim() || 'CV';
 }
 // in fondo a ogni CV che esce dal sito, la frase del consenso al trattamento dei dati personali (regola dell'utente, 20/12)
-const CONSENSO = 'Autorizzo il trattamento dei dati personali contenuti nel mio curriculum vitae ai sensi del D.Lgs. 196/2003 e del Regolamento UE 2016/679 (GDPR).';
+const CONSENSO = 'Autorizzo il trattamento dei miei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR) e del D.Lgs. 196/2003, come modificato dal D.Lgs. 101/2018.';
+// La pagina è una colonna: il corpo del CV si allunga e la frase del consenso resta appoggiata al fondo del foglio.
+// Le aggiunte perdono i loro segni; la foto si ridisegna con una chiamata nuova a ritratto(), così nessun id compare due volte.
 function paginaCv(dest){
   const f = $('#foglio').cloneNode(true);
   f.querySelectorAll('.nr').forEach(x => x.remove());
   f.querySelectorAll('.slot').forEach(s => s.replaceWith(s.textContent));
-  const c = document.createElement('p'); c.className = 'consenso'; c.textContent = CONSENSO;
-  dest.replaceChildren(...f.childNodes, c);
+  f.querySelectorAll('span.agg').forEach(s => s.replaceWith(s.textContent));
+  f.querySelectorAll('.agg').forEach(x => { x.classList.remove('agg'); if (!x.classList.length) x.removeAttribute('class'); x.removeAttribute('data-agg'); });
+  f.querySelectorAll('.foto').forEach(x => { x.innerHTML = ritratto(LOOK_CV, 64); });
+  const corpo = nodo('div', 'cv-corpo'), c = nodo('p', 'consenso', CONSENSO);
+  corpo.append(...f.childNodes);
+  dest.replaceChildren(corpo, c);
 }
-// gira alla fine di disegnaFoglio e all'inizio di avviaRevisione: riga del file, barra in fondo, tasti e pagina da stampare
+// gira alla fine di disegnaFoglio, all'inizio di avviaRevisione e a ogni scelta sulle aggiunte: aggiunte nel foglio,
+// riga del file, barra in fondo, tasti e pagina da stampare. «Salva in PDF» resta sempre spento; «Anteprima del CV» solo in revisione
 function aggiornaFile(){
+  disegnaAggiunte();
   const t = rigaFile();
   $('#cv-file').textContent = t; $('#cv-fine-t').textContent = t;
   $('#cv-fine').hidden = inCorso || !avviate.has(offerta);
-  document.querySelectorAll('button[data-cv]').forEach(b => { b.disabled = inCorso; });
+  document.querySelectorAll('button[data-cv]').forEach(b => { b.disabled = b.dataset.cv === 'pdf' || inCorso; });
   paginaCv($('#cv-stampa'));
 }
 let apertaDa = null, titoloDaRimettere = false;
@@ -1550,27 +1768,19 @@ function apriAnteprima(da){
   $('#ac-sotto').textContent = sottoAnteprima();
   paginaCv($('#ac-pagina'));
   $('#ac-pagina').setAttribute('aria-label', `CV di ${CV.nome}`);
-  $('#ac-nome').textContent = `Nome proposto per il file: ${nomeFile()}.pdf`;
   apertaDa = da;
   if (!d.open) d.showModal();
   d.scrollTop = 0;
-  d.querySelector('[data-cv=pdf]').focus();
+  d.querySelector('[data-chiudi]').focus();          // il primo tasto acceso: «Salva in PDF» è spento
 }
-function salvaPdf(){
-  if (inCorso) return;
-  paginaCv($('#cv-stampa'));
-  document.title = nomeFile();
-  window.print();
-  rimettiTitoloDopo();
-}
-// su Android print() torna subito: il titolo si rimette al primo tocco o tasto dopo, quando la stampa ha già letto il nome
+// con la stampa del browser il titolo è il nome del file; su Android la stampa torna subito: il titolo si rimette al primo tocco o tasto dopo
 function rimettiTitolo(){ titoloDaRimettere = false; document.removeEventListener('pointerdown', rimettiTitolo, true); document.removeEventListener('keydown', rimettiTitolo, true); titolo(); }
 function rimettiTitoloDopo(){
   if (titoloDaRimettere) return;
   titoloDaRimettere = true;
   document.addEventListener('pointerdown', rimettiTitolo, true); document.addEventListener('keydown', rimettiTitolo, true);
 }
-// Ctrl+P o la voce Stampa del browser nel Profilo: stessa pagina e stesso nome del file di «Salva in PDF»
+// Ctrl+P o la voce Stampa del browser nel Profilo: solo la pagina del CV, con il nome del file come titolo
 addEventListener('beforeprint', () => {
   if (vista !== 'profilo') return;
   paginaCv($('#cv-stampa'));
@@ -1585,8 +1795,8 @@ addEventListener('hashchange', () => {
   if (titoloDaRimettere) rimettiTitolo();
 });
 document.addEventListener('click', e => {
-  const b = e.target.closest('button[data-cv]'); if (!b || b.disabled) return;
-  if (b.dataset.cv === 'anteprima') apriAnteprima(b); else if (b.dataset.cv === 'pdf') salvaPdf();
+  const b = e.target.closest('button[data-cv="anteprima"]'); if (!b || b.disabled) return;
+  apriAnteprima(b);                                  // «Salva in PDF» non ha azione: è spento
 });
 $('#anteprima-cv').addEventListener('close', () => { if (apertaDa && apertaDa.isConnected) apertaDa.focus(); apertaDa = null; });
 // il fuoco gira dentro la finestra: dopo l'ultimo elemento torna al primo, e al contrario con Maiuscolo+Tab
@@ -1595,6 +1805,10 @@ $('#anteprima-cv').addEventListener('keydown', e => {
   const f = [...e.currentTarget.querySelectorAll('button:not(:disabled),[tabindex="0"]')], i = f.indexOf(document.activeElement);
   if (e.shiftKey ? i <= 0 : i === f.length - 1){ e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
 });
+// il riquadro all'apertura: le 9 caratteristiche e le 5 aggiunte da decidere
+$('#ess-prop').replaceChildren(...AGGIUNTE.map(schedaAggiunta));
+AGGIUNTE.forEach(a => aggiornaAggiunta(a.id));
+disegnaEss();
 let utente = null;                                   // chi è dentro: lo dice il server (nella demo senza server non c'è nessun account)
 function notaCv(){
   $('#cv-nota').textContent = 'Nella demo pubblica domande e proposte usano un CV di esempio: il caricamento del CV è disattivato.';
