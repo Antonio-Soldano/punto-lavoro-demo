@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-ITR9Re1GYceqmnx4Io/4pGgl+sP7li5oJxTFWTZv1IA='; style-src 'sha256-Twnk6Ig+2RNxbIEGYeCh9k83Je+sX/gh27doShVGV/U='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-4ySyHOQXXZ+41awxT+twVyeDmrqwL0nYDI/J3ZetwiA='; style-src 'sha256-Twnk6Ig+2RNxbIEGYeCh9k83Je+sX/gh27doShVGV/U='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -834,6 +834,9 @@ const salva = () => { try { localStorage.setItem('ufficio-cerca-lavoro-3', JSON.
 const elencoE = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v.at(-1);
 const doveTesto = (regioni, citta) => regioni.length || citta.length ? elencoE([...regioni, ...citta]) : 'tutta Italia';
 const chip = (testo, i, cosa) => `<span class="chip">${esc(testo)}<button type="button" data-i="${i}" aria-label="Togli ${cosa} ${esc(testo)}">×</button></span>`;
+// un indice letto da un attributo data-i vale solo se è fatto di sole cifre e indica una voce vera dell'elenco, altrimenti -1:
+// un valore cambiato a mano («», «1.5», «-1», «constructor»…) non toglie né sceglie nulla
+const indiceVero = (v, elenco) => typeof v === 'string' && /^\d+$/.test(v) && ha(elenco, v) ? +v : -1;
 
 // regioni: elenco a selezione multipla e cartina, sempre allineati
 const lista = $('#reg-lista'), mappa = $('#mappa'), btnReg = $('#reg-btn'), pop = $('#reg-pop');
@@ -853,6 +856,8 @@ function disegnaRegioni(){
   $('#elenco-citta').innerHTML = regs.flatMap(r => CITTA[r] || []).map(c => `<option value="${esc(c)}">`).join('');
 }
 function cambiaRegione(r){
+  // solo i nomi delle regioni vere: un nome cambiato a mano sulla cartina o nell'elenco non entra nelle scelte né nei criteri
+  if (!REGIONI.includes(r)){ disegnaRegioni(); return; }
   st.regioni = st.regioni.includes(r) ? st.regioni.filter(x => x !== r) : [...st.regioni, r].sort((a, b) => REGIONI.indexOf(a) - REGIONI.indexOf(b));
   salva(); disegnaRegioni();
 }
@@ -867,14 +872,14 @@ mappa.addEventListener('click', e => {
 mappa.addEventListener('mouseover', e => { const p = e.target.closest('.reg'); if (p && !p.classList.contains('ferma')) $('#mappa-nome').textContent = p.dataset.r + (st.regioni.includes(p.dataset.r) ? ': scelta' : ''); });
 mappa.addEventListener('mouseout', e => { const p = e.target.closest('.reg'); if (p) p.classList.remove('ferma'); });
 mappa.addEventListener('mouseleave', () => { $('#mappa-nome').textContent = 'Clicca una regione per sceglierla o toglierla'; });
-$('#reg-scelte').addEventListener('click', e => { const b = e.target.closest('button'); if (b) cambiaRegione(st.regioni[+b.dataset.i]); });
+$('#reg-scelte').addEventListener('click', e => { const b = e.target.closest('button'), i = b ? indiceVero(b.dataset.i, st.regioni) : -1; if (i >= 0) cambiaRegione(st.regioni[i]); });
 function apriRegioni(v){ pop.hidden = !v; btnReg.setAttribute('aria-expanded', String(v)); if (v) $('#reg-filtro').focus(); }
 btnReg.addEventListener('click', () => apriRegioni(pop.hidden));
 document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('.multi')) apriRegioni(false); });
 pop.addEventListener('keydown', e => { if (e.key === 'Escape') { apriRegioni(false); btnReg.focus(); } });
 $('#reg-filtro').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase();
-  lista.querySelectorAll('label').forEach(l => { l.hidden = !l.dataset.r.toLowerCase().includes(q); });
+  lista.querySelectorAll('label').forEach(l => { l.hidden = !(l.dataset.r || '').toLowerCase().includes(q); });
 });
 $('#reg-tutte').addEventListener('click', () => { st.regioni = [...REGIONI]; salva(); disegnaRegioni(); });
 $('#reg-nessuna').addEventListener('click', () => { st.regioni = []; salva(); disegnaRegioni(); });
@@ -893,7 +898,7 @@ function aggiungiCitta(){
 }
 $('#add-citta').addEventListener('click', aggiungiCitta);
 $('#citta').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiCitta(); } });
-$('#citta-scelte').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.citta.splice(+b.dataset.i, 1); salva(); disegnaCitta(); $('#citta-nota').textContent = ''; $('#citta').focus(); } });
+$('#citta-scelte').addEventListener('click', e => { const b = e.target.closest('button'), i = b ? indiceVero(b.dataset.i, st.citta) : -1; if (i >= 0) { st.citta.splice(i, 1); salva(); disegnaCitta(); $('#citta-nota').textContent = ''; $('#citta').focus(); } });
 
 // posizioni: ricerca libera, più quelle suggerite dal CV
 $('#elenco-pos').innerHTML = POSIZIONI.map(p => `<option value="${esc(p)}">`).join('');
@@ -920,7 +925,7 @@ function aggiungiPos(){
 }
 $('#add-pos').addEventListener('click', aggiungiPos);
 $('#pos').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiPos(); } });
-$('#pos-scelte').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.ruoli.splice(+b.dataset.i, 1); salva(); disegnaPos(); $('#pos-nota').textContent = ''; $('#pos').focus(); } });
+$('#pos-scelte').addEventListener('click', e => { const b = e.target.closest('button'), i = b ? indiceVero(b.dataset.i, st.ruoli) : -1; if (i >= 0) { st.ruoli.splice(i, 1); salva(); disegnaPos(); $('#pos-nota').textContent = ''; $('#pos').focus(); } });
 
 // CV (si carica in Il tuo CV) e RAL
 const ralR = $('#ral'), ralN = $('#ral-num'), RAL_MIN = 20000, RAL_MAX = 150000;
@@ -1544,7 +1549,7 @@ function apriScheda(i, modo = '', da){
   $('#sc-corpo').replaceChildren(...(dentro ? [c, conPrep(r) && partePrep(!prepNivraFisso(r)), azienda, posizione, ral] : [azienda, posizione, ral, c]).filter(Boolean));
   if (!d$.open){
     const box = da && da.closest('#cand-elenco, #nuovi');
-    ritorno = box ? {el: da, sel: `#${box.id} button[data-az="${da.dataset.az}"][data-i="${i}"]`} : null;
+    ritorno = box ? {el: da, box: box.id, az: da.dataset.az, i: String(i)} : null;
     d$.showModal();
   }
   if (modo === 'prepara' || modo === 'torna'){
@@ -1559,7 +1564,8 @@ $('#scheda').addEventListener('close', e => {
   // l'evento arriva dopo: se intanto la scheda si è riaperta per un'altra riga, il ritorno è di quella e resta per la sua chiusura
   if (e.target.open) return;
   const r = ritorno; ritorno = null; if (!r) return;
-  const b = r.el.isConnected ? r.el : $(r.sel);
+  // riga ridisegnata: si cerca il pulsante dello stesso tipo nella stessa riga per uguaglianza, l'attributo non entra in un selettore
+  const b = r.el.isConnected ? r.el : [...document.querySelectorAll(`#${r.box} button[data-az][data-i]`)].find(x => x.dataset.az === r.az && x.dataset.i === r.i);
   if (b && b.getClientRects().length) b.focus();
 });
 // si va in un'altra sezione senza aspettare l'evento del browser: la sezione cambia subito, poi si apre ciò che serve
@@ -1741,7 +1747,7 @@ function schedaProposta(p, i){
     <div class="prop-az"></div></article>`;
 }
 function aggiornaProposta(i){
-  const el = $('#prop-' + i), sc = scelte[chiave(i)];
+  const el = $('#prop-' + i), sc = scelte[chiave(i)]; if (!el) return;
   if (ritirata(OFFERTE[offerta].proposte[i])){ el.querySelector('.prop-az').innerHTML = '<span class="pill">Non proposta</span>'; return; }
   el.classList.toggle('si', sc === 'si'); el.classList.toggle('no', sc === 'no');
   el.querySelector('.prop-az').innerHTML = sc
@@ -1804,9 +1810,9 @@ function tornaAllaCandidatura(){
 $('#cv-offerta').addEventListener('change', () => { inPreparazione = null; disegnaStriscia(); });
 $('#striscia-torna').addEventListener('click', tornaAllaCandidatura);
 $('#cv-torna').addEventListener('click', tornaAllaCandidatura);
-// Demo (L-016, 6-attacco): gli attributi data-dom e data-i si leggono solo se indicano una domanda o una proposta vera;
-// un valore cambiato a mano non arriva più in un selettore né in un indice, e il clic non fa nulla.
-const propostaVera = p => { const i = p ? +p.dataset.i : NaN; return Number.isInteger(i) && ha(OFFERTE[offerta].proposte, i) ? i : -1; };
+// gli attributi data-dom e data-i si leggono solo se indicano una domanda o una proposta vera, con la sua scheda nella pagina:
+// un valore cambiato a mano non arriva in un selettore né in un indice, e il clic non fa nulla
+const propostaVera = p => { const i = p ? indiceVero(p.dataset.i, OFFERTE[offerta].proposte) : -1; return i >= 0 && $('#prop-' + i) ? i : -1; };
 $('#proposte').addEventListener('click', e => {
   const d = e.target.closest('button[data-dom]');
   if (d){ const q = [...document.querySelectorAll('#domande button[data-id]')].find(x => x.dataset.id === d.dataset.dom); if (q){ q.scrollIntoView({block:'center'}); q.focus({preventScroll:true}); } return; }
@@ -1814,7 +1820,7 @@ $('#proposte').addEventListener('click', e => {
   const i = propostaVera(b.closest('.prop')), az = b.dataset.az; if (i < 0) return;
   if (az === 'annulla') delete scelte[chiave(i)]; else scelte[chiave(i)] = az;
   aggiornaProposta(i); disegnaFoglio(); disegnaPunti();
-  const dopo = $('#prop-' + i).querySelector('button'); if (dopo) dopo.focus();
+  const dopo = $('#prop-' + i)?.querySelector('button'); if (dopo) dopo.focus();
 });
 const mira = (e, on) => {
   const i = propostaVera(e.target.closest('.prop')); if (i < 0) return;
