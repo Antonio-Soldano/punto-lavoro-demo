@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-4ySyHOQXXZ+41awxT+twVyeDmrqwL0nYDI/J3ZetwiA='; style-src 'sha256-Twnk6Ig+2RNxbIEGYeCh9k83Je+sX/gh27doShVGV/U='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-wXf89kvnrEv4ZnqTcu75wMShuD1pNRHW02KkyFtmDtg='; style-src 'sha256-yPl/0UJqbaERHBlbw034bqbhuxFTUtlxMbAlYxVBb9k='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -560,6 +560,10 @@ nav a[aria-current=page]::before{opacity:1}
 .passo-st[data-fase=fatto]{background:var(--ok-bg);color:var(--ok)}
 .passo-st[data-fase=corso]{background:var(--warn-bg);color:var(--warn)}
 #sc-corpo .passo .az{margin-top:10px}
+/* L-021: il pulsante spento «Apri l’annuncio» della demo non cambia colore sotto il puntatore */
+#sc-corpo .btn.pri:disabled:hover{background:var(--pri);border-color:var(--pri)}
+/* L-021: filtri dei nuovi annunci; un contratto lungo («Graduate program, 18 mesi…») non allarga la riga oltre i 390 px del telefono */
+#nu-contratto,#nu-citta{max-width:14em;text-overflow:ellipsis}
 .nota-passo{font-size:13px}
 #sc-cand .sel-stato{max-width:100%}
 /* la preparazione al colloquio: si legge soltanto */
@@ -680,7 +684,16 @@ nav a[aria-current=page]::before{opacity:1}
       <div class="kpi" id="kpi"></div>
       <section class="blocco" aria-labelledby="t-nuovi">
         <h2 class="h-sez" id="t-nuovi">Nuovi annunci<span class="muted" id="nuovi-conta"></span></h2>
-        <p class="muted">Hanno passato valutazione e controlli. Clicca una posizione per leggere l’annuncio. Prima di candidarti adatta il CV all’offerta; quando ti sei candidato sul sito dell’azienda, segnalo: l’annuncio passa in <a href="#candidature">Candidature</a>.</p>
+        <p class="muted">Hanno passato i controlli: ci sono tutti, anche quelli con il voto basso, e con i filtri scegli tu quali tenere. Clicca una posizione per leggere l’annuncio. Prima di candidarti adatta il CV all’offerta; quando ti sei candidato sul sito dell’azienda, segnalo: l’annuncio passa in <a href="#candidature">Candidature</a>.</p>
+        <div class="cerca-riga">
+          <div class="filtri" id="nu-filtri" role="group" aria-label="Voto minimo"></div>
+          <div class="scelte-an">
+            <label class="ordina" for="nu-contratto">Contratto <select id="nu-contratto" name="contratto-nuovi"></select></label>
+            <label class="ordina" for="nu-citta">Città <select id="nu-citta" name="citta-nuovi"></select></label>
+            <label class="ordina" for="nu-ordine">Ordina per <select id="nu-ordine" name="ordine-nuovi"><option value="voto">Voto</option><option value="data">Più recenti</option><option value="ral">RAL più alta</option></select></label>
+          </div>
+        </div>
+        <p class="muted conta" id="nu-conta" role="status"></p>
         <p class="esito-riga" id="nuovi-esito" role="status"></p>
         <ol id="nuovi"></ol>
       </section>
@@ -1078,7 +1091,8 @@ const VERSO_CV = '#cv';
 // ------------------------------------------------ ufficio, versione per gli utenti
 // Qui non c'è lo schema degli agenti: si vedono i numeri della ricerca, i nuovi annunci e il registro di ciò che è successo.
 // Chi lavora dietro, e in che ordine, in questa versione non arriva al browser.
-const k = {letti:34, scartati:19, segn:5};
+// L-021: nella demo il voto non scarta: si scartano solo gli annunci fermati dai controlli
+const k = {letti:34, scartati:5, segn:5};
 function disegnaKpi(){
   $('#kpi').innerHTML = [['Annunci letti oggi', k.letti], ['Annunci scartati', k.scartati], ['Problemi trovati dai controlli', k.segn], ['Nuovi annunci per te', nuoviAnnunci().length]]
     .map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
@@ -1113,10 +1127,10 @@ function entra(){
 function avanza(t){
   const a = t.a; t.dal = giro;
   if (t.fase === 0){
-    if (a.voto <= 2){ annota('lavoro', `Scartato ${a.az}: voto ${a.voto} su 5, lontano da quello che cerchi`); k.scartati++; return esce(t); }
     annota('lavoro', `${a.az}, ${a.pos}: voto ${a.voto} su 5`);
   } else if (t.fase === 1){
-    if (a.no || !ha(OFFERTE, a.k)){ annota('segnala', `Fermato ${a.az}: ${a.no || 'annuncio non più disponibile'}`); k.scartati++; k.segn++; return esce(t); }
+    // L-021: anche un annuncio con il voto basso, senza proposte per il CV, passa se i controlli non lo fermano
+    if (a.no || (a.k ? !ha(OFFERTE, a.k) : !ha(SCHEDE, a.az))){ annota('segnala', `Fermato ${a.az}: ${a.no || 'annuncio non più disponibile'}`); k.scartati++; k.segn++; return esce(t); }
     annota('lavoro', `${a.az}: controlli superati`);
   } else {
     annota('decide', `Nuovo annuncio per te: ${a.az}, ${a.pos}`); arriva(a); return esce(t);
@@ -1135,7 +1149,7 @@ function avviaUfficio(){
   coda.push({a:ANNUNCI[2], fase:2, dal:0}, {a:ANNUNCI[0], fase:1, dal:0}, {a:ANNUNCI[1], fase:0, dal:0});
   iAnn = 3;
   annota('lavoro', 'Letti 34 annunci dalle fonti della ricerca');
-  annota('lavoro', 'Scartato Halvora Retail: voto 2 su 5, lontano da quello che cerchi');
+  annota('lavoro', 'Halvora Retail, Business Analyst: voto 2 su 5, controlli superati');
   disegnaKpi();
   ciclo(ridotto.matches ? 40 : Infinity);
   $('#pausa').addEventListener('click', e => {
@@ -1169,11 +1183,15 @@ const cand = [
   {az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', voto:4, data:'', stato:'nuovo'},
   {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', voto:3, data:'', stato:'nuovo'},
   {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', voto:4, data:'', stato:'nuovo'},
+  // L-021: anche gli annunci con il voto basso arrivano tra i nuovi, come nel sito vero; il filtro sul voto li nasconde
+  {az:'Halvora Retail', pos:'Business Analyst', dove:'Verona', voto:2, data:'', stato:'nuovo'},
+  {az:'Brumelia Servizi', pos:'Addetto all’inserimento dati', dove:'Napoli', voto:1, data:'', stato:'nuovo'},
 ];
 const inviata = s => ha(STATO_C, s);
 const daElenco = s => inviata(s) || s === 'nuovo';            // i soli valori che l'elenco «Stato» può chiedere
 const nuoviAnnunci = () => cand.map((r, i) => [r, i]).filter(([r]) => r.stato === 'nuovo');
-const giaTuo = a => !!a.k && cand.some(r => r.az === a.az);
+// già tuo: è tra i nuovi annunci o le candidature. Quelli che i controlli fermano (chi, no) rientrano: il controllo si ripete
+const giaTuo = a => !a.chi && !a.no && cand.some(r => r.az === a.az);
 let filtro = 'tutte', cerca = '', segnate = 0;
 const piatto = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // un elemento con i suoi figli: le stringhe entrano come nodi di testo
@@ -1393,6 +1411,25 @@ const SCHEDE = {
     compiti:['Mappare i rischi ICT dei sistemi di erogazione', 'Raccogliere le evidenze per audit e vigilanza', 'Seguire i piani di continuità operativa'],
     requisiti:['Conoscenza di DORA e della ISO/IEC 27001', 'Due anni nel rischio ICT o nella sicurezza', 'Inglese B1'],
     ral:[35000, 41000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'calvesa'},
+  // L-021: annunci con il voto basso, lontani da ciò che cerchi; nessuna proposta per il CV
+  'Halvora Retail':{settore:'Grande distribuzione', sede:'Verona', dim:'circa 900 dipendenti', anno:1988,
+    storia:'Catena di negozi di arredamento nata a Verona nel 1988, con 40 punti vendita nel Nord Est.',
+    contratto:'Tempo indeterminato', modo:'In sede',
+    compiti:['Raccogliere i dati di vendita dei negozi', 'Preparare i report settimanali per i responsabili di zona'],
+    requisiti:['Laurea in economia', 'Excel avanzato', 'Esperienza nel commercio al dettaglio'],
+    ral:[27000, 30000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te'},
+  'Brumelia Servizi':{settore:'Servizi amministrativi per le imprese', sede:'Napoli', dim:'circa 40 dipendenti', anno:2011,
+    storia:'Società nata nel 2011 che tiene la contabilità e gli archivi di piccole imprese della Campania.',
+    contratto:'Tempo determinato, 6 mesi', modo:'In sede',
+    compiti:['Inserire fatture e documenti nel gestionale', 'Tenere in ordine l’archivio dei clienti'],
+    requisiti:['Diploma', 'Uso del pacchetto Office'],
+    ral:[19000, 21000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te'},
+  'Mirtesa Energia':{settore:'Energia da fonti rinnovabili', sede:'Torino', dim:'circa 250 dipendenti', anno:2009,
+    storia:'Produce energia da impianti fotovoltaici in Piemonte e Liguria dal 2009.',
+    contratto:'Tempo determinato, 12 mesi', modo:'In sede',
+    compiti:['Controllare i dati di produzione degli impianti', 'Aggiornare i cruscotti per la manutenzione'],
+    requisiti:['Laurea in ingegneria', 'Excel e Power BI', 'Disponibilità a trasferte negli impianti'],
+    ral:[26000, 29000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te'},
 };
 const euro = n => n.toLocaleString('it-IT').replace(/^(\d{1,3})(\d{3})$/, '$1.$2') + ' €';
 const pagaScheda = d => d.ral ? `${euro(d.ral[0])} – ${euro(d.ral[1])}` : d.compenso;
@@ -1438,21 +1475,66 @@ function contaNuovi(){
   const a = crea('a', '', 'Cerca lavoro'); a.href = '#cerca';
   $('#cand-nuovi').replaceChildren(n === 1 ? 'Un nuovo annuncio ti aspetta' : `${n} nuovi annunci ti aspettano`, ' in ', a, '.');
 }
+// L-021: filtri e ordine dei nuovi annunci, con gli stessi testi e lo stesso comportamento di «Annunci trovati» del sito vero:
+// voto minimo (con il conto per voto), contratto, città; ordine per voto, più recenti (arrivati dopo), RAL più alta. Tutto entra come testo.
+const VOTI = [[1, 'Tutti'], [3, 'Voto da 3 in su'], [4, 'Voto da 4 in su'], [5, 'Solo voto 5']];
+let votoNu = 1, contrNu = '', cittaNu = '', ordineNu = 'voto';
+const datiNu = ([r, i]) => ({r, i, contratto:SCHEDE[r.az].contratto, citta:r.dove, ral:SCHEDE[r.az].ral});
+const ORDINI_NU = {voto:(a, b) => b.r.voto - a.r.voto || b.i - a.i, data:(a, b) => b.i - a.i || b.r.voto - a.r.voto,
+  ral:(a, b) => (b.ral ? b.ral[1] : 0) - (a.ral ? a.ral[1] : 0) || b.r.voto - a.r.voto};
+const passaNu = x => x.r.voto >= votoNu && (!contrNu || x.contratto === contrNu) && (!cittaNu || x.citta === cittaNu);
+const VUOTO_FILTRI = 'Nessun annuncio con questi filtri: allarga il voto, il contratto o la città.';
+// menù a tendina di un filtro: le voci sono quelle presenti negli annunci; se la scelta di prima non c'è più, torna «tutti».
+// Le voci si rifanno solo se sono cambiate, così un menù aperto non si chiude all'arrivo di un annuncio.
+function tendinaNu(sel, voci, scelta, tutte){
+  const s = $(sel);
+  if ([...s.options].map(o => o.value).join('\n') !== ['', ...voci].join('\n')) s.replaceChildren(new Option(tutte, ''), ...voci.map(v => new Option(v, v)));
+  s.value = voci.includes(scelta) ? scelta : '';
+  return s.value;
+}
+// i filtri si aggiornano sul posto: chi è su un filtro con la tastiera non perde il fuoco
+function controlliNu(tutti){
+  const f = $('#nu-filtri');
+  if (!f.children.length) f.append(...VOTI.map(([n]) => { const b = crea('button', 'chip'); b.type = 'button'; b.dataset.v = n; return b; }));
+  // il pulsante si riconosce dalla sua posizione, non da data-v: un attributo scritto a mano non cambia nulla
+  [...f.children].forEach((b, k) => { if (!VOTI[k]) return; const [n, nome] = VOTI[k]; b.textContent = `${nome} (${tutti.filter(x => x.r.voto >= n).length})`; b.setAttribute('aria-pressed', String(votoNu === n)); });
+  contrNu = tendinaNu('#nu-contratto', [...new Set(tutti.map(x => x.contratto))].sort(), contrNu, 'Tutti');
+  cittaNu = tendinaNu('#nu-citta', [...new Set(tutti.map(x => x.citta))].sort((a, b) => a.localeCompare(b, 'it')), cittaNu, 'Tutte');
+}
+const annunciN = n => n === 1 ? '1 annuncio' : `${n} annunci`;
+function contaNu(vis, tot){ $('#nu-conta').textContent = vis === tot ? annunciN(tot) : `${vis} di ${annunciN(tot)}`; }
 function disegnaNuovi(){
-  const righe = nuoviAnnunci().map(([r, i]) => rigaNuovo(r, i));
-  $('#nuovi').replaceChildren(...(righe.length ? righe : [crea('li', 'vuoto', 'Nessun annuncio nuovo. Quando ne arriva uno che passa i controlli, lo trovi qui.')]));
+  const tutti = nuoviAnnunci().map(datiNu);
+  controlliNu(tutti);
+  const vis = tutti.filter(passaNu).sort(ORDINI_NU[ordineNu]);
+  const righe = vis.map(x => rigaNuovo(x.r, x.i));
+  $('#nuovi').replaceChildren(...(righe.length ? righe : [crea('li', 'vuoto', tutti.length ? VUOTO_FILTRI : 'Nessun annuncio nuovo. Quando ne arriva uno che passa i controlli, lo trovi qui.')]));
+  contaNu(vis.length, tutti.length);
   contaNuovi();
 }
+$('#nu-filtri').addEventListener('click', e => {
+  const f = $('#nu-filtri'), b = e.target.closest('button'), k = b && b.parentElement === f ? [...f.children].indexOf(b) : -1;
+  if (k < 0) return;
+  votoNu = VOTI[k] ? VOTI[k][0] : 1; disegnaNuovi();
+  f.children[Math.max(0, VOTI.findIndex(([n]) => n === votoNu))]?.focus();
+});
+$('#nu-contratto').addEventListener('change', e => { contrNu = e.target.value; disegnaNuovi(); });
+$('#nu-citta').addEventListener('change', e => { cittaNu = e.target.value; disegnaNuovi(); });
+$('#nu-ordine').addEventListener('change', e => { ordineNu = ha(ORDINI_NU, e.target.value) ? e.target.value : 'voto'; disegnaNuovi(); });
 // Un annuncio che ha passato valutazione e controlli arriva in fondo all'elenco: le righe che ci sono già non vengono ridisegnate,
 // così non si spostano sotto il puntatore e chi sta usando la tastiera non perde il punto in cui era.
+// L-021: arriva in fondo solo se passa i filtri scelti; il suo posto nell'ordine lo prende al prossimo cambio di filtro o di ordine.
 function arriva(a){
   if (cand.some(r => r.az === a.az) || !ha(SCHEDE, a.az)) return;
-  $('#nuovi .vuoto')?.remove();
   for (const r of cand) r.fresco = false;
   for (const p of document.querySelectorAll('#nuovi .pill.att')) p.remove();
   const r = {az:a.az, pos:a.pos, dove:a.dove, voto:a.voto, data:'', stato:'nuovo', fresco:true};
   cand.push(r);
-  $('#nuovi').append(rigaNuovo(r, cand.length - 1));
+  const tutti = nuoviAnnunci().map(datiNu);
+  controlliNu(tutti);
+  if (passaNu(datiNu([r, cand.length - 1]))){ $('#nuovi .vuoto')?.remove(); $('#nuovi').append(rigaNuovo(r, cand.length - 1)); }
+  else { const v = $('#nuovi .vuoto'); if (v) v.textContent = VUOTO_FILTRI; }
+  contaNu(tutti.filter(passaNu).length, tutti.length);
   const k = SCHEDE[a.az].k;
   if (k && ha(OFFERTE, k) && ![...$('#cv-offerta').options].some(o => o.value === k)) $('#cv-offerta').add(new Option(etichettaOfferta(OFFERTE[k]), k));
   contaNuovi(); disegnaKpi();
@@ -1480,7 +1562,13 @@ $('#nuovi').addEventListener('click', e => {
 // ------------------------------------------------ scheda di un annuncio o di una candidatura (demo, L-013)
 // Annuncio nuovo: azienda, posizione e RAL, poi «Candidatura» con i tre passi (C6). Per una candidatura già inviata: «Candidatura» in cima
 // (C18), per Nivra Insurtech in colloquio la preparazione subito sotto (C26), poi azienda, posizione e RAL.
-const NOTA_SITO = 'Nella demo le aziende sono inventate e non si apre nessun sito.';
+// L-021: sotto «La posizione» di un annuncio nuovo, lo stesso pulsante del sito vero, spento: nessun indirizzo, l'azienda è inventata
+const NOTA_SITO = 'Nel sito vero porta all’annuncio originale: qui l’azienda è inventata.';
+function apriAnnuncioSpento(){
+  const b = crea('button', 'btn pri', 'Apri l’annuncio sul sito dell’azienda'), n = crea('p', 'muted', NOTA_SITO);
+  b.type = 'button'; b.disabled = true; b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-describedby', 'sc-link-nota'); n.id = 'sc-link-nota';
+  return [crea('div', 'az', b), n];
+}
 const FASE_CV = {fare:'Da fare', corso:'In corso', fatto:'Fatto'};
 function coppie(v){ const d = crea('dl'); for (const [t, x] of v) d.append(crea('dt', '', t), crea('dd', '', x)); return d; }
 const elencoVoci = v => crea('ul', '', ...v.map(x => crea('li', '', x)));
@@ -1494,7 +1582,7 @@ function trePassi(r, i, d){
       : fase === 'fatto' ? `Hai accettato ${modifiche(s.acc)} su ${s.vive}.` : `La revisione del CV propone ${modifiche(s.vive)} per questa offerta: decidi tu quali tenere.`),
     k && crea('div', 'az', tastoI(fase === 'fatto' ? 'Rivedi il CV' : 'Adatta il CV', fase === 'fare' ? 'btn pri' : 'btn', 'adatta', i)));
   const p2 = crea('li', 'passo', testa('Candidati sul sito dell’azienda'),
-    crea('p', '', 'Ti candidi tu, sul sito dell’azienda o del portale che pubblica l’annuncio, con il CV adattato.'), crea('p', 'muted', NOTA_SITO),
+    crea('p', '', 'Ti candidi tu, sul sito dell’azienda o del portale che pubblica l’annuncio, con il CV adattato.'),
     k && crea('div', 'az', tastoI('Anteprima del CV', 'btn', 'anteprima', i)));
   const p3 = crea('li', 'passo', testa('Segna la candidatura come inviata'),
     crea('p', '', 'Quando l’hai inviata, segnalo qui: l’annuncio passa in Candidature, dove segui la risposta.'),
@@ -1542,7 +1630,7 @@ function apriScheda(i, modo = '', da){
     coppie([['Settore', d.settore], ['Sede', d.sede], ['Dimensione', d.dim], ['Fondata nel', String(d.anno)]]));
   const posizione = crea('section', '', crea('h3', '', 'La posizione'),
     coppie([['Ruolo', r.pos], ['Contratto', d.contratto], ['Modalità', d.modo], ['Voto', `${Number(r.voto)} su 5: quanto l’annuncio è vicino a ciò che cerchi. Non guarda il CV.`]]),
-    crea('h4', '', 'Cosa farai'), elencoVoci(d.compiti), crea('h4', '', 'Requisiti'), elencoVoci(d.requisiti));
+    crea('h4', '', 'Cosa farai'), elencoVoci(d.compiti), crea('h4', '', 'Requisiti'), elencoVoci(d.requisiti), ...(dentro ? [] : apriAnnuncioSpento()));
   const ral = crea('section', 'sc-ral', crea('h3', '', d.ral ? 'RAL' : 'Compenso'), crea('p', 'cifra', pagaScheda(d)), crea('p', 'muted', d.fonteRal), crea('p', '', confronto));
   const c = crea('section', dentro ? 'sc-largo' : '', crea('h3', '', 'Candidatura'), ...(dentro ? partiCandidatura(r, i, d) : trePassi(r, i, d)));
   c.id = 'sc-cand';
