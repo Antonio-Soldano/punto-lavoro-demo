@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-O+zKmlTDY7/I5Sc/vCBVU2v6t86naLGi+DbXVuvXLqo='; style-src 'sha256-fNmEuYMmevX2W3fDDSPp7BbX6rzRnu/HV8m/Vsj3upA='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-DtR82wG6oW+n85UeHq9oAXYp5tTAxPZxNvTWdxK/mzY='; style-src 'sha256-pmQZ62qQTBgP2L5bf8xGpFtE/7J2lOLg/pc+aEsvjts='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -259,7 +259,11 @@ tbody tr:hover{background:var(--sub)}
 .scroll{overflow-x:auto}
 footer{border-top:1px solid var(--line);padding-block:20px;background:var(--card)}
 @media(max-width:760px){.barra-top .wrap{gap:4px 12px;padding-top:8px}.marchio{order:1;margin-right:auto;min-height:36px;font-size:15px}.demo{order:2;margin-left:0}.demo .lungo{display:none}.demo .corto{display:inline}nav{order:4;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(-1*var(--pad));padding-inline:calc(var(--pad) - 10px) 28px;border-top:1px solid var(--line);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}nav::-webkit-scrollbar{display:none}nav a{min-height:44px;padding:0 10px;white-space:nowrap;flex:none}}
-@media(max-width:480px){.demo{display:none}}
+/* L-025: accanto al segno della demo il numero di versione, sulla stessa riga; la forma corta «Demo · 2.3.0» parte da 1100 px.
+   Nelle demo il segno resta anche sotto i 480 px, perché sulla prima riga c'è solo il marchio; nel sito vero (regola qui sopra)
+   la prima riga ha già marchio, iniziali ed «Esci», quindi il segno si nasconde e il numero resta nel piede */
+.demo{white-space:nowrap}
+@media(max-width:1100px){.demo .lungo{display:none}.demo .corto{display:inline}}
 @media(max-width:600px){.wrap{--pad:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -615,7 +619,7 @@ nav a[aria-current=page]::before{opacity:1}
       <a href="#cv" data-v="profilo" data-t="Il tuo CV"><span class="nr-passo" aria-hidden="true">2</span><span class="voce">Il tuo CV</span></a>
       <a href="#candidature" data-v="candidature" data-t="Candidature"><span class="nr-passo" aria-hidden="true">3</span><span class="voce">Candidature</span></a>
     </nav>
-    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span></span>
+    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span><span aria-hidden="true">·</span><span class="versione"><span class="sr">, numero di versione </span>2.3.0</span></span>
   </div>
 </header>
 
@@ -802,7 +806,7 @@ nav a[aria-current=page]::before{opacity:1}
 </dialog>
 <div class="pagina-cv" id="cv-stampa"></div>
 
-<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1.</div></footer>
+<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1. Versione del sito: 2.3.0.</div></footer>
 
 <script>
 {
@@ -1486,6 +1490,22 @@ function apriScheda(i, modo = '', da){
   else if (modo === 'stato') $('#sc-stato')?.focus();
   else if (modo === 'prep'){ const h = $('#sc-prep'); if (h){ h.scrollIntoView({block:'start'}); h.focus({preventScroll:true}); } }
 }
+// L-025, difetto del menù che si riapre: lo stato passa da un «inviata» a un altro. La scheda si aggiorna sul posto e l'elenco
+// «Stato» resta lo stesso elemento: un <select> nuovo nato sotto il puntatore, con il fuoco, Chrome lo riapriva.
+// Si rifanno le coppie dopo «Stato», ciò che segue nella sezione «Candidatura» (la parte della fonte) e le parti dopo la sezione
+function aggiornaCandidatura(i){
+  const r = cand[i], sel = $('#sc-stato'), c = $('#sc-cand'), dl = c && c.querySelector(':scope > dl');
+  if (!r || !sel || !dl || dl.children.length < 2) return false;
+  const x = FONTE.inPiu(r, i, true), [nuovo, sotto] = partiCandidatura(r, i, x), pa = pulsanteAnnuncio(r, true);
+  while (dl.children.length > 2) dl.lastElementChild.remove();
+  dl.append(...[...nuovo.children].slice(2));
+  while (dl.nextSibling) dl.nextSibling.remove();
+  if (sotto) c.append(sotto);
+  while (c.nextSibling) c.nextSibling.remove();
+  $('#sc-corpo').append(...[x.parte, ...FONTE.partiAnnuncio(r, pa.nodi)].filter(Boolean));
+  sel.value = r.stato;
+  return true;
+}
 // chiude la scheda senza riportare il fuoco al pulsante premuto: lo mette chi chiama
 function chiudiScheda(){ ritorno = null; $('#scheda').close(); }
 // l'elenco delle voci è stato ricostruito (una risposta nuova): gli indici della scheda aperta indicano ormai altre voci,
@@ -1519,11 +1539,15 @@ $('#sc-corpo').addEventListener('change', e => {
   const i = voceDa(e.target, 'inviata'); if (i < 0 || cand[i] !== inScheda) return;
   const d$ = $('#scheda'), y = d$.scrollTop;
   if (daElenco(e.target.value)) cambiaStato(i, e.target.value);        // un valore non previsto è rifiutato: lo stato resta quello di prima
+  // ancora inviata: la scheda si aggiorna sul posto, l'elenco resta lo stesso (L-025) e non scorre; il fuoco gli torna solo se l'ha perso
+  if (inviata(cand[i].stato) && aggiornaCandidatura(i)){
+    d$.scrollTop = y;
+    if (document.activeElement !== e.target) e.target.focus({preventScroll:true});
+    return;
+  }
+  // tornata tra i nuovi annunci: la scheda diventa quella dei tre passi
   apriScheda(i);
-  // ancora inviata: la parte che la fonte aggiunge può comparire o sparire, ma la scheda non scorre e il fuoco resta sull'elenco
-  const sel = $('#sc-stato');
-  if (sel){ d$.scrollTop = y; sel.focus({preventScroll:true}); }
-  else $('#sc-cand [data-az="inviata"]')?.focus();
+  ($('#sc-stato') || $('#sc-cand [data-az="inviata"]'))?.focus();
 });
 $('#sc-corpo').addEventListener('click', e => {
   const b = e.target.closest('button[data-az][data-i]'); if (!b) return;
