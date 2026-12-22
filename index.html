@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-DtR82wG6oW+n85UeHq9oAXYp5tTAxPZxNvTWdxK/mzY='; style-src 'sha256-pmQZ62qQTBgP2L5bf8xGpFtE/7J2lOLg/pc+aEsvjts='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-8+lCwYaKync4DTTFeyVOEB5rAMWYgwz39zF1lkFv/5o='; style-src 'sha256-pmQZ62qQTBgP2L5bf8xGpFtE/7J2lOLg/pc+aEsvjts='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -619,7 +619,7 @@ nav a[aria-current=page]::before{opacity:1}
       <a href="#cv" data-v="profilo" data-t="Il tuo CV"><span class="nr-passo" aria-hidden="true">2</span><span class="voce">Il tuo CV</span></a>
       <a href="#candidature" data-v="candidature" data-t="Candidature"><span class="nr-passo" aria-hidden="true">3</span><span class="voce">Candidature</span></a>
     </nav>
-    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span><span aria-hidden="true">·</span><span class="versione"><span class="sr">, numero di versione </span>2.3.0</span></span>
+    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span><span aria-hidden="true">·</span><span class="versione"><span class="sr">, numero di versione </span>2.3.1</span></span>
   </div>
 </header>
 
@@ -705,7 +705,7 @@ nav a[aria-current=page]::before{opacity:1}
     </section>
 
     <section class="vista" id="v-candidature" aria-labelledby="t-dash" hidden>
-      <div class="vista-testa"><div><h1 id="t-dash" tabindex="-1">Candidature</h1><p id="sintesi"></p></div><span class="muted">Dati di esempio</span></div>
+      <div class="vista-testa"><div><h1 id="t-dash" tabindex="-1">Candidature</h1><p>A che punto sono le tue candidature e che cosa fare dopo.</p></div><span class="muted">Dati di esempio</span></div>
       <div class="blocco cand-blocco">
         <div class="cerca-riga">
           <div class="filtri" id="filtri" role="group" aria-label="Filtra per stato"></div>
@@ -806,7 +806,7 @@ nav a[aria-current=page]::before{opacity:1}
 </dialog>
 <div class="pagina-cv" id="cv-stampa"></div>
 
-<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1. Versione del sito: 2.3.0.</div></footer>
+<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1. Versione del sito: 2.3.1.</div></footer>
 
 <script>
 {
@@ -1238,8 +1238,6 @@ function aDentro(ancora, testo){
 
 // ------------------------------------------------ Candidature (L-013): l'elenco delle cose da seguire
 const quando = r => r.ora ? 1e5 + (r.seq || 0) : (([g, m]) => (Number(m) || 0) * 100 + (Number(g) || 0))(String(r.data).split('/'));
-const contaStato = (s, n) => s === 'offerta' ? (n === 1 ? '1 offerta' : `${n} offerte`) : s === 'colloquio' ? (n === 1 ? '1 colloquio' : `${n} colloqui`)
-  : s === 'attesa' ? `${n} in attesa di risposta` : (n === 1 ? '1 rifiutata' : `${n} rifiutate`);
 const quante = n => `${n} ${n === 1 ? 'candidatura' : 'candidature'}`;
 // «<testo>, <città>»; senza città (un annuncio della ricerca può non averla) solo il testo, senza una virgola sospesa
 const conDove = (t, r) => r.dove ? `${t}, ${r.dove}` : t;
@@ -1261,10 +1259,11 @@ function rigaCandidatura([r, i]){
   }
   return li;
 }
+// #conta parla solo se dice ciò che i filtri non dicono (L-027): il risultato di una ricerca o una conferma. Resta sempre nella pagina,
+// anche vuota, perché il lettore di schermo la segua; con «soloLettore» il testo non si vede
+function scriviConta(testo, soloLettore = false){ const e = $('#conta'); e.classList.toggle('sr', soloLettore); e.textContent = testo; }
 function dash(){
   const inv = cand.filter(r => inviata(r.stato)), n = s => inv.filter(r => r.stato === s).length;
-  $('#sintesi').textContent = inv.length ? `${inv.length} ${inv.length === 1 ? 'candidatura inviata' : 'candidature inviate'}: ${ORDINE_C.filter(s => n(s)).map(s => contaStato(s, n(s))).join(', ')}.`
-    : 'Non hai ancora segnato nessuna candidatura come inviata.';
   $('#filtri').replaceChildren(...FILTRI_C.map(s => {
     const b = crea('button', 'chip', s === 'tutte' ? 'Tutte' : STATO_C[s], ' ', crea('span', 'n', String(s === 'tutte' ? inv.length : n(s))));
     b.type = 'button'; b.dataset.k = s; b.setAttribute('aria-pressed', String(filtro === s));
@@ -1274,12 +1273,13 @@ function dash(){
   const vis = cand.map((r, i) => [r, i]).filter(([r]) => inviata(r.stato) && (filtro === 'tutte' || r.stato === filtro) && (!q || piatto(r.az).includes(q)))
     .sort(([a], [b]) => ORDINE_C.indexOf(a.stato) - ORDINE_C.indexOf(b.stato) || quando(b) - quando(a));
   const gruppo = (t, v) => v.length ? [crea('h3', 'h-sez cand-gruppo', t), crea('ul', 'cand-lista', ...v.map(rigaCandidatura))] : [];
+  const conStato = filtro === 'tutte' ? '' : ` con stato «${STATO_C[filtro]}»`, cercato = !!q && inv.length > 0;
   let vuoto = null;
   if (!inv.length) vuoto = crea('p', 'vuoto', 'Nessuna candidatura per ora. Quando ti candidi a un annuncio e lo segni come inviato, lo trovi qui. ', aDentro('#cerca', 'Vai a Cerca lavoro'));
-  else if (!vis.length) vuoto = crea('p', 'vuoto', q ? `Nessuna candidatura per «${cerca.trim()}»${filtro !== 'tutte' ? ` con stato «${STATO_C[filtro]}»` : ''}.` : `Nessuna candidatura con stato «${STATO_C[filtro]}».`);
+  else if (!vis.length) vuoto = crea('p', 'vuoto', q ? `Nessuna candidatura per «${cerca.trim()}»${conStato}.` : `Nessuna candidatura${conStato}.`);
   $('#cand-elenco').replaceChildren(...(vuoto ? [vuoto]
     : [...gruppo('In corso', vis.filter(([r]) => r.stato !== 'rifiutata')), ...gruppo('Chiuse', vis.filter(([r]) => r.stato === 'rifiutata'))]));
-  $('#conta').textContent = vis.length === inv.length ? quante(inv.length) : `${vis.length} di ${quante(inv.length)}`;
+  scriviConta(!cercato ? '' : vis.length ? `${vis.length} di ${quante(filtro === 'tutte' ? inv.length : n(filtro))}${conStato}` : 'Nessun risultato', cercato && !vis.length);
 }
 // lo stato lo cambi tu: il sito non legge la posta e non invia nulla
 const fmtGiorno = new Intl.DateTimeFormat('it-IT', {day:'2-digit', month:'2-digit'});
@@ -1296,8 +1296,8 @@ function cambiaStato(i, s){
   FONTE.cambiato(r, prima);
   dash(); disegnaNuovi();
   // appena entrata tra le candidature si dice così, come la conferma in Cerca lavoro; poi «ora lo stato è «…»» (revisione delle schermate, consiglio 7)
-  if (inviata(s)) $('#conta').textContent = !inviata(prima) ? `${r.az}: candidatura segnata come inviata` : `${r.az}: ora lo stato è «${STATO_C[s]}»`;
-  else if (s === 'nuovo') $('#conta').textContent = `${r.az}: tolta dalle candidature, è di nuovo tra i nuovi annunci in Cerca lavoro`;
+  if (inviata(s)) scriviConta(!inviata(prima) ? `${r.az}: candidatura segnata come inviata` : `${r.az}: ora lo stato è «${STATO_C[s]}»`);
+  else if (s === 'nuovo') scriviConta(`${r.az}: tolta dalle candidature, è di nuovo tra i nuovi annunci in Cerca lavoro`);
   return true;
 }
 $('#cerca-az').addEventListener('input', e => { cerca = e.target.value; dash(); });
@@ -1331,7 +1331,7 @@ function rigaNuovo(r, i){
 function contaNuovi(){
   const n = nuoviAnnunci().length;
   $('#nuovi-conta').textContent = n === 1 ? '1 da valutare' : n ? `${n} da valutare` : FONTE.T.zero;      // con nessuno, la fonte dice se scrivere «0»
-  if (!n){ $('#cand-nuovi').replaceChildren(); return; }
+  if (!n || !cand.some(r => inviata(r.stato))){ $('#cand-nuovi').replaceChildren(); return; }
   $('#cand-nuovi').replaceChildren(n === 1 ? 'Un nuovo annuncio ti aspetta' : `${n} nuovi annunci ti aspettano`, ' in ', aDentro('#cerca', 'Cerca lavoro'), '.');
 }
 // L-021: filtri e ordine dei nuovi annunci: voto minimo (con il conto per voto), contratto, città; ordine per voto, più recenti,
