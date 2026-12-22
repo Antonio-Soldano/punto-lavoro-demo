@@ -29,8 +29,6 @@ Queste parti stanno nella versione privata: la demo mostra l'interfaccia con dat
 
 Ogni modifica passa da prove automatiche, prove nel browser e prove d'attacco. Il progetto ha un'analisi del rischio basata su un framework di minacce e controlli.
 
-Il progetto è sviluppato in vibe coding, cioè con programmazione assistita dall'IA (Claude Code).
-
 ## Che cosa manca ancora, e arriverà
 
 Sono progettate o in costruzione nella versione privata, e arrivano nell'ordine del Piano di rilascio qui sotto, ognuna dopo prove automatiche e prove d'attacco superate:
@@ -55,8 +53,3 @@ Le fasi sono in ordine. Si passa alla successiva solo dopo prove automatiche e p
 5. **Più ricerche al giorno**: quando gli utenti crescono, chiedere alle fonti un limite più alto. Il sito non toglie visite alle fonti: porta le persone sul loro sito, ed è un progetto per sviluppare competenze.
 6. **Caricamento del CV**: con consenso esplicito, cancellazione su richiesta e controllo dei file caricati.
 7. **Revisione del CV caricato**: l'agente fa domande dove il CV ha lacune e propone le modifiche; l'utente decide.
-8. **Apertura fuori dalla rete privata**: solo dopo che le fasi precedenti hanno superato tutte le verifiche.
-
-## Note
-
-Il carattere IBM Plex Sans è incluso nella pagina ed è distribuito con licenza SIL Open Font License 1.1.
