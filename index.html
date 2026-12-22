@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-wXf89kvnrEv4ZnqTcu75wMShuD1pNRHW02KkyFtmDtg='; style-src 'sha256-yPl/0UJqbaERHBlbw034bqbhuxFTUtlxMbAlYxVBb9k='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-O+zKmlTDY7/I5Sc/vCBVU2v6t86naLGi+DbXVuvXLqo='; style-src 'sha256-fNmEuYMmevX2W3fDDSPp7BbX6rzRnu/HV8m/Vsj3upA='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -357,8 +357,6 @@ h1[tabindex="-1"]:focus{outline:none}
 .origine:hover{border-color:currentColor}
 #sc-corpo .az{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 #sc-cand .az+p{margin-top:12px}
-#an-fonti{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:14px 0 10px}
-#an-fonti[hidden]{display:none}
 /* ===== Aspetto deciso dal designer (scheda L-004): P1-P10, nell'ordine; uguale nel sito nuovo ===== */
 /* P1 · Correzioni: leggibilità, telefono, tema scuro */
 /* O1: testo minore più scuro nel tema chiaro (5,2 : 1 sul fondo della pagina, 5,0 : 1 sui fondi secondari) */
@@ -514,7 +512,7 @@ nav a[aria-current=page]::before{opacity:1}
   body:has(#v-profilo:not([hidden])) #cv-stampa{display:flex;min-height:296mm;page:cv;max-width:none;aspect-ratio:auto;box-shadow:none}
   body:has(#v-profilo:not([hidden])) #cv-stampa .foto .ritratto{width:20mm;height:20mm}
 }
-/* ---- L-013 · il percorso cerca → adatta il CV → candidati → segui (demo) */
+/* ---- L-013 · il percorso cerca → adatta il CV → candidati → segui (demo e, da L-019, sito vero) */
 /* il menù nell'ordine dei passi: un numero in un cerchio prima di ogni voce; la voce fuori dai passi (demo completa) è staccata, senza numero */
 .menu-passi a{grid-template-columns:auto auto;column-gap:8px;row-gap:0;align-items:center}
 .menu-passi a::after{grid-column:2}
@@ -560,8 +558,8 @@ nav a[aria-current=page]::before{opacity:1}
 .passo-st[data-fase=fatto]{background:var(--ok-bg);color:var(--ok)}
 .passo-st[data-fase=corso]{background:var(--warn-bg);color:var(--warn)}
 #sc-corpo .passo .az{margin-top:10px}
-/* L-021: il pulsante spento «Apri l’annuncio» della demo non cambia colore sotto il puntatore */
-#sc-corpo .btn.pri:disabled:hover{background:var(--pri);border-color:var(--pri)}
+/* L-019 revisione 2: «Apri l’annuncio…» spento; non è il pulsante principale, si legge, non cambia sotto il puntatore */
+#sc-corpo .btn.spento:disabled,#sc-corpo .btn.spento:disabled:hover{opacity:1;background:var(--card);border-color:var(--line);color:var(--muted);cursor:not-allowed}
 /* L-021: filtri dei nuovi annunci; un contratto lungo («Graduate program, 18 mesi…») non allarga la riga oltre i 390 px del telefono */
 #nu-contratto,#nu-citta{max-width:14em;text-overflow:ellipsis}
 .nota-passo{font-size:13px}
@@ -596,12 +594,14 @@ nav a[aria-current=page]::before{opacity:1}
 .ess-agg h4.h-sez{margin-top:0;line-height:1.2;text-wrap:balance}
 /* correzione 1, punto 3: l'avviso pesa meno del titolo; in grassetto solo «Nella demo», nello stesso colore */
 .sc-griglia .prep p.prep-avviso b{font-weight:600;color:inherit}
+/* L-019 Parte 2: «Nuovi annunci» riceve il fuoco dal codice (dopo la ricerca, a scheda chiusa): come i titoli h1, senza contorno */
+#t-nuovi:focus{outline:none}
 /* T2 · il menù sul telefono: la voce attiva resta fuori dalla sfumatura */
 @media(max-width:760px){.menu-passi{scroll-padding-inline:calc(var(--pad) - 10px) 28px}}
 /* sotto i 420 px voci più strette: cerchio 20 px, 6 px di spazio */
 @media(max-width:420px){.menu-passi{padding-inline:calc(var(--pad) - 6px) 28px;scroll-padding-inline:calc(var(--pad) - 6px) 28px}.menu-passi a{padding:0 6px;column-gap:6px}.menu-passi .nr-passo{width:20px;height:20px}}
 @media(max-width:374px){.menu-passi a{font-size:14px}}
-/* demo pubblica: tre voci, sotto i 420 px stanno intere; niente sfumatura */
+/* demo pubblica e sito vero: tre voci, sotto i 420 px stanno intere; niente sfumatura */
 @media(max-width:420px){.menu-passi{mask-image:none;padding-inline:calc(var(--pad) - 6px)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -683,7 +683,7 @@ nav a[aria-current=page]::before{opacity:1}
       </div>
       <div class="kpi" id="kpi"></div>
       <section class="blocco" aria-labelledby="t-nuovi">
-        <h2 class="h-sez" id="t-nuovi">Nuovi annunci<span class="muted" id="nuovi-conta"></span></h2>
+        <h2 class="h-sez" id="t-nuovi" tabindex="-1">Nuovi annunci<span class="muted" id="nuovi-conta"></span></h2>
         <p class="muted">Hanno passato i controlli: ci sono tutti, anche quelli con il voto basso, e con i filtri scegli tu quali tenere. Clicca una posizione per leggere l’annuncio. Prima di candidarti adatta il CV all’offerta; quando ti sei candidato sul sito dell’azienda, segnalo: l’annuncio passa in <a href="#candidature">Candidature</a>.</p>
         <div class="cerca-riga">
           <div class="filtri" id="nu-filtri" role="group" aria-label="Voto minimo"></div>
@@ -701,7 +701,7 @@ nav a[aria-current=page]::before{opacity:1}
     </section>
 
     <section class="vista" id="v-candidature" aria-labelledby="t-dash" hidden>
-      <div class="vista-testa"><div><h1 id="t-dash">Candidature</h1><p id="sintesi"></p></div><span class="muted">Dati di esempio</span></div>
+      <div class="vista-testa"><div><h1 id="t-dash" tabindex="-1">Candidature</h1><p id="sintesi"></p></div><span class="muted">Dati di esempio</span></div>
       <div class="blocco cand-blocco">
         <div class="cerca-riga">
           <div class="filtri" id="filtri" role="group" aria-label="Filtra per stato"></div>
@@ -877,12 +877,15 @@ function cambiaRegione(r){
 lista.addEventListener('change', e => { if (e.target.matches('input')) cambiaRegione(e.target.value); });
 // Dopo un clic il puntatore è ancora sopra la regione (e sul telefono il browser la considera «sotto il puntatore» finché non si tocca
 // altrove): senza `ferma` una regione appena tolta resterebbe del colore «puntatore sopra», cioè sembrerebbe ancora mezza scelta.
+// L-019 (C17): il nome si usa solo se è una regione vera dell'elenco; una regione senza data-r, o con un nome cambiato a mano,
+// non scrive nulla e non cambia nulla
+const regioneDi = p => p && typeof p.dataset.r === 'string' && REGIONI.includes(p.dataset.r) ? p.dataset.r : '';
 mappa.addEventListener('click', e => {
-  const p = e.target.closest('.reg'); if (!p) return;
-  cambiaRegione(p.dataset.r); p.classList.add('ferma');
-  $('#mappa-nome').textContent = p.dataset.r + (st.regioni.includes(p.dataset.r) ? ': scelta' : ': tolta');
+  const p = e.target.closest('.reg'), r = regioneDi(p); if (!r) return;
+  cambiaRegione(r); p.classList.add('ferma');
+  $('#mappa-nome').textContent = r + (st.regioni.includes(r) ? ': scelta' : ': tolta');
 });
-mappa.addEventListener('mouseover', e => { const p = e.target.closest('.reg'); if (p && !p.classList.contains('ferma')) $('#mappa-nome').textContent = p.dataset.r + (st.regioni.includes(p.dataset.r) ? ': scelta' : ''); });
+mappa.addEventListener('mouseover', e => { const p = e.target.closest('.reg'), r = regioneDi(p); if (r && !p.classList.contains('ferma')) $('#mappa-nome').textContent = r + (st.regioni.includes(r) ? ': scelta' : ''); });
 mappa.addEventListener('mouseout', e => { const p = e.target.closest('.reg'); if (p) p.classList.remove('ferma'); });
 mappa.addEventListener('mouseleave', () => { $('#mappa-nome').textContent = 'Clicca una regione per sceglierla o toglierla'; });
 $('#reg-scelte').addEventListener('click', e => { const b = e.target.closest('button'), i = b ? indiceVero(b.dataset.i, st.regioni) : -1; if (i >= 0) cambiaRegione(st.regioni[i]); });
@@ -1078,6 +1081,7 @@ function dorme(ms){
     const id = setInterval(() => { if (attivo()) t += 100; if (t >= ms){ clearInterval(id); fine(); } }, 100);
   });
 }
+// il registro «Ultime attività» c'è solo nelle demo: nel sito vero nessun annuncio arriva da solo
 const log = $('#log');
 function annota(s, testo){
   const li = document.createElement('li');
@@ -1088,9 +1092,9 @@ function annota(s, testo){
 }
 
 const VERSO_CV = '#cv';
-// ------------------------------------------------ ufficio, versione per gli utenti
-// Qui non c'è lo schema degli agenti: si vedono i numeri della ricerca, i nuovi annunci e il registro di ciò che è successo.
-// Chi lavora dietro, e in che ordine, in questa versione non arriva al browser.
+// ------------------------------------------------ ufficio della demo pubblica (L-019 Parte 2: entra solo nella pubblica, non nel sito vero)
+// Qui non c'è lo schema degli agenti: si vedono i numeri della ricerca di esempio, i nuovi annunci e il registro di ciò che è successo.
+// Chi lavora dietro, e in che ordine, in questa versione non arriva al browser. Il nome del file è di prima: cambiarlo tocca assembla.py e le prove C28.
 // L-021: nella demo il voto non scarta: si scartano solo gli annunci fermati dai controlli
 const k = {letti:34, scartati:5, segn:5};
 function disegnaKpi(){
@@ -1159,100 +1163,95 @@ function avviaUfficio(){
   if (ridotto.matches) $('#pausa').hidden = true;
 }
 // ------------------------------------------------ annunci e candidature
-// Un solo elenco, di esempio. `stato` dice dove sta ogni voce: nuovo = tra i nuovi annunci di Cerca lavoro;
-// attesa, colloquio, rifiutata = in Candidature, perché la candidatura l'hai inviata; scartata = tolta da te.
-// Il sito non invia candidature: «inviata» lo segni tu, dopo esserti candidato sul sito dell'azienda.
-// Demo (L-013): Candidature è l'elenco delle cose da seguire. In più lo stato «Offerta»; `cv` è il CV inviato, cioè quante
-// modifiche avevi accettato per quell'offerta quando l'hai segnata come inviata: si fissa in quel momento e le decisioni
-// prese dopo in Il tuo CV non lo cambiano. Tutti i testi entrano come testo (nodi), mai come HTML.
+
+const euro = n => n.toLocaleString('it-IT').replace(/^(\d{1,3})(\d{3})$/, '$1.$2') + ' €';
+// un elemento con la sua classe e il suo testo, che entra come testo: lo usano il percorso e la revisione del CV
+function nodo(tag, classe, testo){
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (testo !== undefined) e.textContent = testo;
+  return e;
+}
+// ------------------------------------------------ il percorso: nuovi annunci, scheda dell'annuncio, Candidature (L-019 Parte 2)
+// Una copia sola del percorso «1 Cerca lavoro · 2 Il tuo CV · 3 Candidature». Qui non ci sono dati: le voci le mette in `cand`
+// la fonte, che sa da dove vengono (fonte-esempio.js nelle demo, fonte-server.js nel sito vero) e dà, con l'oggetto FONTE, i testi e le parti che cambiano
+// da una versione all'altra. Tutti i testi entrano come testo (nodi), mai come HTML.
+// Una voce di `cand` è un annuncio nuovo, una candidatura inviata o un annuncio scartato. `stato` dice dove sta:
+// nuovo = tra i nuovi annunci di Cerca lavoro; attesa, colloquio, offerta, rifiutata = in Candidature, perché la candidatura
+// l'hai inviata; scartata = tolta da te. Il sito non invia candidature: «inviata» lo segni tu, dopo esserti candidato sul sito dell'azienda.
+// Campi che scrive la fonte: id, az, pos, dove, voto, contratto, paga, ralMax, eta (per «Più recenti», il più piccolo prima),
+// pubblicato (riga sotto il contratto, vuota se non serve), link (così come arriva: lo controlla collegamentoSicuro a ogni disegno),
+// canale, ultimo, src (l'oggetto d'origine, che legge solo la fonte). Il resto lo scrive il percorso.
 const STATO_C = {attesa:'In attesa di risposta', colloquio:'Colloquio', offerta:'Offerta', rifiutata:'Rifiutata'};
 const ORDINE_C = ['offerta', 'colloquio', 'attesa', 'rifiutata'];          // ordine dell'elenco e della frase in testa
 const FILTRI_C = ['tutte', 'attesa', 'colloquio', 'offerta', 'rifiutata'];
 const PASSO_C = {attesa:'Aspetti la risposta dell’azienda. Quando arriva, aggiorna lo stato.', colloquio:'Rileggi i requisiti dell’annuncio e il CV che hai inviato.',
   offerta:'Valuta l’offerta: confronta contratto e RAL con l’annuncio, poi rispondi all’azienda.'};
-const cand = [
-  {az:'Lumetra Analytics', pos:'AI Engineer', dove:'Milano', voto:5, data:'16/12', stato:'attesa', cv:2},
-  {az:'Banca Selvara', pos:'Risk Analyst', dove:'Firenze', voto:4, data:'15/12', stato:'attesa', cv:2},
-  {az:'Ombrina AI', pos:'Stage Machine Learning', dove:'Firenze', voto:4, data:'14/12', stato:'attesa', cv:0},
-  {az:'Velaro Consulting', pos:'Data Scientist', dove:'Bologna', voto:3, data:'11/12', stato:'attesa', cv:0},
-  {az:'Nivra Insurtech', pos:'ICT Risk Specialist', dove:'Milano', voto:5, data:'10/12', stato:'colloquio', cv:2, fisso:true},   // fisso: il CV inviato si può rivedere (C28)
-  {az:'Quarzo Energia', pos:'Data Analyst', dove:'Torino', voto:3, data:'09/12', stato:'rifiutata', cv:0},
-  {az:'Orbisa Pagamenti', pos:'Risk Analyst', dove:'Milano', voto:4, data:'04/12', stato:'offerta', cv:2},
-  {az:'Tessera Retail', pos:'Business Analyst', dove:'Verona', voto:3, data:'03/12', stato:'rifiutata', cv:0},
-  {az:'Corvina Tech', pos:'AI Engineer', dove:'Padova', voto:4, data:'01/12', stato:'colloquio', cv:1},
-  {az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', voto:4, data:'', stato:'nuovo'},
-  {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', voto:3, data:'', stato:'nuovo'},
-  {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', voto:4, data:'', stato:'nuovo'},
-  // L-021: anche gli annunci con il voto basso arrivano tra i nuovi, come nel sito vero; il filtro sul voto li nasconde
-  {az:'Halvora Retail', pos:'Business Analyst', dove:'Verona', voto:2, data:'', stato:'nuovo'},
-  {az:'Brumelia Servizi', pos:'Addetto all’inserimento dati', dove:'Napoli', voto:1, data:'', stato:'nuovo'},
-];
+const cand = [];
 const inviata = s => ha(STATO_C, s);
 const daElenco = s => inviata(s) || s === 'nuovo';            // i soli valori che l'elenco «Stato» può chiedere
 const nuoviAnnunci = () => cand.map((r, i) => [r, i]).filter(([r]) => r.stato === 'nuovo');
-// già tuo: è tra i nuovi annunci o le candidature. Quelli che i controlli fermano (chi, no) rientrano: il controllo si ripete
-const giaTuo = a => !a.chi && !a.no && cand.some(r => r.az === a.az);
 let filtro = 'tutte', cerca = '', segnate = 0;
 const piatto = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // un elemento con i suoi figli: le stringhe entrano come nodi di testo
 function crea(tag, classe, ...figli){ const e = nodo(tag, classe); e.append(...figli.filter(f => f !== null && f !== undefined && f !== false && f !== '')); return e; }
 function tastoI(testo, classe, az, i, nome){ const b = crea('button', classe, testo); b.type = 'button'; b.dataset.az = az; b.dataset.i = i; if (nome) b.setAttribute('aria-label', nome); return b; }
-// «Preparati al colloquio» (C25–C28): un esempio scritto a mano per Nivra Insurtech, coerente con il CV inviato a Nivra
-// (fisso: CV di esempio con le modifiche PROFILO_ICT e ISO) e con l'annuncio. Le frasi dopo «Dall’annuncio:» sono compiti e
-// requisiti della scheda di Nivra; i punti citano righe del CV di esempio (CV.slot). Niente DORA né audit tra le cose fatte.
-// Correzione 1: ogni altra candidatura in «Colloquio» (e Nivra rimandata con un altro CV) mostra lo stesso esempio, dagli stessi
-// testi qui sotto, con l'avviso al posto della riga grigia e le fonti che dicono di quale annuncio sono.
-const PREP = {
-  passo:'Preparati con le domande probabili e i punti del CV da raccontare.',
-  passoScheda:'Preparati con le domande probabili e i punti del CV da raccontare: sono qui sotto.',
-  grigia:'Esempio scritto a mano per la demo. Nel sito vero lo preparerà un modello in locale, sul computer del sito, a partire dal CV che hai inviato e dall’annuncio.',
-  avviso:'Nella demo c’è un solo esempio di preparazione, quello scritto per Nivra Insurtech: qui lo vedi uguale, non adattato a questa candidatura. Nel sito vero un modello in locale la scriverà per ogni colloquio, dall’annuncio e dal CV che hai inviato.',
-  // per gli altri (L-016, K2) la frase non dice «hai inviato» né la data: resta vera anche per Nivra tolta o rimandata con un altro CV
-  apertura: altri => `Domande, punti e requisiti vengono dall’annuncio di Nivra Insurtech e dal CV ${altri ? 'di esempio che le è stato inviato' : 'che hai inviato il 10/12'}. Rispondi con ciò che hai fatto davvero.`,
-  fonte: altri => `Dall’annuncio${altri ? ' di Nivra Insurtech' : ''}`,
-  domande:[
-    ['Come imposti l’analisi dei rischi ICT di un servizio affidato a un fornitore esterno?', 'Mappare i rischi ICT dei processi'],
-    ['Che parte hai avuto nei test di continuità operativa? Che cosa non ha funzionato, e come l’avete gestito?', 'Seguire i test di continuità operativa'],
-    // la terza ha una forma neutra per gli altri (L-016, correzione 1 punto 2): «come la nostra» farebbe parlare ogni azienda come Nivra
-    ['Che cosa sai del regolamento DORA, e che cosa cambia per una compagnia assicurativa come la nostra?', 'Conoscenza di DORA e della ISO/IEC 27001',
-      'Che cosa sai del regolamento DORA, e che cosa cambia per le aziende che devono applicarlo?'],
-    ['Hai mai preparato documenti o dati per un audit? Come ti organizzeresti?', 'Supportare gli audit interni ed esterni'],
-    ['Come usi Python o SQL per analizzare i rischi? Fai un esempio concreto.', 'Python o SQL per l’analisi dei dati'],
-    ['Puoi presentarti in inglese in due minuti?', 'Inglese B2'],
-  ],
-  punti:[
-    ['e1b1', 'È il punto più vicino al primo compito dell’annuncio. Prepara un esempio: quale servizio, quali rischi hai trovato, che cosa è cambiato dopo la tua analisi.'],
-    ['e1b3', 'L’annuncio chiede di seguire questi test. Racconta che cosa facevi tu, distinto da ciò che faceva il gruppo: «supporto» non vuol dire averli guidati.'],
-    ['e1b2', 'Mostra come passi dai dati a una decisione: da dove prendi i dati, con quale strumento li analizzi (nel CV: Python e SQL), che cosa chiede il comitato.'],
-  ],
-  requisiti:[
-    ['Conoscenza di DORA', '', 'Il CV non lo cita. Non dire di applicarlo se nel lavoro non lo fai: racconta che cosa ne sai e collegalo all’analisi dei rischi sui servizi in outsourcing, che hai fatto davvero. Se non lo conosci, dillo e spiega come lo studieresti.'],
-    ['Supportare gli audit interni ed esterni', '', 'Il CV non parla di audit. Se hai raccolto evidenze o risposto alle richieste degli auditor, raccontalo con un esempio; se no, dillo chiaramente e porta l’esperienza più vicina: i report per il comitato rischi.'],
-    ['Conoscenza della ISO/IEC 27001', '(coperto solo in parte)', 'Nel CV inviato c’è come «conoscenza della norma», non come certificazione né come progetto. Se te lo chiedono, resta su quella misura: che cosa conosci della norma, senza dire di averla applicata.'],
-  ],
-};
-// la preparazione c'è per ogni candidatura in «Colloquio»; con i testi propri (senza l'avviso) solo per Nivra Insurtech con il CV inviato fisso
-const conPrep = r => r.stato === 'colloquio';
-const prepNivraFisso = r => conPrep(r) && r.az === 'Nivra Insurtech' && !!r.fisso;
-const prossimo = r => r.stato === 'rifiutata' ? '' : prepNivraFisso(r) ? PREP.passo : PASSO_C[r.stato] || '';
-const cvInviato = r => r.cv ? `adattato, ${accettate(r.cv)}` : 'di base';
-// dentro ogni stato la più recente in alto: prima quelle segnate adesso, l'ultima segnata per prima
+// L-019 (C16): un indice letto da un attributo vale solo se è fatto di cifre, indica una voce vera di `cand` e la voce è del tipo
+// chiesto: «nuovo» per ciò che si fa su un nuovo annuncio, «inviata» per ciò che si fa su una candidatura. Altrimenti -1, e il clic non fa nulla
+function voceDa(el, tipo){
+  const i = el ? indiceVero(el.dataset.i, cand) : -1; if (i < 0) return -1;
+  const s = cand[i].stato;
+  return (tipo === 'nuovo' && s !== 'nuovo') || (tipo === 'inviata' && !inviata(s)) ? -1 : i;
+}
+
+// ------------------------------------------------ collegamenti (L-019 Parte 2, progetto 2.9)
+// Il solo punto che accende un collegamento verso un altro sito. collegamentoSicuro legge l'indirizzo e lo accetta solo se è https,
+// senza nome e parola d'accesso, senza porta, con un nome del sito fatto di nomi (non di numeri, non localhost) e senza parti
+// che cominciano con xn-- (lettere non latine che possono imitare un nome noto). Non tocca la pagina e non solleva eccezioni.
+function collegamentoSicuro(v){
+  if (typeof v !== 'string' || v.length < 1 || v.length > 600 || /[\s\u0000-\u001f\u007f]/.test(v)) return null;
+  let u;
+  try { u = new URL(v); } catch (err) { return null; }
+  if (u.protocol !== 'https:' || u.username !== '' || u.password !== '' || u.port !== '') return null;
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]+$/.test(u.hostname) || u.hostname.split('.').some(p => p.startsWith('xn--'))) return null;
+  // decisione del 22/12 ore 00:01, punto 2: nessun nome che indichi questo computer (`localhost`, `….localhost`, anche con il punto finale)
+  if (/(^|\.)localhost\.?$/.test(u.hostname)) return null;
+  return u;
+}
+// l'elemento del collegamento: indirizzo e nome del sito vengono dallo stesso oggetto letto, si apre in una nuova scheda senza rinvio
+function aFuori(v, classe){
+  const u = collegamentoSicuro(v); if (!u) return null;
+  const a = crea('a', classe);
+  a.href = u.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  return {a, sito: u.hostname};
+}
+// un collegamento a una sezione della pagina: l'indirizzo vale solo se è un # seguito da lettere minuscole, cifre e trattini
+function aDentro(ancora, testo){
+  const a = crea('a', '', testo);
+  if (typeof ancora === 'string' && /^#[a-z0-9-]*$/.test(ancora)) a.href = ancora;
+  return a;
+}
+
+// ------------------------------------------------ Candidature (L-013): l'elenco delle cose da seguire
 const quando = r => r.ora ? 1e5 + (r.seq || 0) : (([g, m]) => (Number(m) || 0) * 100 + (Number(g) || 0))(String(r.data).split('/'));
 const contaStato = (s, n) => s === 'offerta' ? (n === 1 ? '1 offerta' : `${n} offerte`) : s === 'colloquio' ? (n === 1 ? '1 colloquio' : `${n} colloqui`)
   : s === 'attesa' ? `${n} in attesa di risposta` : (n === 1 ? '1 rifiutata' : `${n} rifiutate`);
 const quante = n => `${n} ${n === 1 ? 'candidatura' : 'candidature'}`;
+// «<testo>, <città>»; senza città (un annuncio della ricerca può non averla) solo il testo, senza una virgola sospesa
+const conDove = (t, r) => r.dove ? `${t}, ${r.dove}` : t;
 // il segno dello stato porta sempre il nome scritto: il colore non è l'unica informazione
 function segno(s){ const e = crea('span', 'segno', STATO_C[s]); e.dataset.s = s; return e; }
-// una candidatura, tre righe: azienda e segno; inviata il e CV inviato; prossimo passo e pulsanti (le rifiutate non hanno la terza)
+// il prossimo passo di una candidatura: la fonte può dirne uno suo (la preparazione al colloquio della demo)
+const prossimo = (r, x, scheda) => r.stato === 'rifiutata' ? '' : (scheda ? x.passoScheda : x.passo) || PASSO_C[r.stato] || '';
+// una candidatura, tre righe: azienda e segno; inviata il (e ciò che aggiunge la fonte); prossimo passo e pulsanti (le rifiutate non hanno la terza)
 function rigaCandidatura([r, i]){
-  const passo = prossimo(r), nome = tastoI(r.az, 'link-riga', 'nome', i);
+  const x = FONTE.inPiu(r, i, false), passo = prossimo(r, x, false), nome = tastoI(r.az, 'link-riga', 'nome', i);
   nome.setAttribute('aria-haspopup', 'dialog');
   const li = crea('li', 'cand',
-    crea('div', 'cand-1', crea('p', 'cand-chi', nome, ` · ${r.pos}, ${r.dove}`), segno(r.stato)),
-    crea('p', 'cand-2', `Inviata il ${r.data} · CV: ${cvInviato(r)}`));
+    crea('div', 'cand-1', crea('p', 'cand-chi', nome, ` · ${conDove(r.pos, r)}`), segno(r.stato)),
+    crea('p', 'cand-2', `Inviata il ${r.data}${x.riga2 || ''}`));
   if (passo){
-    const az = crea('div', 'cand-az', conPrep(r) && tastoI('Preparati al colloquio', 'btn pri', 'prep', i, `Preparati al colloquio: ${r.pos}, ${r.az}`),
-      tastoI('Aggiorna lo stato', 'btn', 'stato', i, `Aggiorna lo stato: ${r.az}`));
+    const az = crea('div', 'cand-az', ...(x.azioni || []), tastoI('Aggiorna lo stato', 'btn', 'stato', i, `Aggiorna lo stato: ${r.az}`));
     az.querySelectorAll('button').forEach(b => b.setAttribute('aria-haspopup', 'dialog'));
     li.append(crea('div', 'cand-3', crea('p', '', crea('b', '', 'Prossimo passo:'), ' ', passo), az));
   }
@@ -1272,32 +1271,28 @@ function dash(){
     .sort(([a], [b]) => ORDINE_C.indexOf(a.stato) - ORDINE_C.indexOf(b.stato) || quando(b) - quando(a));
   const gruppo = (t, v) => v.length ? [crea('h3', 'h-sez cand-gruppo', t), crea('ul', 'cand-lista', ...v.map(rigaCandidatura))] : [];
   let vuoto = null;
-  if (!inv.length){ const a = crea('a', '', 'Vai a Cerca lavoro'); a.href = '#cerca'; vuoto = crea('p', 'vuoto', 'Nessuna candidatura per ora. Quando ti candidi a un annuncio e lo segni come inviato, lo trovi qui. ', a); }
+  if (!inv.length) vuoto = crea('p', 'vuoto', 'Nessuna candidatura per ora. Quando ti candidi a un annuncio e lo segni come inviato, lo trovi qui. ', aDentro('#cerca', 'Vai a Cerca lavoro'));
   else if (!vis.length) vuoto = crea('p', 'vuoto', q ? `Nessuna candidatura per «${cerca.trim()}»${filtro !== 'tutte' ? ` con stato «${STATO_C[filtro]}»` : ''}.` : `Nessuna candidatura con stato «${STATO_C[filtro]}».`);
   $('#cand-elenco').replaceChildren(...(vuoto ? [vuoto]
     : [...gruppo('In corso', vis.filter(([r]) => r.stato !== 'rifiutata')), ...gruppo('Chiuse', vis.filter(([r]) => r.stato === 'rifiutata'))]));
   $('#conta').textContent = vis.length === inv.length ? quante(inv.length) : `${vis.length} di ${quante(inv.length)}`;
 }
-// lo stato lo cambi tu: gli agenti non leggono la posta e il sito non invia nulla
+// lo stato lo cambi tu: il sito non legge la posta e non invia nulla
 const fmtGiorno = new Intl.DateTimeFormat('it-IT', {day:'2-digit', month:'2-digit'});
 const oggi = () => fmtGiorno.format(new Date());
 const dataLunga = r => r.data + '/' + (r.ora ? new Date().getFullYear() : 2026);
-// il CV di questo momento per l'offerta: le modifiche accettate e non ritirate da un «no» (0 se la revisione non è avviata)
-function cvAdesso(r){
-  const k = ha(SCHEDE, r.az) ? SCHEDE[r.az].k : '';
-  if (!k || !ha(OFFERTE, k) || !avviate.has(k)) return 0;
-  return OFFERTE[k].proposte.filter((p, i) => !ritirata(p) && scelte[k + ':' + i] === 'si').length;
-}
 function cambiaStato(i, s){
   const r = cand[i];
   if (!r || !(inviata(s) || s === 'nuovo' || s === 'scartata') || s === r.stato) return false;
   const prima = r.stato;
-  if (inviata(s) && !inviata(prima)){ if (!r.data){ r.data = oggi(); r.ora = true; r.seq = ++segnate; } r.cv = cvAdesso(r); }
-  if (!inviata(s)){ if (r.ora){ r.data = ''; r.ora = false; } r.cv = undefined; r.fisso = false; }
+  if (inviata(s) && !inviata(prima) && !r.data){ r.data = oggi(); r.ora = true; r.seq = ++segnate; }
+  if (!inviata(s) && r.ora){ r.data = ''; r.ora = false; }
   r.stato = s; r.fresco = false;
   r.nota = !inviata(s) ? '' : !inviata(prima) ? `Segnata come inviata da te il ${oggi()}` : `Stato cambiato da te il ${oggi()}: ${STATO_C[s]}`;
-  dash(); disegnaNuovi(); disegnaKpi();
-  if (inviata(s)) $('#conta').textContent = `${r.az}: stato cambiato in ${STATO_C[s]}`;
+  FONTE.cambiato(r, prima);
+  dash(); disegnaNuovi();
+  // appena entrata tra le candidature si dice così, come la conferma in Cerca lavoro; poi «ora lo stato è «…»» (revisione delle schermate, consiglio 7)
+  if (inviata(s)) $('#conta').textContent = !inviata(prima) ? `${r.az}: candidatura segnata come inviata` : `${r.az}: ora lo stato è «${STATO_C[s]}»`;
   else if (s === 'nuovo') $('#conta').textContent = `${r.az}: tolta dalle candidature, è di nuovo tra i nuovi annunci in Cerca lavoro`;
   return true;
 }
@@ -1311,14 +1306,238 @@ $('#filtri').addEventListener('click', e => {
   scegliFiltro(b.dataset.k, true);
   const dopo = $(`#filtri [data-k="${filtro}"]`); if (dopo) dopo.focus();
 });
-// il nome dell'azienda apre la scheda in cima; «Aggiorna lo stato» sull'elenco «Stato»; «Preparati al colloquio» sulla preparazione
+// il nome dell'azienda apre la scheda in cima; «Aggiorna lo stato» sull'elenco «Stato»; un pulsante della fonte (nelle demo, la preparazione al colloquio) sulla sua parte
 $('#cand-elenco').addEventListener('click', e => {
-  const b = e.target.closest('button[data-i]'); if (!b) return;
-  const i = +b.dataset.i; if (!cand[i] || !inviata(cand[i].stato)) return;
+  const b = e.target.closest('button[data-i]'), i = voceDa(b, 'inviata'); if (i < 0) return;
   apriScheda(i, b.dataset.az === 'stato' || b.dataset.az === 'prep' ? b.dataset.az : '', b);
 });
-dash();
 
+// ------------------------------------------------ nuovi annunci in Cerca lavoro (L-013, L-021)
+function rigaNuovo(r, i){
+  const pos = tastoI(r.pos, 'link-riga', 'apri', i), prep = tastoI('Prepara la candidatura', 'btn piccolo pri', 'prepara', i, `Prepara la candidatura: ${r.pos}, ${r.az}`);
+  pos.setAttribute('aria-haspopup', 'dialog'); prep.setAttribute('aria-haspopup', 'dialog');
+  const li = crea('li', r.fresco ? 'an fresca' : 'an',
+    crea('div', 'nw', crea('b', 'voto', String(Number(r.voto))), crea('span', 'muted', ' su 5')),
+    crea('div', '', pos, r.fresco && ' ', r.fresco && crea('span', 'pill att', FONTE.T.fresco), crea('span', 'sotto', conDove(r.az, r))),
+    crea('div', '', r.contratto, crea('span', 'sotto cifre', r.paga), r.pubblicato && crea('span', 'sotto', r.pubblicato)),
+    crea('div', 'an-az', prep, tastoI('Scarta', 'btn piccolo', 'scarta', i, `Scarta: ${r.pos}, ${r.az}`)));
+  const sotto = FONTE.sottoRiga(r); if (sotto) li.append(sotto);
+  return li;
+}
+function contaNuovi(){
+  const n = nuoviAnnunci().length;
+  $('#nuovi-conta').textContent = n === 1 ? '1 da valutare' : n ? `${n} da valutare` : FONTE.T.zero;      // con nessuno, la fonte dice se scrivere «0»
+  if (!n){ $('#cand-nuovi').replaceChildren(); return; }
+  $('#cand-nuovi').replaceChildren(n === 1 ? 'Un nuovo annuncio ti aspetta' : `${n} nuovi annunci ti aspettano`, ' in ', aDentro('#cerca', 'Cerca lavoro'), '.');
+}
+// L-021: filtri e ordine dei nuovi annunci: voto minimo (con il conto per voto), contratto, città; ordine per voto, più recenti,
+// RAL più alta. Leggono i campi della voce. Tutto entra come testo.
+const VOTI = [[1, 'Tutti'], [3, 'Voto da 3 in su'], [4, 'Voto da 4 in su'], [5, 'Solo voto 5']];
+let votoNu = 1, contrNu = '', cittaNu = '', ordineNu = 'voto';
+const conIndice = ([r, i]) => ({r, i});
+const ORDINI_NU = {voto:(a, b) => b.r.voto - a.r.voto || a.r.eta - b.r.eta, data:(a, b) => a.r.eta - b.r.eta || b.r.voto - a.r.voto,
+  ral:(a, b) => b.r.ralMax - a.r.ralMax || b.r.voto - a.r.voto};
+const passaNu = x => x.r.voto >= votoNu && (!contrNu || x.r.contratto === contrNu) && (!cittaNu || x.r.dove === cittaNu);
+const VUOTO_FILTRI = 'Nessun annuncio con questi filtri: allarga il voto, il contratto o la città.';
+// menù a tendina di un filtro: le voci sono quelle presenti negli annunci; se la scelta di prima non c'è più, torna «tutti».
+// Le voci si rifanno solo se sono cambiate, così un menù aperto non si chiude all'arrivo di un annuncio.
+function tendinaNu(sel, voci, scelta, tutte){
+  const s = $(sel);
+  if ([...s.options].map(o => o.value).join('\n') !== ['', ...voci].join('\n')) s.replaceChildren(new Option(tutte, ''), ...voci.map(v => new Option(v, v)));
+  s.value = voci.includes(scelta) ? scelta : '';
+  return s.value;
+}
+// i filtri si aggiornano sul posto: chi è su un filtro con la tastiera non perde il fuoco
+function controlliNu(tutti){
+  const f = $('#nu-filtri');
+  if (!f.children.length) f.append(...VOTI.map(([n]) => { const b = crea('button', 'chip'); b.type = 'button'; b.dataset.v = n; return b; }));
+  // testo, stato e data-v si riscrivono dalla posizione a ogni disegno: un data-v scritto a mano dura al più fino al clic
+  [...f.children].forEach((b, k) => { if (!VOTI[k]) return; const [n, nome] = VOTI[k]; b.dataset.v = n; b.textContent = `${nome} (${tutti.filter(x => x.r.voto >= n).length})`; b.setAttribute('aria-pressed', String(votoNu === n)); });
+  // un annuncio senza città o senza contratto non dà una voce vuota: il valore '' è già «Tutte» / «Tutti» (C26)
+  contrNu = tendinaNu('#nu-contratto', [...new Set(tutti.map(x => x.r.contratto))].filter(v => v !== '').sort(), contrNu, 'Tutti');
+  cittaNu = tendinaNu('#nu-citta', [...new Set(tutti.map(x => x.r.dove))].filter(v => v !== '').sort((a, b) => a.localeCompare(b, 'it')), cittaNu, 'Tutte');
+}
+const annunciN = n => n === 1 ? '1 annuncio' : `${n} annunci`;
+function contaNu(vis, tot, coda){ $('#nu-conta').textContent = (vis === tot ? annunciN(tot) : `${vis} di ${annunciN(tot)}`) + (coda || ''); }
+// prima della prima ricerca, dopo un riavvio e senza risultati (sito vero) filtri, ordine e riga di conto non ci sono: non c'è nulla da filtrare
+function senzaFiltriNu(via){ $('#nu-filtri').closest('.cerca-riga').hidden = via; if (via) $('#nu-conta').textContent = ''; }
+function disegnaNuovi(){
+  const tutti = nuoviAnnunci().map(conIndice), e = FONTE.elenco(tutti);
+  controlliNu(tutti);
+  const vis = tutti.filter(passaNu).sort(ha(ORDINI_NU, ordineNu) ? ORDINI_NU[ordineNu] : ORDINI_NU.voto);
+  const righe = vis.map(x => rigaNuovo(x.r, x.i));
+  $('#nuovi').replaceChildren(...(righe.length ? righe : [crea('li', 'vuoto', tutti.length ? VUOTO_FILTRI : e.vuoto)]));
+  contaNu(vis.length, tutti.length, e.coda);
+  senzaFiltriNu(!!e.senzaFiltri && !tutti.length);
+  contaNuovi();
+}
+$('#nu-filtri').addEventListener('click', e => {
+  const f = $('#nu-filtri'), b = e.target.closest('button'), k = b && b.parentElement === f ? [...f.children].indexOf(b) : -1;
+  if (k < 0) return;
+  // il voto vale solo se il pulsante ha il valore previsto per il suo posto; un data-v cambiato a mano dà «Tutti» (C7)
+  votoNu = VOTI[k] && b.dataset.v === String(VOTI[k][0]) ? VOTI[k][0] : 1; disegnaNuovi();
+  f.children[Math.max(0, VOTI.findIndex(([n]) => n === votoNu))]?.focus();
+});
+$('#nu-contratto').addEventListener('change', e => { contrNu = e.target.value; disegnaNuovi(); });
+$('#nu-citta').addEventListener('change', e => { cittaNu = e.target.value; disegnaNuovi(); });
+// un ordine non previsto (anche `__proto__`) dà «Voto», e l'elenco «Ordina per» torna su «Voto» (C7)
+$('#nu-ordine').addEventListener('change', e => { ordineNu = ha(ORDINI_NU, e.target.value) ? e.target.value : 'voto'; e.target.value = ordineNu; disegnaNuovi(); });
+// riga di conferma sopra l'elenco, con la possibilità di tornare indietro. «Annulla» tiene la voce, non il suo indice:
+// al clic ne cerca la posizione, e se la voce non c'è più (elenco ricostruito) non fa nulla
+function esitoNuovi(testo, i, inCandidature){
+  const p = $('#nuovi-esito'), r = cand[i]; p.textContent = testo + ' ';
+  if (inCandidature) p.append(aDentro('#candidature', 'Vedi in Candidature'), ' ');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Annulla';
+  b.addEventListener('click', () => {
+    const j = cand.indexOf(r); if (j < 0 || !b.isConnected) return;
+    cambiaStato(j, 'nuovo'); p.textContent = `${r.az}: è di nuovo tra i nuovi annunci.`;
+    $(`#nuovi .link-riga[data-i="${j}"]`)?.focus();
+  });
+  p.append(b);
+}
+function segnaInviata(i){ if (cambiaStato(i, 'attesa')) esitoNuovi(`${cand[i].az}: candidatura segnata come inviata.`, i, true); }
+function scarta(i){ if (cambiaStato(i, 'scartata')) esitoNuovi(`${cand[i].az}: annuncio scartato.`, i); }
+$('#nuovi').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'), i = voceDa(b, 'nuovo'); if (i < 0) return;
+  if (b.dataset.az === 'scarta'){ scarta(i); $('#nuovi-esito .link')?.focus(); }
+  else apriScheda(i, b.dataset.az === 'prepara' ? 'prepara' : '', b);
+});
+
+// ------------------------------------------------ scheda di un annuncio o di una candidatura (L-013, L-016, L-021)
+// Annuncio nuovo: le parti che lo descrivono (dalla fonte), con «Apri l’annuncio…» in fondo a «La posizione», poi «Candidatura»
+// con i tre passi. Candidatura già inviata: «Candidatura» in cima, poi la parte in più della fonte, poi le parti dell'annuncio.
+const FASE_CV = {fare:'Da fare', corso:'In corso', fatto:'Fatto'};
+function coppie(v){ const d = crea('dl'); for (const [t, x] of v) d.append(crea('dt', '', t), crea('dd', '', x)); return d; }
+const elencoVoci = v => crea('ul', '', ...v.map(x => crea('li', '', x)));
+// L-016 A1: un solo pulsante principale. «Adatta il CV» se il passo 1 è da fare e ha un pulsante; altrimenti «Apri l’annuncio…»
+// se il collegamento è acceso; altrimenti «Segna come inviata»
+const principale = (p1, acceso) => p1.fase === 'fare' && p1.pulsante ? 'adatta' : acceso ? 'apri' : 'inviata';
+// «Apri l’annuncio…»: acceso solo se collegamentoSicuro accetta l'indirizzo della voce, controllato a ogni disegno della scheda.
+// I testi li dà la fonte; il pulsante e il collegamento li fa solo questa funzione
+function pulsanteAnnuncio(r, dentro){
+  const f = aFuori(r.link, 'btn esterno'), c = FONTE.collegamento(r, f ? f.sito : '');
+  const nota = crea('p', 'muted', c.nota); nota.id = 'sc-link-nota';
+  if (f){
+    const freccia = crea('span', 'freccia', '↗'); freccia.setAttribute('aria-hidden', 'true');
+    f.a.append(c.testo, ' ', freccia); f.a.setAttribute('aria-describedby', 'sc-link-nota');
+    const az = crea('div', 'az', f.a);
+    const casa = c.casa ? aFuori(c.casa.indirizzo, 'origine') : null;
+    if (casa){ casa.a.textContent = c.casa.nome; casa.a.setAttribute('aria-label', `${c.casa.nome}, sito della fonte, si apre in una nuova scheda`); az.append(casa.a); }
+    return {nodi:[az, nota], acceso:true, primo:f.a};
+  }
+  if (dentro) return {nodi:[], acceso:false, primo:null};
+  const b = crea('button', 'btn spento', c.testo);        // L-019 revisione 2: spento, non è il pulsante principale
+  b.type = 'button'; b.disabled = true; b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-describedby', 'sc-link-nota');
+  return {nodi:[crea('div', 'az', b), nota], acceso:false, primo:null};
+}
+function trePassi(r, i, p1, acceso){
+  const princ = principale(p1, acceso), fase = p1.fase;
+  const testa = (t, x) => crea('div', 'passo-testa', crea('b', '', t), x);
+  let segnoFase = null;
+  if (fase){ segnoFase = crea('span', 'pill passo-st', FASE_CV[fase]); segnoFase.dataset.fase = fase; }
+  const p1n = crea('li', 'passo', testa('Adatta il CV a questa offerta', segnoFase), crea('p', '', p1.testo),
+    p1.pulsante && crea('div', 'az', tastoI(p1.pulsante, princ === 'adatta' ? 'btn pri' : 'btn', 'adatta', i)));
+  const p2 = crea('li', 'passo', testa('Candidati sul sito dell’azienda'), crea('p', '', p1.passo2), ...(p1.inPasso2 || []));
+  const p3 = crea('li', 'passo', testa('Segna la candidatura come inviata'),
+    crea('p', '', 'Quando l’hai inviata, segnalo qui: l’annuncio passa in Candidature, dove segui la risposta.'),
+    crea('div', 'az', tastoI('Segna come inviata', princ === 'inviata' ? 'btn pri' : 'btn', 'inviata', i), tastoI('Scarta', 'btn', 'scarta', i)),
+    fase && fase !== 'fatto' && crea('p', 'muted nota-passo', 'Non hai ancora adattato il CV a questa offerta. Puoi segnarla lo stesso.'));
+  return [crea('p', '', 'Tre passi, in quest’ordine. Punto Lavoro non invia candidature: il secondo passo lo fai tu, sul sito dell’azienda.'), crea('ol', 'passi-sc', p1n, p2, p3)];
+}
+function partiCandidatura(r, i, x){
+  const sel = crea('select', 'sel-stato'), lab = crea('label', '', 'Stato');
+  sel.id = 'sc-stato'; sel.name = 'stato'; sel.dataset.i = i; lab.htmlFor = 'sc-stato';
+  for (const s of FILTRI_C.slice(1)) sel.add(new Option(STATO_C[s], s, false, s === r.stato));
+  sel.add(new Option('Non inviata: torna tra i nuovi annunci', 'nuovo'));
+  const passo = prossimo(r, x, true);
+  const dl = coppie([['Inviata', dataLunga(r)], ['Canale', r.canale], ...(x.coppie || []),
+    ['Ultimo aggiornamento', r.nota || r.ultimo], ...(passo ? [['Prossimo passo', passo]] : [])]);
+  dl.prepend(crea('dt', '', lab), crea('dd', '', sel));
+  return [dl, x.sotto];
+}
+// da dove si è aperta la scheda: chiusa, il fuoco torna lì (o sul pulsante uguale, se la riga è stata ridisegnata).
+// Si tiene la voce, non il suo indice. Anche la scheda tiene la voce che mostra (`inScheda`): i suoi pulsanti agiscono solo
+// se l'indice indica ancora quella voce, così un elenco ricostruito a scheda aperta non fa toccare un'altra voce (21:37, punto 1)
+let ritorno = null, inScheda = null;
+function apriScheda(i, modo = '', da){
+  const r = cand[i]; if (!r) return;
+  inScheda = r;
+  const d$ = $('#scheda'), dentro = inviata(r.stato);
+  $('#sc-piede').textContent = FONTE.T.piede(r);
+  $('#sc-titolo').textContent = r.az;
+  $('#sc-sotto').textContent = conDove(r.pos, r);
+  const pa = pulsanteAnnuncio(r, dentro), p1 = dentro ? null : FONTE.passo1(r, i, pa.acceso);
+  if (pa.acceso && !dentro && principale(p1, true) === 'apri') pa.primo.classList.add('pri');
+  const parti = FONTE.partiAnnuncio(r, pa.nodi), x = dentro ? FONTE.inPiu(r, i, true) : null;
+  const c = crea('section', dentro ? 'sc-largo' : '', crea('h3', '', 'Candidatura'), ...(dentro ? partiCandidatura(r, i, x) : trePassi(r, i, p1, pa.acceso)));
+  c.id = 'sc-cand';
+  $('#sc-corpo').replaceChildren(...(dentro ? [c, x.parte, ...parti] : [...parti, c]).filter(Boolean));
+  if (!d$.open){
+    const box = da && da.closest('#cand-elenco, #nuovi');
+    ritorno = box ? {el: da, box: box.id, az: da.dataset.az, voce: r} : null;
+    d$.showModal();
+  }
+  if ((modo === 'prepara' || modo === 'torna') && p1){
+    // L-016 A1: il fuoco va sull'unico pulsante principale
+    const p = principale(p1, pa.acceso);
+    const b = p === 'apri' ? pa.primo : $(`#sc-cand [data-az="${p}"]`) || $('#sc-cand [data-az="inviata"]');
+    if (b){ b.scrollIntoView({block:'nearest'}); b.focus(); }
+  }
+  else if (modo === 'stato') $('#sc-stato')?.focus();
+  else if (modo === 'prep'){ const h = $('#sc-prep'); if (h){ h.scrollIntoView({block:'start'}); h.focus({preventScroll:true}); } }
+}
+// chiude la scheda senza riportare il fuoco al pulsante premuto: lo mette chi chiama
+function chiudiScheda(){ ritorno = null; $('#scheda').close(); }
+// l'elenco delle voci è stato ricostruito (una risposta nuova): gli indici della scheda aperta indicano ormai altre voci,
+// quindi la scheda si chiude e il fuoco va sul titolo dell'elenco da cui si era aperta (decisione delle 21:37, punto 1)
+function chiudiSchedaElenco(){
+  if (!$('#scheda').open) return;
+  const t = ritorno && ritorno.box === 'cand-elenco' ? $('#t-dash') : $('#t-nuovi');
+  chiudiScheda(); inScheda = null; $('#sc-corpo').replaceChildren();
+  if (t && !t.closest('[hidden]')) t.focus({preventScroll:true});
+}
+$('#scheda').addEventListener('close', e => {
+  // l'evento arriva dopo: se intanto la scheda si è riaperta per un'altra riga, il ritorno è di quella e resta per la sua chiusura
+  if (e.target.open) return;
+  const r = ritorno; ritorno = null; if (!r) return;
+  // riga ridisegnata: si cerca il pulsante dello stesso tipo nella riga della stessa voce, per uguaglianza; l'attributo non entra in un selettore
+  const j = String(cand.indexOf(r.voce));
+  const b = r.el.isConnected ? r.el : [...document.querySelectorAll(`#${r.box} button[data-az][data-i]`)].find(x => x.dataset.az === r.az && x.dataset.i === j);
+  if (b && b.getClientRects().length){ b.focus(); return; }
+  // L-019 Parte 2 (4.5, casi 2 e 4): la riga non c'è più. Dai nuovi annunci il fuoco va su «Annulla» della riga di conferma,
+  // altrimenti sul titolo «Nuovi annunci»; da Candidature sul titolo della sezione. Mai sul corpo della pagina
+  const dopo = r.box === 'nuovi' ? $('#nuovi-esito .link') || $('#t-nuovi') : $('#t-dash');
+  if (dopo && dopo.getClientRects().length) dopo.focus();
+});
+// si va in un'altra sezione senza aspettare l'evento del browser: la sezione cambia subito, poi si apre ciò che serve
+function vaiA(h){
+  if (location.hash !== h) try { history.pushState(null, '', h); } catch (err) { location.hash = h; return; }
+  mostraVista();
+}
+$('#sc-corpo').addEventListener('change', e => {
+  if (e.target.id !== 'sc-stato') return;
+  const i = voceDa(e.target, 'inviata'); if (i < 0 || cand[i] !== inScheda) return;
+  const d$ = $('#scheda'), y = d$.scrollTop;
+  if (daElenco(e.target.value)) cambiaStato(i, e.target.value);        // un valore non previsto è rifiutato: lo stato resta quello di prima
+  apriScheda(i);
+  // ancora inviata: la parte che la fonte aggiunge può comparire o sparire, ma la scheda non scorre e il fuoco resta sull'elenco
+  const sel = $('#sc-stato');
+  if (sel){ d$.scrollTop = y; sel.focus({preventScroll:true}); }
+  else $('#sc-cand [data-az="inviata"]')?.focus();
+});
+$('#sc-corpo').addEventListener('click', e => {
+  const b = e.target.closest('button[data-az][data-i]'); if (!b) return;
+  const az = b.dataset.az; if (az !== 'inviata' && az !== 'scarta') return;          // gli altri pulsanti li gestisce la fonte
+  const i = voceDa(b, 'nuovo'); if (i < 0 || cand[i] !== inScheda) return;
+  if (az === 'inviata'){ segnaInviata(i); apriScheda(i); $('#sc-stato')?.focus(); }
+  else { scarta(i); chiudiScheda(); $('#nuovi-esito .link')?.focus(); }
+});
+// ------------------------------------------------ la fonte delle demo (L-019 Parte 2): voci di esempio e parti finte per regola
+// Riempie `cand` con le candidature e i nuovi annunci di esempio (aziende inventate) e, con `arriva`, con gli annunci che
+// arrivano mentre guardi. Dà al percorso, con l'oggetto FONTE, le parti che nel sito vero non ci sono: lo stato del CV per ogni
+// offerta, «CV inviato», «Vedi il CV inviato», «Preparati al colloquio» (esempio scritto a mano). Nessuna voce ha un indirizzo:
+// «Apri l’annuncio…» resta spento. `cv` è il CV inviato, cioè quante modifiche avevi accettato per quell'offerta quando l'hai
+// segnata come inviata: si fissa in quel momento e le decisioni prese dopo in Il tuo CV non lo cambiano.
 // scheda di una candidatura: azienda, posizione e RAL (dati inventati)
 const SCHEDE = {
   'Lumetra Analytics':{settore:'Software e intelligenza artificiale per il commercio', sede:'Milano', dim:'circa 120 dipendenti', anno:2016,
@@ -1431,12 +1650,83 @@ const SCHEDE = {
     requisiti:['Laurea in ingegneria', 'Excel e Power BI', 'Disponibilità a trasferte negli impianti'],
     ral:[26000, 29000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te'},
 };
-const euro = n => n.toLocaleString('it-IT').replace(/^(\d{1,3})(\d{3})$/, '$1.$2') + ' €';
 const pagaScheda = d => d.ral ? `${euro(d.ral[0])} – ${euro(d.ral[1])}` : d.compenso;
-// ------------------------------------------------ nuovi annunci in Cerca lavoro (demo, L-013)
+
+const ESEMPI = [
+  {az:'Lumetra Analytics', pos:'AI Engineer', dove:'Milano', voto:5, data:'16/12', stato:'attesa', cv:2},
+  {az:'Banca Selvara', pos:'Risk Analyst', dove:'Firenze', voto:4, data:'15/12', stato:'attesa', cv:2},
+  {az:'Ombrina AI', pos:'Stage Machine Learning', dove:'Firenze', voto:4, data:'14/12', stato:'attesa', cv:0},
+  {az:'Velaro Consulting', pos:'Data Scientist', dove:'Bologna', voto:3, data:'11/12', stato:'attesa', cv:0},
+  {az:'Nivra Insurtech', pos:'ICT Risk Specialist', dove:'Milano', voto:5, data:'10/12', stato:'colloquio', cv:2, fisso:true},   // fisso: il CV inviato si può rivedere (C28)
+  {az:'Quarzo Energia', pos:'Data Analyst', dove:'Torino', voto:3, data:'09/12', stato:'rifiutata', cv:0},
+  {az:'Orbisa Pagamenti', pos:'Risk Analyst', dove:'Milano', voto:4, data:'04/12', stato:'offerta', cv:2},
+  {az:'Tessera Retail', pos:'Business Analyst', dove:'Verona', voto:3, data:'03/12', stato:'rifiutata', cv:0},
+  {az:'Corvina Tech', pos:'AI Engineer', dove:'Padova', voto:4, data:'01/12', stato:'colloquio', cv:1},
+  {az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', voto:4, data:'', stato:'nuovo'},
+  {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', voto:3, data:'', stato:'nuovo'},
+  {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', voto:4, data:'', stato:'nuovo'},
+  // L-021: anche gli annunci con il voto basso arrivano tra i nuovi, come nel sito vero; il filtro sul voto li nasconde
+  {az:'Halvora Retail', pos:'Business Analyst', dove:'Verona', voto:2, data:'', stato:'nuovo'},
+  {az:'Brumelia Servizi', pos:'Addetto all’inserimento dati', dove:'Napoli', voto:1, data:'', stato:'nuovo'},
+];
+// una voce di esempio prende contratto, RAL e canale dalla sua scheda; `eta` è l'opposto dell'ordine d'arrivo (più recenti prima)
+function voceEsempio(o, n){
+  const d = SCHEDE[o.az];
+  return Object.assign(o, {id:o.az, contratto:d.contratto, paga:pagaScheda(d), ralMax:d.ral ? d.ral[1] : 0, eta:-n, pubblicato:'', link:'',
+    canale:d.canale, ultimo:d.ultimo, src:d});
+}
+cand.push(...ESEMPI.map(voceEsempio));
+// già tuo: è tra i nuovi annunci o le candidature. Quelli che i controlli fermano (chi, no) rientrano: il controllo si ripete
+const giaTuo = a => !a.chi && !a.no && cand.some(r => r.az === a.az);
+// la chiave dell'offerta di Il tuo CV per una voce, se c'è
+const offertaDi = r => r.src && r.src.k && ha(OFFERTE, r.src.k) ? r.src.k : '';
+// «Preparati al colloquio» (C25–C28): un esempio scritto a mano per Nivra Insurtech, coerente con il CV inviato a Nivra
+// (fisso: CV di esempio con le modifiche PROFILO_ICT e ISO) e con l'annuncio. Le frasi dopo «Dall’annuncio:» sono compiti e
+// requisiti della scheda di Nivra; i punti citano righe del CV di esempio (CV.slot). Niente DORA né audit tra le cose fatte.
+// Correzione 1: ogni altra candidatura in «Colloquio» (e Nivra rimandata con un altro CV) mostra lo stesso esempio, dagli stessi
+// testi qui sotto, con l'avviso al posto della riga grigia e le fonti che dicono di quale annuncio sono.
+const PREP = {
+  passo:'Preparati con le domande probabili e i punti del CV da raccontare.',
+  passoScheda:'Preparati con le domande probabili e i punti del CV da raccontare: sono qui sotto.',
+  grigia:'Esempio scritto a mano per la demo. Nel sito vero lo preparerà un modello in locale, sul computer del sito, a partire dal CV che hai inviato e dall’annuncio.',
+  avviso:'Nella demo c’è un solo esempio di preparazione, quello scritto per Nivra Insurtech: qui lo vedi uguale, non adattato a questa candidatura. Nel sito vero un modello in locale la scriverà per ogni colloquio, dall’annuncio e dal CV che hai inviato.',
+  // per gli altri (L-016, K2) la frase non dice «hai inviato» né la data: resta vera anche per Nivra tolta o rimandata con un altro CV
+  apertura: altri => `Domande, punti e requisiti vengono dall’annuncio di Nivra Insurtech e dal CV ${altri ? 'di esempio che le è stato inviato' : 'che hai inviato il 10/12'}. Rispondi con ciò che hai fatto davvero.`,
+  fonte: altri => `Dall’annuncio${altri ? ' di Nivra Insurtech' : ''}`,
+  domande:[
+    ['Come imposti l’analisi dei rischi ICT di un servizio affidato a un fornitore esterno?', 'Mappare i rischi ICT dei processi'],
+    ['Che parte hai avuto nei test di continuità operativa? Che cosa non ha funzionato, e come l’avete gestito?', 'Seguire i test di continuità operativa'],
+    // la terza ha una forma neutra per gli altri (L-016, correzione 1 punto 2): «come la nostra» farebbe parlare ogni azienda come Nivra
+    ['Che cosa sai del regolamento DORA, e che cosa cambia per una compagnia assicurativa come la nostra?', 'Conoscenza di DORA e della ISO/IEC 27001',
+      'Che cosa sai del regolamento DORA, e che cosa cambia per le aziende che devono applicarlo?'],
+    ['Hai mai preparato documenti o dati per un audit? Come ti organizzeresti?', 'Supportare gli audit interni ed esterni'],
+    ['Come usi Python o SQL per analizzare i rischi? Fai un esempio concreto.', 'Python o SQL per l’analisi dei dati'],
+    ['Puoi presentarti in inglese in due minuti?', 'Inglese B2'],
+  ],
+  punti:[
+    ['e1b1', 'È il punto più vicino al primo compito dell’annuncio. Prepara un esempio: quale servizio, quali rischi hai trovato, che cosa è cambiato dopo la tua analisi.'],
+    ['e1b3', 'L’annuncio chiede di seguire questi test. Racconta che cosa facevi tu, distinto da ciò che faceva il gruppo: «supporto» non vuol dire averli guidati.'],
+    ['e1b2', 'Mostra come passi dai dati a una decisione: da dove prendi i dati, con quale strumento li analizzi (nel CV: Python e SQL), che cosa chiede il comitato.'],
+  ],
+  requisiti:[
+    ['Conoscenza di DORA', '', 'Il CV non lo cita. Non dire di applicarlo se nel lavoro non lo fai: racconta che cosa ne sai e collegalo all’analisi dei rischi sui servizi in outsourcing, che hai fatto davvero. Se non lo conosci, dillo e spiega come lo studieresti.'],
+    ['Supportare gli audit interni ed esterni', '', 'Il CV non parla di audit. Se hai raccolto evidenze o risposto alle richieste degli auditor, raccontalo con un esempio; se no, dillo chiaramente e porta l’esperienza più vicina: i report per il comitato rischi.'],
+    ['Conoscenza della ISO/IEC 27001', '(coperto solo in parte)', 'Nel CV inviato c’è come «conoscenza della norma», non come certificazione né come progetto. Se te lo chiedono, resta su quella misura: che cosa conosci della norma, senza dire di averla applicata.'],
+  ],
+};
+// la preparazione c'è per ogni candidatura in «Colloquio»; con i testi propri (senza l'avviso) solo per Nivra Insurtech con il CV inviato fisso
+const conPrep = r => r.stato === 'colloquio';
+const prepNivraFisso = r => conPrep(r) && r.az === 'Nivra Insurtech' && !!r.fisso;
+const cvInviato = r => r.cv ? `adattato, ${accettate(r.cv)}` : 'di base';
+// il CV di questo momento per l'offerta: le modifiche accettate e non ritirate da un «no» (0 se la revisione non è avviata)
+function cvAdesso(r){
+  const k = r.src ? r.src.k : '';
+  if (!k || !ha(OFFERTE, k) || !avviate.has(k)) return 0;
+  return ha(OFFERTE, k) ? OFFERTE[k].proposte.filter((p, i) => !ritirata(p) && scelte[k + ':' + i] === 'si').length : 0;
+}
 // lo stato del CV per un'offerta (C5, C6): proposte vive (non ritirate da un «no»); decise e accettate contano solo a revisione avviata
 function statoCvOfferta(k){
-  const o = OFFERTE[k], fatta = avviate.has(k), vive = o.proposte.map((p, i) => i).filter(i => !ritirata(o.proposte[i]));
+  const o = ha(OFFERTE, k) ? OFFERTE[k] : {proposte:[]}, fatta = avviate.has(k), vive = o.proposte.map((p, i) => i).filter(i => !ritirata(o.proposte[i]));
   const sc = i => fatta ? scelte[k + ':' + i] : undefined;
   const dec = vive.filter(i => sc(i)).length, acc = vive.filter(i => sc(i) === 'si').length;
   return {vive: vive.length, dec, acc, fase: dec === vive.length ? 'fatto' : dec ? 'corso' : 'fare'};
@@ -1449,78 +1739,12 @@ function testoCvOfferta(s){
 }
 // sotto la riga di un annuncio: il collegamento a #cv-<offerta> con lo stato del CV; la spunta, quando è adattato, non si legge
 function rigaCv(k){
-  const s = statoCvOfferta(k), a = crea('a', '', testoCvOfferta(s));
-  a.href = VERSO_CV + '-' + k;
+  const s = statoCvOfferta(k), a = aDentro(VERSO_CV + '-' + k, testoCvOfferta(s));
   if (s.fase === 'fatto'){ const v = crea('span', 'spunta', '✓'); v.setAttribute('aria-hidden', 'true'); a.prepend(v, ' '); }
   return a;
 }
-function rigaNuovo(r, i){
-  const d = SCHEDE[r.az], k = d.k && ha(OFFERTE, d.k) ? d.k : '';
-  const pos = tastoI(r.pos, 'link-riga', 'apri', i), prep = tastoI('Prepara la candidatura', 'btn piccolo pri', 'prepara', i, `Prepara la candidatura: ${r.pos}, ${r.az}`);
-  pos.setAttribute('aria-haspopup', 'dialog'); prep.setAttribute('aria-haspopup', 'dialog');
-  const li = crea('li', r.fresco ? 'an fresca' : 'an',
-    crea('div', 'nw', crea('b', 'voto', String(Number(r.voto))), crea('span', 'muted', ' su 5')),
-    crea('div', '', pos, r.fresco && ' ', r.fresco && crea('span', 'pill att', 'Appena arrivato'), crea('span', 'sotto', `${r.az}, ${r.dove}`)),
-    crea('div', '', d.contratto, crea('span', 'sotto cifre', pagaScheda(d))),
-    crea('div', 'an-az', prep, tastoI('Scarta', 'btn piccolo', 'scarta', i, `Scarta: ${r.pos}, ${r.az}`)));
-  if (k){ const p = crea('p', 'an-cv', rigaCv(k)); p.dataset.k = k; li.append(p); }
-  return li;
-}
 // tornando a Cerca lavoro lo stato del CV si aggiorna nelle righe che ci sono, senza ridisegnarle
 function aggiornaCvNuovi(){ for (const p of document.querySelectorAll('#nuovi .an-cv[data-k]')) if (ha(OFFERTE, p.dataset.k)) p.replaceChildren(rigaCv(p.dataset.k)); }
-function contaNuovi(){
-  const n = nuoviAnnunci().length;
-  $('#nuovi-conta').textContent = n === 1 ? '1 da valutare' : `${n} da valutare`;
-  if (!n){ $('#cand-nuovi').replaceChildren(); return; }
-  const a = crea('a', '', 'Cerca lavoro'); a.href = '#cerca';
-  $('#cand-nuovi').replaceChildren(n === 1 ? 'Un nuovo annuncio ti aspetta' : `${n} nuovi annunci ti aspettano`, ' in ', a, '.');
-}
-// L-021: filtri e ordine dei nuovi annunci, con gli stessi testi e lo stesso comportamento di «Annunci trovati» del sito vero:
-// voto minimo (con il conto per voto), contratto, città; ordine per voto, più recenti (arrivati dopo), RAL più alta. Tutto entra come testo.
-const VOTI = [[1, 'Tutti'], [3, 'Voto da 3 in su'], [4, 'Voto da 4 in su'], [5, 'Solo voto 5']];
-let votoNu = 1, contrNu = '', cittaNu = '', ordineNu = 'voto';
-const datiNu = ([r, i]) => ({r, i, contratto:SCHEDE[r.az].contratto, citta:r.dove, ral:SCHEDE[r.az].ral});
-const ORDINI_NU = {voto:(a, b) => b.r.voto - a.r.voto || b.i - a.i, data:(a, b) => b.i - a.i || b.r.voto - a.r.voto,
-  ral:(a, b) => (b.ral ? b.ral[1] : 0) - (a.ral ? a.ral[1] : 0) || b.r.voto - a.r.voto};
-const passaNu = x => x.r.voto >= votoNu && (!contrNu || x.contratto === contrNu) && (!cittaNu || x.citta === cittaNu);
-const VUOTO_FILTRI = 'Nessun annuncio con questi filtri: allarga il voto, il contratto o la città.';
-// menù a tendina di un filtro: le voci sono quelle presenti negli annunci; se la scelta di prima non c'è più, torna «tutti».
-// Le voci si rifanno solo se sono cambiate, così un menù aperto non si chiude all'arrivo di un annuncio.
-function tendinaNu(sel, voci, scelta, tutte){
-  const s = $(sel);
-  if ([...s.options].map(o => o.value).join('\n') !== ['', ...voci].join('\n')) s.replaceChildren(new Option(tutte, ''), ...voci.map(v => new Option(v, v)));
-  s.value = voci.includes(scelta) ? scelta : '';
-  return s.value;
-}
-// i filtri si aggiornano sul posto: chi è su un filtro con la tastiera non perde il fuoco
-function controlliNu(tutti){
-  const f = $('#nu-filtri');
-  if (!f.children.length) f.append(...VOTI.map(([n]) => { const b = crea('button', 'chip'); b.type = 'button'; b.dataset.v = n; return b; }));
-  // il pulsante si riconosce dalla sua posizione, non da data-v: un attributo scritto a mano non cambia nulla
-  [...f.children].forEach((b, k) => { if (!VOTI[k]) return; const [n, nome] = VOTI[k]; b.textContent = `${nome} (${tutti.filter(x => x.r.voto >= n).length})`; b.setAttribute('aria-pressed', String(votoNu === n)); });
-  contrNu = tendinaNu('#nu-contratto', [...new Set(tutti.map(x => x.contratto))].sort(), contrNu, 'Tutti');
-  cittaNu = tendinaNu('#nu-citta', [...new Set(tutti.map(x => x.citta))].sort((a, b) => a.localeCompare(b, 'it')), cittaNu, 'Tutte');
-}
-const annunciN = n => n === 1 ? '1 annuncio' : `${n} annunci`;
-function contaNu(vis, tot){ $('#nu-conta').textContent = vis === tot ? annunciN(tot) : `${vis} di ${annunciN(tot)}`; }
-function disegnaNuovi(){
-  const tutti = nuoviAnnunci().map(datiNu);
-  controlliNu(tutti);
-  const vis = tutti.filter(passaNu).sort(ORDINI_NU[ordineNu]);
-  const righe = vis.map(x => rigaNuovo(x.r, x.i));
-  $('#nuovi').replaceChildren(...(righe.length ? righe : [crea('li', 'vuoto', tutti.length ? VUOTO_FILTRI : 'Nessun annuncio nuovo. Quando ne arriva uno che passa i controlli, lo trovi qui.')]));
-  contaNu(vis.length, tutti.length);
-  contaNuovi();
-}
-$('#nu-filtri').addEventListener('click', e => {
-  const f = $('#nu-filtri'), b = e.target.closest('button'), k = b && b.parentElement === f ? [...f.children].indexOf(b) : -1;
-  if (k < 0) return;
-  votoNu = VOTI[k] ? VOTI[k][0] : 1; disegnaNuovi();
-  f.children[Math.max(0, VOTI.findIndex(([n]) => n === votoNu))]?.focus();
-});
-$('#nu-contratto').addEventListener('change', e => { contrNu = e.target.value; disegnaNuovi(); });
-$('#nu-citta').addEventListener('change', e => { cittaNu = e.target.value; disegnaNuovi(); });
-$('#nu-ordine').addEventListener('change', e => { ordineNu = ha(ORDINI_NU, e.target.value) ? e.target.value : 'voto'; disegnaNuovi(); });
 // Un annuncio che ha passato valutazione e controlli arriva in fondo all'elenco: le righe che ci sono già non vengono ridisegnate,
 // così non si spostano sotto il puntatore e chi sta usando la tastiera non perde il punto in cui era.
 // L-021: arriva in fondo solo se passa i filtri scelti; il suo posto nell'ordine lo prende al prossimo cambio di filtro o di ordine.
@@ -1528,80 +1752,19 @@ function arriva(a){
   if (cand.some(r => r.az === a.az) || !ha(SCHEDE, a.az)) return;
   for (const r of cand) r.fresco = false;
   for (const p of document.querySelectorAll('#nuovi .pill.att')) p.remove();
-  const r = {az:a.az, pos:a.pos, dove:a.dove, voto:a.voto, data:'', stato:'nuovo', fresco:true};
+  const r = voceEsempio({az:a.az, pos:a.pos, dove:a.dove, voto:a.voto, data:'', stato:'nuovo', fresco:true}, cand.length);
   cand.push(r);
-  const tutti = nuoviAnnunci().map(datiNu);
+  const tutti = nuoviAnnunci().map(conIndice);
   controlliNu(tutti);
-  if (passaNu(datiNu([r, cand.length - 1]))){ $('#nuovi .vuoto')?.remove(); $('#nuovi').append(rigaNuovo(r, cand.length - 1)); }
+  if (passaNu(conIndice([r, cand.length - 1]))){ $('#nuovi .vuoto')?.remove(); $('#nuovi').append(rigaNuovo(r, cand.length - 1)); }
   else { const v = $('#nuovi .vuoto'); if (v) v.textContent = VUOTO_FILTRI; }
-  contaNu(tutti.filter(passaNu).length, tutti.length);
+  contaNu(tutti.filter(passaNu).length, tutti.length, FONTE.elenco(tutti).coda);
   const k = SCHEDE[a.az].k;
   if (k && ha(OFFERTE, k) && ![...$('#cv-offerta').options].some(o => o.value === k)) $('#cv-offerta').add(new Option(etichettaOfferta(OFFERTE[k]), k));
   contaNuovi(); disegnaKpi();
 }
-// riga di conferma sopra l'elenco, con la possibilità di tornare indietro
-function esitoNuovi(testo, i, inCandidature){
-  const p = $('#nuovi-esito'); p.textContent = testo + ' ';
-  if (inCandidature){ const a = document.createElement('a'); a.href = '#candidature'; a.textContent = 'Vedi in Candidature'; p.append(a, ' '); }
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Annulla';
-  b.addEventListener('click', () => {
-    cambiaStato(i, 'nuovo'); p.textContent = `${cand[i].az}: è di nuovo tra i nuovi annunci.`;
-    $(`#nuovi .link-riga[data-i="${i}"]`)?.focus();
-  });
-  p.append(b);
-}
-function segnaInviata(i){ if (cambiaStato(i, 'attesa')) esitoNuovi(`${cand[i].az}: candidatura segnata come inviata.`, i, true); }
-function scarta(i){ if (cambiaStato(i, 'scartata')) esitoNuovi(`${cand[i].az}: annuncio scartato.`, i); }
-$('#nuovi').addEventListener('click', e => {
-  const b = e.target.closest('button[data-i]'); if (!b) return;
-  const i = +b.dataset.i;
-  if (b.dataset.az === 'scarta'){ scarta(i); $('#nuovi-esito .link')?.focus(); }
-  else apriScheda(i, b.dataset.az === 'prepara' ? 'prepara' : '', b);
-});
-
-// ------------------------------------------------ scheda di un annuncio o di una candidatura (demo, L-013)
-// Annuncio nuovo: azienda, posizione e RAL, poi «Candidatura» con i tre passi (C6). Per una candidatura già inviata: «Candidatura» in cima
-// (C18), per Nivra Insurtech in colloquio la preparazione subito sotto (C26), poi azienda, posizione e RAL.
 // L-021: sotto «La posizione» di un annuncio nuovo, lo stesso pulsante del sito vero, spento: nessun indirizzo, l'azienda è inventata
 const NOTA_SITO = 'Nel sito vero porta all’annuncio originale: qui l’azienda è inventata.';
-function apriAnnuncioSpento(){
-  const b = crea('button', 'btn pri', 'Apri l’annuncio sul sito dell’azienda'), n = crea('p', 'muted', NOTA_SITO);
-  b.type = 'button'; b.disabled = true; b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-describedby', 'sc-link-nota'); n.id = 'sc-link-nota';
-  return [crea('div', 'az', b), n];
-}
-const FASE_CV = {fare:'Da fare', corso:'In corso', fatto:'Fatto'};
-function coppie(v){ const d = crea('dl'); for (const [t, x] of v) d.append(crea('dt', '', t), crea('dd', '', x)); return d; }
-const elencoVoci = v => crea('ul', '', ...v.map(x => crea('li', '', x)));
-function trePassi(r, i, d){
-  const k = d.k && ha(OFFERTE, d.k) ? d.k : '', s = k ? statoCvOfferta(k) : null, fase = s ? s.fase : 'fatto';
-  const testa = (t, x) => crea('div', 'passo-testa', crea('b', '', t), x);
-  const segnoFase = crea('span', 'pill passo-st', FASE_CV[fase]); segnoFase.dataset.fase = fase;
-  // L-016 A1: un solo pulsante principale, che segue il passo 1: «Adatta il CV» da fare, poi «Segna come inviata»
-  const p1 = crea('li', 'passo', testa('Adatta il CV a questa offerta', segnoFase),
-    crea('p', '', !s ? 'Per questa offerta la revisione del CV non propone modifiche: vale il CV di base.'
-      : fase === 'fatto' ? `Hai accettato ${modifiche(s.acc)} su ${s.vive}.` : `La revisione del CV propone ${modifiche(s.vive)} per questa offerta: decidi tu quali tenere.`),
-    k && crea('div', 'az', tastoI(fase === 'fatto' ? 'Rivedi il CV' : 'Adatta il CV', fase === 'fare' ? 'btn pri' : 'btn', 'adatta', i)));
-  const p2 = crea('li', 'passo', testa('Candidati sul sito dell’azienda'),
-    crea('p', '', 'Ti candidi tu, sul sito dell’azienda o del portale che pubblica l’annuncio, con il CV adattato.'),
-    k && crea('div', 'az', tastoI('Anteprima del CV', 'btn', 'anteprima', i)));
-  const p3 = crea('li', 'passo', testa('Segna la candidatura come inviata'),
-    crea('p', '', 'Quando l’hai inviata, segnalo qui: l’annuncio passa in Candidature, dove segui la risposta.'),
-    crea('div', 'az', tastoI('Segna come inviata', fase === 'fare' ? 'btn' : 'btn pri', 'inviata', i), tastoI('Scarta', 'btn', 'scarta', i)),
-    fase !== 'fatto' && crea('p', 'muted nota-passo', 'Non hai ancora adattato il CV a questa offerta. Puoi segnarla lo stesso.'));
-  return [crea('p', '', 'Tre passi, in quest’ordine. Punto Lavoro non invia candidature: il secondo passo lo fai tu, sul sito dell’azienda.'), crea('ol', 'passi-sc', p1, p2, p3)];
-}
-function partiCandidatura(r, i, d){
-  const sel = crea('select', 'sel-stato'), lab = crea('label', '', 'Stato');
-  sel.id = 'sc-stato'; sel.name = 'stato'; sel.dataset.i = i; lab.htmlFor = 'sc-stato';
-  for (const s of FILTRI_C.slice(1)) sel.add(new Option(STATO_C[s], s, false, s === r.stato));
-  sel.add(new Option('Non inviata: torna tra i nuovi annunci', 'nuovo'));
-  const passo = r.stato === 'rifiutata' ? '' : prepNivraFisso(r) ? PREP.passoScheda : PASSO_C[r.stato];
-  const dl = coppie([['Inviata', dataLunga(r)], ['Canale', d.canale],
-    ['CV inviato', r.cv ? `Adattato per questa offerta: ${accettate(r.cv)}` : 'Di base: nessuna modifica per questa offerta'],
-    ['Ultimo aggiornamento', r.nota || d.ultimo], ...(passo ? [['Prossimo passo', passo]] : [])]);
-  dl.prepend(crea('dt', '', lab), crea('dd', '', sel));
-  return [dl, r.fisso && crea('div', 'az', tastoI('Vedi il CV inviato', 'btn', 'cv-inviato', i))];
-}
 // la parte «Preparati al colloquio» di ogni candidatura in Colloquio, dall'esempio di Nivra Insurtech: si legge soltanto, nessun comando;
 // il titolo prende il fuoco dal pulsante della riga.
 // `altri`: la stessa preparazione mostrata a un'altra candidatura (correzione 1): avviso al posto della riga grigia, fonti con il nome di Nivra
@@ -1615,74 +1778,65 @@ function partePrep(altri){
     crea('h4', '', 'Domande che potrebbero farti'), domande, crea('h4', '', 'Punti del tuo CV da saper raccontare'), punti,
     crea('h4', '', 'Requisiti che il CV non copre'), requisiti);
 }
-let ritorno = null;            // da dove si è aperta la scheda: chiusa, il fuoco torna lì (o sul pulsante uguale, se la riga è stata ridisegnata)
-function apriScheda(i, modo = '', da){
-  const r = cand[i]; if (!r || !ha(SCHEDE, r.az)) return;
-  const d = SCHEDE[r.az], soglia = Number(st.ral) || 0, d$ = $('#scheda'), dentro = inviata(r.stato);
-  $('#sc-piede').textContent = 'Dati di esempio: aziende e numeri sono inventati.';
+// le parti della demo: «L’azienda», «La posizione» (con «Apri l’annuncio…» in fondo), RAL o compenso confrontati con la RAL minima della ricerca
+function partiEsempio(r, apri){
+  const d = r.src, soglia = Number(st.ral) || 0;
   const confronto = !d.ral || !CON_SOGLIA.some(c => d.contratto.startsWith(c)) ? 'La RAL minima della ricerca vale solo per tempo indeterminato e determinato'
     : !soglia ? 'Nessuna RAL minima impostata nella ricerca'
     : d.ral[1] < soglia ? `Sotto la tua RAL minima di ${euro(soglia)}`
     : d.ral[0] >= soglia ? `Sopra la tua RAL minima di ${euro(soglia)}` : `A cavallo della tua RAL minima di ${euro(soglia)}`;
-  $('#sc-titolo').textContent = r.az;
-  $('#sc-sotto').textContent = `${r.pos}, ${r.dove}`;
   const azienda = crea('section', '', crea('h3', '', 'L’azienda'), crea('p', '', d.storia),
     coppie([['Settore', d.settore], ['Sede', d.sede], ['Dimensione', d.dim], ['Fondata nel', String(d.anno)]]));
   const posizione = crea('section', '', crea('h3', '', 'La posizione'),
     coppie([['Ruolo', r.pos], ['Contratto', d.contratto], ['Modalità', d.modo], ['Voto', `${Number(r.voto)} su 5: quanto l’annuncio è vicino a ciò che cerchi. Non guarda il CV.`]]),
-    crea('h4', '', 'Cosa farai'), elencoVoci(d.compiti), crea('h4', '', 'Requisiti'), elencoVoci(d.requisiti), ...(dentro ? [] : apriAnnuncioSpento()));
+    crea('h4', '', 'Cosa farai'), elencoVoci(d.compiti), crea('h4', '', 'Requisiti'), elencoVoci(d.requisiti), ...apri);
   const ral = crea('section', 'sc-ral', crea('h3', '', d.ral ? 'RAL' : 'Compenso'), crea('p', 'cifra', pagaScheda(d)), crea('p', 'muted', d.fonteRal), crea('p', '', confronto));
-  const c = crea('section', dentro ? 'sc-largo' : '', crea('h3', '', 'Candidatura'), ...(dentro ? partiCandidatura(r, i, d) : trePassi(r, i, d)));
-  c.id = 'sc-cand';
-  $('#sc-corpo').replaceChildren(...(dentro ? [c, conPrep(r) && partePrep(!prepNivraFisso(r)), azienda, posizione, ral] : [azienda, posizione, ral, c]).filter(Boolean));
-  if (!d$.open){
-    const box = da && da.closest('#cand-elenco, #nuovi');
-    ritorno = box ? {el: da, box: box.id, az: da.dataset.az, i: String(i)} : null;
-    d$.showModal();
-  }
-  if (modo === 'prepara' || modo === 'torna'){
-    // L-016 A1: il fuoco va sull'unico pulsante principale, «Adatta il CV» con il passo 1 da fare, altrimenti «Segna come inviata»
-    const fare = $('#sc-cand .passo-st')?.dataset.fase === 'fare', b = $(`#sc-cand [data-az="${fare ? 'adatta' : 'inviata'}"]`) || $('#sc-cand [data-az="inviata"]');
-    if (b){ b.scrollIntoView({block:'nearest'}); b.focus(); }
-  }
-  else if (modo === 'stato') $('#sc-stato')?.focus();
-  else if (modo === 'prep'){ const h = $('#sc-prep'); if (h){ h.scrollIntoView({block:'start'}); h.focus({preventScroll:true}); } }
+  return [azienda, posizione, ral];
 }
-$('#scheda').addEventListener('close', e => {
-  // l'evento arriva dopo: se intanto la scheda si è riaperta per un'altra riga, il ritorno è di quella e resta per la sua chiusura
-  if (e.target.open) return;
-  const r = ritorno; ritorno = null; if (!r) return;
-  // riga ridisegnata: si cerca il pulsante dello stesso tipo nella stessa riga per uguaglianza, l'attributo non entra in un selettore
-  const b = r.el.isConnected ? r.el : [...document.querySelectorAll(`#${r.box} button[data-az][data-i]`)].find(x => x.dataset.az === r.az && x.dataset.i === r.i);
-  if (b && b.getClientRects().length) b.focus();
-});
-// si va in un'altra sezione senza aspettare l'evento del browser: la sezione cambia subito, poi si apre ciò che serve
-function vaiA(h){
-  if (location.hash !== h) try { history.pushState(null, '', h); } catch (err) { location.hash = h; return; }
-  mostraVista();
-}
-$('#sc-corpo').addEventListener('change', e => {
-  if (e.target.id !== 'sc-stato') return;
-  const i = +e.target.dataset.i; if (!cand[i]) return;
-  const d$ = $('#scheda'), y = d$.scrollTop;
-  if (daElenco(e.target.value)) cambiaStato(i, e.target.value);        // un valore non previsto è rifiutato: lo stato resta quello di prima
-  apriScheda(i);
-  // ancora inviata: la parte «Preparati al colloquio» può comparire o sparire, ma la scheda non scorre e il fuoco resta sull'elenco
-  const sel = $('#sc-stato');
-  if (sel){ d$.scrollTop = y; sel.focus({preventScroll:true}); }
-  else $('#sc-cand [data-az="inviata"]')?.focus();
-});
+// ciò che il percorso chiede alla fonte (progetto 2.3)
+const FONTE = {
+  T: {piede: () => 'Dati di esempio: aziende e numeri sono inventati.', fresco:'Appena arrivato', zero:'0 da valutare'},
+  partiAnnuncio: partiEsempio,
+  collegamento: () => ({testo:'Apri l’annuncio sul sito dell’azienda', nota:NOTA_SITO, casa:null}),
+  // il passo 1 dalla revisione di esempio; nel passo 2, «Anteprima del CV» per l'offerta della scheda
+  passo1(r, i){
+    const k = offertaDi(r), s = k ? statoCvOfferta(k) : null, fase = s ? s.fase : 'fatto';
+    return {fase, pulsante: k ? (fase === 'fatto' ? 'Rivedi il CV' : 'Adatta il CV') : null,
+      testo: !s ? 'Per questa offerta la revisione del CV non propone modifiche: vale il CV di base.'
+        : fase === 'fatto' ? `Hai accettato ${modifiche(s.acc)} su ${s.vive}.` : `La revisione del CV propone ${modifiche(s.vive)} per questa offerta: decidi tu quali tenere.`,
+      passo2:'Ti candidi tu, sul sito dell’azienda o del portale che pubblica l’annuncio, con il CV adattato.',
+      inPasso2: k ? [crea('div', 'az', tastoI('Anteprima del CV', 'btn', 'anteprima', i))] : []};
+  },
+  sottoRiga(r){ const k = offertaDi(r); if (!k) return null; const p = crea('p', 'an-cv', rigaCv(k)); p.dataset.k = k; return p; },
+  // «CV:» nella riga; «Preparati al colloquio» per le candidature in Colloquio; «CV inviato» e «Vedi il CV inviato» nella scheda
+  inPiu(r, i, scheda){
+    const x = {riga2:` · CV: ${cvInviato(r)}`, passo: prepNivraFisso(r) ? PREP.passo : '', passoScheda: prepNivraFisso(r) ? PREP.passoScheda : '',
+      azioni: conPrep(r) ? [tastoI('Preparati al colloquio', 'btn pri', 'prep', i, `Preparati al colloquio: ${r.pos}, ${r.az}`)] : []};
+    if (scheda) Object.assign(x, {coppie:[['CV inviato', r.cv ? `Adattato per questa offerta: ${accettate(r.cv)}` : 'Di base: nessuna modifica per questa offerta']],
+      parte: conPrep(r) ? partePrep(!prepNivraFisso(r)) : null, sotto: r.fisso ? crea('div', 'az', tastoI('Vedi il CV inviato', 'btn', 'cv-inviato', i)) : null});
+    return x;
+  },
+  elenco: () => ({vuoto:'Nessun annuncio nuovo. Quando ne arriva uno che passa i controlli, lo trovi qui.', coda:'', senzaFiltri:false}),
+  // il CV inviato si fissa quando la segni come inviata; tornata tra i nuovi annunci, non c'è più. Poi i numeri simulati
+  cambiato(r, prima){
+    if (inviata(r.stato) && !inviata(prima)) r.cv = cvAdesso(r);
+    if (!inviata(r.stato)){ r.cv = undefined; r.fisso = false; }
+    disegnaKpi();
+  },
+};
+// i pulsanti della scheda che ci sono solo nelle demo
 $('#sc-corpo').addEventListener('click', e => {
   const b = e.target.closest('button[data-az][data-i]'); if (!b) return;
-  const i = +b.dataset.i, r = cand[i]; if (!r) return;
-  const k = ha(SCHEDE, r.az) && ha(OFFERTE, SCHEDE[r.az].k || '') ? SCHEDE[r.az].k : '', az = b.dataset.az;
-  if (az === 'inviata'){ segnaInviata(i); apriScheda(i); $('#sc-stato')?.focus(); }
-  else if (az === 'scarta'){ ritorno = null; scarta(i); $('#scheda').close(); $('#nuovi-esito .link')?.focus(); }
+  const az = b.dataset.az;
   // L-016 R3: chiusa la scheda, il fuoco va sul titolo della revisione, dove la pagina è appena arrivata
-  else if (az === 'adatta' && k){ ritorno = null; $('#scheda').close(); vaiA(VERSO_CV + '-' + k); $('#t-cv').focus({preventScroll:true}); }
-  else if (az === 'anteprima' && k) anteprimaOfferta(k, b);
-  else if (az === 'cv-inviato' && r.fisso) anteprimaInviata(b);
+  if (az === 'adatta' || az === 'anteprima'){
+    const i = voceDa(b, 'nuovo'), k = i < 0 || cand[i] !== inScheda ? '' : offertaDi(cand[i]); if (!k) return;
+    if (az === 'adatta'){ chiudiScheda(); vaiA(VERSO_CV + '-' + k); $('#t-cv').focus({preventScroll:true}); }
+    else anteprimaOfferta(k, b);
+  }
+  else if (az === 'cv-inviato'){ const i = voceDa(b, 'inviata'); if (i >= 0 && cand[i] === inScheda && cand[i].fisso) anteprimaInviata(b); }
 });
+dash();
 document.querySelectorAll('dialog').forEach(d => {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-chiudi]')) d.close(); });
 });
@@ -2015,12 +2169,6 @@ const aggiunte = {};                                 // aggiunta -> 'si' oppure 
 const aggSi = id => aggiunte[id] === 'si';
 const statoVoce = e => e.c ? 'c' : e.agg && aggSi(e.agg) ? 'a' : 'm';     // c'è, aggiunta da te, manca
 const contaEss = () => ESSENZIALI.filter(e => statoVoce(e) !== 'm').length;
-function nodo(tag, classe, testo){
-  const e = document.createElement(tag);
-  if (classe) e.className = classe;
-  if (testo !== undefined) e.textContent = testo;
-  return e;
-}
 function disegnaEss(){
   const c = contaEss(), tot = ESSENZIALI.length;
   $('#ess-conta').textContent = c === tot ? `Ci sono tutte e ${tot}` : `Ci sono ${c} su ${tot}`;
@@ -2240,12 +2388,12 @@ disegnaCv();
 disegnaNuovi();
 
 // ------------------------------------------------ sezioni dal menù
-// Le sezioni di ogni versione. Nelle demo i nomi seguono i passi (L-013): Cerca lavoro, Il tuo CV, Candidature; le chiavi interne restano.
+// Le sezioni di ogni versione. I nomi seguono i passi (L-013): Cerca lavoro, Il tuo CV, Candidature; le chiavi interne restano.
 // demo pubblica: solo le sezioni di chi cerca lavoro
 const VISTE = ['ufficio', 'candidature', 'profilo'];
 const TITOLI = {ufficio:'Cerca lavoro', candidature:'Candidature', profilo:'Il tuo CV'};
 function titolo(){ document.title = TITOLI[vista] + ' – Punto Lavoro'; }
-// Demo (L-013, C2): #cerca e #ufficio portano a Cerca lavoro; #cv e #profilo a Il tuo CV dall'inizio; #cv-<offerta> al titolo
+// L-013, C2: #cerca e #ufficio portano a Cerca lavoro; #cv e #profilo a Il tuo CV dall'inizio; #cv-<offerta> al titolo
 // «Adatta il CV a un’offerta», con quell'offerta scelta e la revisione avviata; #candidature-<stato> con quel filtro.
 function mostraVista(){
   const m = /^([a-z]+)(?:[\/-](.*))?$/.exec(location.hash.slice(1)) || [], sub = m[2];
