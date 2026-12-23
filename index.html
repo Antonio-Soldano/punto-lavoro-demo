@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-8+lCwYaKync4DTTFeyVOEB5rAMWYgwz39zF1lkFv/5o='; style-src 'sha256-pmQZ62qQTBgP2L5bf8xGpFtE/7J2lOLg/pc+aEsvjts='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-IqHapP8AFoixyhC/zIjjs82K5PSZjyATjWf145y3/UU='; style-src 'sha256-PDhWHyDbD6l9zrQuLjih0InCC0W+Dd2+qDj9QBCsMR8='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -598,6 +598,45 @@ nav a[aria-current=page]::before{opacity:1}
 .ess-agg h4.h-sez{margin-top:0;line-height:1.2;text-wrap:balance}
 /* correzione 1, punto 3: l'avviso pesa meno del titolo; in grassetto solo «Nella demo», nello stesso colore */
 .sc-griglia .prep p.prep-avviso b{font-weight:600;color:inherit}
+/* ---- L-033 · il voto dai criteri o dal CV di esempio (demo) */
+/* la scelta, primo campo di «Nuova ricerca»: tutta la riga dell'opzione si tocca, spiegazione compresa */
+.scelta-voto{border:0;margin:0;padding:0}
+.scelta-voto legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:500}
+.opzione{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;padding:5px 0;cursor:pointer}
+.opzione input{width:16px;height:16px;margin:3px 0 0;accent-color:var(--pri)}
+.opzione b{display:block;font-size:14px;font-weight:500}
+.opzione .muted{display:block;line-height:1.45}
+.vedi-cv{display:inline-flex;align-items:center;margin-top:6px;font-size:13px;font-weight:500}
+/* la fascia sopra i filtri, uguale nelle due strade: la differenza la dicono le parole */
+.voto-fascia{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--sub)}
+.voto-fascia p{font-size:14px;color:var(--ink2)}
+.voto-fascia b{font-weight:600;color:var(--ink)}
+.voto-fascia .btn{flex:none}
+@media(max-width:600px){.voto-fascia{flex-direction:column;align-items:stretch}}
+#voto-esito:not(:empty){margin-top:8px}
+/* la tessera del voto ha una riga in più, da dove viene: un po' d'aria sopra e sotto, la larghezza non cambia */
+.an>.nw:first-child{padding-block:5px}
+/* i requisiti confrontati con il CV: gli stessi segni di «Caratteristiche essenziali del CV»; l'etichetta va sotto se accanto non c'è posto */
+.sc-griglia .req{list-style:none;padding:0}
+.req li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;align-items:start}
+.sc-griglia .req li+li{margin-top:8px}
+.req i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;background:var(--warn-bg);color:var(--warn)}
+.req li[data-s=c] i{background:var(--ok-bg)}
+/* il verde di «C’è nel CV» e di «Caratteristiche essenziali del CV»: più scuro di --ok nel tema chiaro (6,3 a 1 invece di 4,46); --ok non cambia */
+.req li[data-s=c] i,.req .pill.ok,.ess-lista li:not([data-s=m]) i,.ess-lista .pill.ok{color:light-dark(#166534,#4ade80)}
+.req-t{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--ink)}
+.req .pill{white-space:nowrap}
+.sc-griglia .req p{grid-column:2;margin:0;font-size:13px;color:var(--muted)}
+.sc-griglia .perche+.muted,.sc-griglia .req~.muted{font-size:13px;color:var(--muted)}
+/* la scheda su due colonne: «La posizione» occupa due righe, con «L’azienda» e la RAL una sotto l'altra accanto. La riga 1fr è quella della RAL
+   e prende l'altezza che avanza; sopra possono esserci zero, una o due parti a tutta larghezza (Candidatura, Preparati al colloquio) */
+@media(min-width:701px){
+#sc-corpo{grid-template-rows:auto 1fr}
+#sc-corpo:has(>#sc-cand.sc-largo){grid-template-rows:auto auto 1fr}
+#sc-corpo:has(>#sc-cand.sc-largo):has(>.prep){grid-template-rows:auto auto auto 1fr}
+#sc-corpo>section:has(+.sc-ral){grid-row:span 2}
+}
+@media(pointer:coarse){.opzione{min-height:44px;padding:8px 0}.vedi-cv,.voto-fascia .btn{min-height:44px}}
 /* L-019 Parte 2: «Nuovi annunci» riceve il fuoco dal codice (dopo la ricerca, a scheda chiusa): come i titoli h1, senza contorno */
 #t-nuovi:focus{outline:none}
 /* T2 · il menù sul telefono: la voce attiva resta fuori dalla sfumatura */
@@ -619,7 +658,7 @@ nav a[aria-current=page]::before{opacity:1}
       <a href="#cv" data-v="profilo" data-t="Il tuo CV"><span class="nr-passo" aria-hidden="true">2</span><span class="voce">Il tuo CV</span></a>
       <a href="#candidature" data-v="candidature" data-t="Candidature"><span class="nr-passo" aria-hidden="true">3</span><span class="voce">Candidature</span></a>
     </nav>
-    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span><span aria-hidden="true">·</span><span class="versione"><span class="sr">, numero di versione </span>2.3.1</span></span>
+    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span><span aria-hidden="true">·</span><span class="versione"><span class="sr">, numero di versione </span>2.4.0</span></span>
   </div>
 </header>
 
@@ -628,6 +667,14 @@ nav a[aria-current=page]::before{opacity:1}
     <div class="testa-ricerca"><h2 id="t-ricerca">Nuova ricerca</h2><button type="button" class="btn" id="apri-ricerca" aria-expanded="true" aria-controls="form">Nascondi</button></div>
     <p class="muted">Nella demo i criteri restano nel browser e la ricerca non parte</p>
     <form id="form" autocomplete="off">
+      <div class="campo" id="campo-voto">
+        <fieldset class="scelta-voto"><legend>Vuoi usare anche il CV? <span class="muted">(facoltativo)</span></legend>
+          <label class="opzione"><input type="radio" name="voto-da" value="criteri" checked aria-labelledby="voto-no" aria-describedby="voto-no-s"><span><b id="voto-no">No, solo i criteri</b> <span class="muted" id="voto-no-s">Il voto dice quanto l’annuncio è vicino a ciò che cerchi.</span></span></label>
+          <label class="opzione"><input type="radio" name="voto-da" value="cv" aria-labelledby="voto-si" aria-describedby="voto-si-s"><span><b id="voto-si">Sì, il CV di esempio</b> <span class="muted" id="voto-si-s">Il voto dice quanti requisiti dell’annuncio ci sono nel CV. I criteri non contano nel voto.</span></span></label>
+        </fieldset>
+        <p class="muted nota">È il CV di Marta Rinaldi, una persona inventata. In questa demo non si caricano file.</p>
+        <a class="vedi-cv" href="#cv">Vedi il CV di esempio</a>
+      </div>
       <div class="campo">
         <span class="et" id="et-reg">Regioni</span>
         <div class="multi">
@@ -689,6 +736,8 @@ nav a[aria-current=page]::before{opacity:1}
       <section class="blocco" aria-labelledby="t-nuovi">
         <h2 class="h-sez" id="t-nuovi" tabindex="-1">Nuovi annunci<span class="muted" id="nuovi-conta"></span></h2>
         <p class="muted">Hanno passato i controlli: ci sono tutti, anche quelli con il voto basso, e con i filtri scegli tu quali tenere. Clicca una posizione per leggere l’annuncio. Prima di candidarti adatta il CV all’offerta; quando ti sei candidato sul sito dell’azienda, segnalo: l’annuncio passa in <a href="#candidature">Candidature</a>.</p>
+        <div class="voto-fascia" id="voto-fascia"><p></p><button type="button" class="btn piccolo"></button></div>
+        <p class="muted" id="voto-esito" role="status"></p>
         <div class="cerca-riga">
           <div class="filtri" id="nu-filtri" role="group" aria-label="Voto minimo"></div>
           <div class="scelte-an">
@@ -728,6 +777,7 @@ nav a[aria-current=page]::before{opacity:1}
           <div class="drop spento" id="cv-spento" aria-disabled="true"><span><b>Carica il CV</b><br><span class="muted">Nella demo pubblica il caricamento è disattivato</span></span></div>
           <p class="muted nota">Nessun file lascia il tuo dispositivo. Domande e proposte usano un CV di esempio, quello di una persona inventata.</p>
           <ul class="si-no si pf-passi"><li>la revisione confronta il CV con gli annunci</li><li>dove il CV non chiarisce un punto, ti fa una domanda</li><li>propone le modifiche, che accetti o rifiuti tu</li></ul>
+          <p class="muted nota" id="cv-voto"></p>
         </div>
       </div>
       <div class="blocco ess" id="ess" aria-labelledby="t-ess">
@@ -806,7 +856,7 @@ nav a[aria-current=page]::before{opacity:1}
 </dialog>
 <div class="pagina-cv" id="cv-stampa"></div>
 
-<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1. Versione del sito: 2.3.1.</div></footer>
+<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1. Versione del sito: 2.4.0.</div></footer>
 
 <script>
 {
@@ -1003,9 +1053,10 @@ $('#form').addEventListener('submit', e => {
     : (Number(st.ral) ? 'RAL da ' + migliaia(String(Number(st.ral))) + ' €' + (anche ? ', solo per tempo indeterminato e determinato' : '') : 'RAL: nessuna soglia');
   const contr = st.contratti.length ? st.contratti.join(', ') : 'tutti';
   let pos = st.ruoli.join(', ') || 'nessuna posizione scelta';
-  if (cvNome && st.dalCv) pos += ', più le altre adatte al CV';
-  const b = $('#esito'); b.classList.add('on');
-  b.textContent = `Ricerca non avviata: è una demo. Criteri pronti. Dove: ${doveTesto(st.regioni, st.citta)}. Posizioni: ${pos}. Contratti: ${contr}. ${ral}.`;
+  if (cvNome && st.dalCv) pos += ', più le altre adatte al CV di esempio';
+  // l'ultima frase segue la strada (disegnaStrada); quando cambia da sola non si annuncia, perché il cambio lo dice già il messaggio sotto la fascia
+  const b = $('#esito'), v = crea('span', '', fraseVoto()); v.id = 'esito-voto'; v.setAttribute('aria-live', 'off'); b.classList.add('on');
+  b.replaceChildren(`Ricerca non avviata: è una demo. Criteri pronti. Dove: ${doveTesto(st.regioni, st.citta)}. Posizioni: ${pos}. Contratti: ${contr}. ${ral}. `, v);
 });
 disegnaRegioni(); disegnaCitta(); disegnaPos();
 // riporta i criteri a quelli di partenza; si può annullare subito
@@ -1106,18 +1157,19 @@ function disegnaKpi(){
     .map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
 }
 // annunci di esempio che arrivano mentre guardi: aziende inventate. `no` dice perché i controlli fermano l'annuncio;
-// quelli con `k` passano e arrivano tra i nuovi annunci (una volta sola)
+// quelli con `k` passano e arrivano tra i nuovi annunci (una volta sola).
+// L-033: qui non c'è nessun voto. Lo calcola votoDetto con la strada di quel momento; un annuncio che i controlli fermano non ne ha uno
 const ANNUNCI = [
-  {az:'Quilvia Labs', pos:'AI Engineer', dove:'Milano', voto:5, k:'quilvia'},
-  {az:'Azienda riservata', pos:'Data Analyst', dove:'da remoto', voto:4, no:'il link per candidarsi porta a un sito diverso da quello dell’azienda'},
-  {az:'Ostrena Assicurazioni', pos:'Risk Analyst', dove:'Bologna', voto:4, k:'ostrena'},
-  {az:'Mirtesa Energia', pos:'Data Analyst', dove:'Torino', voto:2},
-  {az:'Orbisa Pagamenti', pos:'Risk Analyst', dove:'Milano', voto:4, no:'ti sei già candidato a questa azienda il 4 dicembre'},
-  {az:'Startup aerospaziale', pos:'AI Engineer', dove:'Torino', voto:4, no:'l’annuncio chiede di scaricare un archivio protetto da password'},
-  {az:'Calvesa Finanza', pos:'ICT Risk Specialist', dove:'Roma', voto:4, k:'calvesa'},
-  {az:'Laboratorio di ricerca', pos:'ML Engineer', dove:'Milano', voto:5, no:'il test tecnico chiede di incollare un comando nel terminale'},
-  {az:'Gruppo di consulenza', pos:'Junior Analyst', dove:'Bari', voto:3, no:'chiede codice fiscale, IBAN e un corso a pagamento prima del colloquio'},
-  {az:'Halvora Retail', pos:'Business Analyst', dove:'Verona', voto:2},
+  {az:'Quilvia Labs', pos:'AI Engineer', dove:'Milano', k:'quilvia'},
+  {az:'Azienda riservata', pos:'Data Analyst', dove:'da remoto', no:'il link per candidarsi porta a un sito diverso da quello dell’azienda'},
+  {az:'Ostrena Assicurazioni', pos:'Risk Analyst', dove:'Bologna', k:'ostrena'},
+  {az:'Mirtesa Energia', pos:'Data Analyst', dove:'Torino'},
+  {az:'Orbisa Pagamenti', pos:'Risk Analyst', dove:'Milano', no:'ti sei già candidato a questa azienda il 4 dicembre'},
+  {az:'Startup aerospaziale', pos:'AI Engineer', dove:'Torino', no:'l’annuncio chiede di scaricare un archivio protetto da password'},
+  {az:'Calvesa Finanza', pos:'ICT Risk Specialist', dove:'Roma', k:'calvesa'},
+  {az:'Laboratorio di ricerca', pos:'ML Engineer', dove:'Milano', no:'il test tecnico chiede di incollare un comando nel terminale'},
+  {az:'Gruppo di consulenza', pos:'Junior Analyst', dove:'Bari', no:'chiede codice fiscale, IBAN e un corso a pagamento prima del colloquio'},
+  {az:'Halvora Retail', pos:'Business Analyst', dove:'Verona'},
 ];
 // ogni annuncio viene letto, valutato, controllato e, se passa, arriva tra i tuoi nuovi annunci
 const coda = [];
@@ -1135,7 +1187,7 @@ function entra(){
 function avanza(t){
   const a = t.a; t.dal = giro;
   if (t.fase === 0){
-    annota('lavoro', `${a.az}, ${a.pos}: voto ${a.voto} su 5`);
+    annota('lavoro', `${a.az}, ${a.pos}: ${a.no ? 'letto, passa ai controlli' : votoDetto(a)}`);
   } else if (t.fase === 1){
     // L-021: anche un annuncio con il voto basso, senza proposte per il CV, passa se i controlli non lo fermano
     if (a.no || (a.k ? !ha(OFFERTE, a.k) : !ha(SCHEDE, a.az))){ annota('segnala', `Fermato ${a.az}: ${a.no || 'annuncio non più disponibile'}`); k.scartati++; k.segn++; return esce(t); }
@@ -1157,7 +1209,7 @@ function avviaUfficio(){
   coda.push({a:ANNUNCI[2], fase:2, dal:0}, {a:ANNUNCI[0], fase:1, dal:0}, {a:ANNUNCI[1], fase:0, dal:0});
   iAnn = 3;
   annota('lavoro', 'Letti 34 annunci dalle fonti della ricerca');
-  annota('lavoro', 'Halvora Retail, Business Analyst: voto 2 su 5, controlli superati');
+  annota('lavoro', `Halvora Retail, Business Analyst: ${votoDetto(cand.find(r => r.az === 'Halvora Retail'))}, controlli superati`);
   disegnaKpi();
   ciclo(ridotto.matches ? 40 : Infinity);
   $('#pausa').addEventListener('click', e => {
@@ -1321,8 +1373,8 @@ function rigaNuovo(r, i){
   const pos = tastoI(r.pos, 'link-riga', 'apri', i), prep = tastoI('Prepara la candidatura', 'btn piccolo pri', 'prepara', i, `Prepara la candidatura: ${r.pos}, ${r.az}`);
   pos.setAttribute('aria-haspopup', 'dialog'); prep.setAttribute('aria-haspopup', 'dialog');
   const li = crea('li', r.fresco ? 'an fresca' : 'an',
-    crea('div', 'nw', crea('b', 'voto', String(Number(r.voto))), crea('span', 'muted', ' su 5')),
-    crea('div', '', pos, r.fresco && ' ', r.fresco && crea('span', 'pill att', FONTE.T.fresco), crea('span', 'sotto', conDove(r.az, r))),
+    crea('div', 'nw', crea('b', 'voto', String(Number(r.voto))), ...origineTessera(r)),
+    crea('div', '', pos, r.fresco && ' ', r.fresco && crea('span', 'pill att', FONTE.T.fresco), crea('span', 'sotto', conDove(r.az, r)), rigaNelCv(r)),
     crea('div', '', r.contratto, crea('span', 'sotto cifre', r.paga), r.pubblicato && crea('span', 'sotto', r.pubblicato)),
     crea('div', 'an-az', prep, tastoI('Scarta', 'btn piccolo', 'scarta', i, `Scarta: ${r.pos}, ${r.az}`)));
   const sotto = FONTE.sottoRiga(r); if (sotto) li.append(sotto);
@@ -1562,120 +1614,129 @@ $('#sc-corpo').addEventListener('click', e => {
 // offerta, «CV inviato», «Vedi il CV inviato», «Preparati al colloquio» (esempio scritto a mano). Nessuna voce ha un indirizzo:
 // «Apri l’annuncio…» resta spento. `cv` è il CV inviato, cioè quante modifiche avevi accettato per quell'offerta quando l'hai
 // segnata come inviata: si fissa in quel momento e le decisioni prese dopo in Il tuo CV non lo cambiano.
-// scheda di una candidatura: azienda, posizione e RAL (dati inventati)
+// scheda di una candidatura: azienda, posizione e RAL (dati inventati).
+// L-033: `requisiti` sono gli obbligatori, `graditi` i preferenziali. Ognuno è [requisito, parole del CV di esempio che lo coprono],
+// senza la seconda parte se nel CV non c'è. Solo questo è scritto a mano: conti, percentuali e voti li calcola il codice (votoDalCv, votoDaiCriteri).
+// `stima`: l'annuncio non indica la RAL, e quella della scheda è una stima; nel voto dai criteri vale come non indicata
 const SCHEDE = {
   'Lumetra Analytics':{settore:'Software e intelligenza artificiale per il commercio', sede:'Milano', dim:'circa 120 dipendenti', anno:2016,
     storia:'Fondata nel 2016 da tre ricercatori universitari, sviluppa modelli che prevedono la domanda per catene di supermercati. Dal 2023 ha un gruppo dedicato ai modelli linguistici.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Sviluppare assistenti basati su modelli linguistici per i clienti', 'Costruire e valutare sistemi RAG', 'Portare i modelli in produzione con il gruppo dati'],
-    requisiti:['Python e SQL', 'Esperienza con le API dei modelli linguistici', 'Inglese B2'],
+    requisiti:[['Python e SQL', 'Python, SQL'], ['Esperienza con le API dei modelli linguistici'], ['Inglese B2', 'Inglese B2']],
     ral:[38000, 45000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Candidatura ricevuta, in attesa di risposta', k:'lumetra'},
   'Banca Selvara':{settore:'Banca regionale', sede:'Firenze', dim:'circa 1.800 dipendenti', anno:1921,
     storia:'Nata come cassa rurale nel 1921, oggi ha 140 filiali tra Toscana e Umbria. Dal 2025 ha una funzione dedicata al rischio ICT e dei fornitori, come chiede il regolamento DORA.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 3 giorni in sede',
     compiti:['Valutare i rischi ICT dei fornitori', 'Tenere aggiornato il registro degli accordi con i fornitori ICT', 'Preparare i report per il comitato rischi'],
-    requisiti:['Laurea in discipline economiche o scientifiche', 'Conoscenza di DORA e delle linee guida EBA', 'Excel avanzato'],
+    requisiti:[['Laurea in discipline economiche o scientifiche', 'Laurea magistrale in Matematica applicata'], ['Conoscenza di DORA e delle linee guida EBA'], ['Excel avanzato', 'Excel avanzato']],
     ral:[34000, 38000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Candidatura ricevuta, in attesa di risposta', k:'selvara'},
   'Velaro Consulting':{settore:'Consulenza su dati e processi', sede:'Bologna', dim:'circa 300 dipendenti', anno:2009,
     storia:'Società di consulenza nata nel 2009. Lavora per aziende manifatturiere dell’Emilia su previsione delle vendite e manutenzione predittiva.',
     contratto:'Tempo indeterminato', modo:'In sede, con trasferte occasionali dai clienti',
     compiti:['Costruire modelli di previsione per i clienti', 'Presentare i risultati ai responsabili di produzione'],
-    requisiti:['Python (pandas, scikit-learn)', 'Statistica', 'Patente B'],
-    ral:[32000, 36000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', canale:'Portale di annunci', ultimo:'Conferma di ricezione del 12/12'},
+    requisiti:[['Python (pandas, scikit-learn)'], ['Statistica'], ['Patente B']],
+    ral:[32000, 36000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', stima:true, canale:'Portale di annunci', ultimo:'Conferma di ricezione del 12/12'},
   'Nivra Insurtech':{settore:'Assicurazioni digitali', sede:'Milano', dim:'circa 250 dipendenti', anno:2018,
     storia:'Compagnia assicurativa nata nel 2018 che vende polizze casa e viaggio solo online. È soggetta a DORA e sta rafforzando la gestione del rischio ICT.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Mappare i rischi ICT dei processi', 'Seguire i test di continuità operativa', 'Supportare gli audit interni ed esterni'],
-    requisiti:['Conoscenza di DORA e della ISO/IEC 27001', 'Python o SQL per l’analisi dei dati', 'Inglese B2'],
+    requisiti:[['Conoscenza di DORA e della ISO/IEC 27001'], ['Python o SQL per l’analisi dei dati', 'Uso Python e SQL per analizzare dati'], ['Inglese B2', 'Inglese B2']],
     ral:[36000, 42000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Colloquio fissato con il responsabile del rischio ICT, su Teams', k:'nivra'},
   'Quarzo Energia':{settore:'Energia', sede:'Torino', dim:'circa 900 dipendenti', anno:1998,
     storia:'Fornisce luce e gas a famiglie e imprese del Nord-Ovest. Dal 2020 investe nell’analisi dei consumi dei clienti.',
     contratto:'Tempo determinato, 12 mesi', modo:'In sede',
     compiti:['Preparare report sui consumi', 'Aggiornare le dashboard per il marketing'],
-    requisiti:['SQL', 'Power BI'],
+    requisiti:[['SQL', 'SQL'], ['Power BI', 'Power BI']],
     ral:[28000, 30000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Risposta negativa del 12/12'},
   'Orbisa Pagamenti':{settore:'Pagamenti digitali', sede:'Milano', dim:'circa 400 dipendenti', anno:2014,
     storia:'Istituto di pagamento nato nel 2014: gestisce i pagamenti con carta di negozi e siti di commercio elettronico.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Analizzare i rischi operativi e di frode', 'Seguire gli indicatori di rischio', 'Collaborare con la funzione di compliance'],
-    requisiti:['Laurea scientifica o economica', 'SQL', 'Conoscenza della normativa sui pagamenti (PSD2)'],
+    requisiti:[['Laurea scientifica o economica', 'Laurea magistrale in Matematica applicata'], ['SQL', 'SQL'], ['Conoscenza della normativa sui pagamenti (PSD2)']],
     ral:[35000, 40000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Offerta ricevuta il 17/12: tempo indeterminato, RAL 38.000 €'},
   'Tessera Retail':{settore:'Abbigliamento', sede:'Verona', dim:'circa 2.500 dipendenti', anno:1985,
     storia:'Catena di negozi di abbigliamento con 210 punti vendita in Italia.',
     contratto:'Tempo indeterminato', modo:'In sede',
     compiti:['Raccogliere i requisiti dei reparti', 'Analizzare vendite e scorte'],
-    requisiti:['Excel avanzato', 'Esperienza nel commercio al dettaglio'],
-    ral:[30000, 33000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', canale:'Portale di annunci', ultimo:'Risposta negativa del 10/12'},
+    requisiti:[['Excel avanzato', 'Excel avanzato'], ['Esperienza nel commercio al dettaglio']],
+    ral:[30000, 33000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', stima:true, canale:'Portale di annunci', ultimo:'Risposta negativa del 10/12'},
   'Corvina Tech':{settore:'Software per la logistica', sede:'Padova', dim:'circa 80 dipendenti', anno:2019,
     storia:'Sviluppa software che pianifica i percorsi dei mezzi di trasporto. Usa modelli di previsione e, dal 2025, assistenti basati su modelli linguistici.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 1 giorno in sede',
     compiti:['Sviluppare servizi Python con modelli linguistici', 'Misurare la qualità delle risposte', 'Integrare le API dei modelli nei prodotti'],
-    requisiti:['Python', 'Esperienza con modelli di machine learning', 'Git'],
+    requisiti:[['Python', 'Python'], ['Esperienza con modelli di machine learning'], ['Git']],
     ral:[40000, 48000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Prova tecnica consegnata, in attesa della data del colloquio finale', k:'corvina'},
   'Ombrina AI':{settore:'Software e intelligenza artificiale', sede:'Firenze', dim:'circa 40 dipendenti', anno:2021,
     storia:'Startup nata nel 2021 che sviluppa assistenti vocali per il servizio clienti delle aziende di trasporto.',
     contratto:'Stage extracurricolare, 6 mesi', modo:'Ibrido, 3 giorni in sede',
     compiti:['Preparare e pulire i dati per l’addestramento dei modelli', 'Misurare la qualità delle risposte degli assistenti'],
-    requisiti:['Laurea in materie scientifiche', 'Python', 'Basi di machine learning'],
+    requisiti:[['Laurea in materie scientifiche', 'Laurea magistrale in Matematica applicata'], ['Python', 'Python'], ['Basi di machine learning']],
     ral:null, compenso:'800 € al mese', fonteRal:'indennità di tirocinio indicata nell’annuncio: non è una RAL', canale:'Portale di annunci', ultimo:'Candidatura ricevuta, in attesa di risposta'},
   'Banca Verdisa':{settore:'Gruppo bancario', sede:'Milano', dim:'circa 3.000 dipendenti', anno:1952,
     storia:'Gruppo bancario del Nord Italia. Ogni anno assume neolaureati con un programma di 18 mesi che ruota tra rischi, dati e finanza.',
     contratto:'Graduate program, 18 mesi con tre rotazioni', modo:'In sede, 4 giorni a settimana',
     compiti:['Tre rotazioni di sei mesi: rischi, dati, finanza', 'Un progetto finale presentato alla direzione'],
-    requisiti:['Laurea magistrale da non più di 12 mesi', 'Inglese B2', 'Disponibilità a cambiare ufficio a ogni rotazione'],
+    requisiti:[['Laurea magistrale conseguita nel 2025 o nel 2026'], ['Inglese B2', 'Inglese B2'], ['Disponibilità a cambiare ufficio a ogni rotazione']],
     ral:null, compenso:'Non indicato', fonteRal:'il programma non pubblica una RAL: il compenso si conosce al colloquio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'verdisa'},
   'Ardesia Bank':{settore:'Banca online', sede:'Milano', dim:'circa 600 dipendenti', anno:2012,
     storia:'Banca solo online nata nel 2012, con conti correnti e prestiti per privati.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 3 giorni in sede',
     compiti:['Verificare la conformità dei processi alle norme bancarie', 'Seguire i controlli antiriciclaggio'],
-    requisiti:['Laurea in giurisprudenza o economia', 'Conoscenza della normativa antiriciclaggio'],
+    requisiti:[['Laurea in Giurisprudenza o Economia'], ['Conoscenza della normativa antiriciclaggio'], ['Excel avanzato', 'Excel avanzato']],
+    graditi:[['Inglese B2', 'Inglese B2']],
     ral:[37000, 41000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'ardesia'},
   'Fiordo Data':{settore:'Analisi dei dati per la sanità', sede:'Firenze', dim:'circa 60 dipendenti', anno:2020,
     storia:'Startup nata nel 2020 che analizza i dati delle liste d’attesa per ospedali e regioni.',
     contratto:'Tempo indeterminato', modo:'Da remoto, con un incontro al mese in sede',
     compiti:['Costruire modelli sui tempi d’attesa', 'Preparare analisi per i clienti pubblici'],
-    requisiti:['Python', 'Statistica', 'Inglese B2'],
+    requisiti:[['Laurea in materie scientifiche', 'Laurea magistrale in Matematica applicata'], ['Python', 'Python'], ['Inglese B2', 'Inglese B2']],
+    graditi:[['Statistica'], ['scikit-learn e Git']],
     ral:[33000, 38000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Segnata come inviata da te', k:'fiordo'},
   'Quilvia Labs':{settore:'Software e intelligenza artificiale per le assicurazioni', sede:'Milano', dim:'circa 90 dipendenti', anno:2020,
     storia:'Nata nel 2020, sviluppa assistenti che leggono le denunce di sinistro e preparano la pratica per il liquidatore. Lavora con compagnie italiane e spagnole.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Sviluppare assistenti basati su modelli linguistici', 'Misurare la qualità delle risposte su casi reali', 'Seguire i modelli una volta in produzione'],
-    requisiti:['Python', 'Esperienza con modelli linguistici o RAG', 'Inglese B2'],
+    requisiti:[['Python', 'Python'], ['Esperienza con modelli linguistici o RAG'], ['Inglese B2', 'Inglese B2']],
     ral:[39000, 46000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'quilvia'},
   'Ostrena Assicurazioni':{settore:'Assicurazioni', sede:'Bologna', dim:'circa 1.200 dipendenti', anno:1964,
     storia:'Compagnia assicurativa emiliana nata nel 1964, con rami danni e vita. Nel 2025 ha riunito in un’unica funzione i rischi operativi e quelli ICT.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 3 giorni in sede',
     compiti:['Misurare i rischi operativi e ICT dei processi', 'Aggiornare gli indicatori di rischio per il comitato', 'Seguire le verifiche sui fornitori ICT'],
-    requisiti:['Laurea in discipline economiche o scientifiche', 'Conoscenza di DORA', 'Excel avanzato e SQL'],
+    requisiti:[['Laurea in discipline economiche o scientifiche', 'Laurea magistrale in Matematica applicata'], ['Excel avanzato e SQL', 'SQL, Power BI, Excel avanzato'],
+      ['Esperienza nell’analisi dei rischi ICT', 'Analisi dei rischi ICT sui servizi in outsourcing per le banche clienti']],
+    graditi:[['Conoscenza di DORA'], ['Conoscenza della ISO/IEC 27001'], ['Power BI', 'Power BI'], ['Inglese B2', 'Inglese B2']],
     ral:[34000, 39000], fonteRal:'indicata nell’annuncio', canale:'Portale di annunci', ultimo:'Segnata come inviata da te', k:'ostrena'},
   'Calvesa Finanza':{settore:'Credito al consumo', sede:'Roma', dim:'circa 700 dipendenti', anno:2003,
     storia:'Società finanziaria nata nel 2003 che concede prestiti personali e cessioni del quinto. È vigilata dalla Banca d’Italia e soggetta a DORA.',
     contratto:'Tempo indeterminato', modo:'Ibrido, 2 giorni in sede',
     compiti:['Mappare i rischi ICT dei sistemi di erogazione', 'Raccogliere le evidenze per audit e vigilanza', 'Seguire i piani di continuità operativa'],
-    requisiti:['Conoscenza di DORA e della ISO/IEC 27001', 'Due anni nel rischio ICT o nella sicurezza', 'Inglese B1'],
-    ral:[35000, 41000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'calvesa'},
-  // L-021: annunci con il voto basso, lontani da ciò che cerchi; nessuna proposta per il CV
+    requisiti:[['Conoscenza di DORA e della ISO/IEC 27001'], ['Due anni di esperienza nel rischio ICT', 'lavoro da due anni nell’analisi dei rischi informatici'], ['Inglese B2', 'Inglese B2']],
+    graditi:[['Python o SQL', 'Python, SQL']],
+    ral:[35000, 41000], fonteRal:'non indicata nell’annuncio: stima su annunci simili', stima:true, canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te', k:'calvesa'},
+  // L-021: annunci lontani da ciò che cerchi, senza proposte per il CV
   'Halvora Retail':{settore:'Grande distribuzione', sede:'Verona', dim:'circa 900 dipendenti', anno:1988,
     storia:'Catena di negozi di arredamento nata a Verona nel 1988, con 40 punti vendita nel Nord Est.',
     contratto:'Tempo indeterminato', modo:'In sede',
     compiti:['Raccogliere i dati di vendita dei negozi', 'Preparare i report settimanali per i responsabili di zona'],
-    requisiti:['Laurea in economia', 'Excel avanzato', 'Esperienza nel commercio al dettaglio'],
+    requisiti:[['Laurea in Economia'], ['Excel avanzato', 'Excel avanzato'], ['Esperienza nel commercio al dettaglio']],
     ral:[27000, 30000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te'},
   'Brumelia Servizi':{settore:'Servizi amministrativi per le imprese', sede:'Napoli', dim:'circa 40 dipendenti', anno:2011,
     storia:'Società nata nel 2011 che tiene la contabilità e gli archivi di piccole imprese della Campania.',
     contratto:'Tempo determinato, 6 mesi', modo:'In sede',
     compiti:['Inserire fatture e documenti nel gestionale', 'Tenere in ordine l’archivio dei clienti'],
-    requisiti:['Diploma', 'Uso del pacchetto Office'],
+    requisiti:[['Diploma in Amministrazione, Finanza e Marketing'], ['Esperienza con le fatture'], ['Uso di un programma di contabilità']],
     ral:[19000, 21000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te'},
   'Mirtesa Energia':{settore:'Energia da fonti rinnovabili', sede:'Torino', dim:'circa 250 dipendenti', anno:2009,
     storia:'Produce energia da impianti fotovoltaici in Piemonte e Liguria dal 2009.',
     contratto:'Tempo determinato, 12 mesi', modo:'In sede',
     compiti:['Controllare i dati di produzione degli impianti', 'Aggiornare i cruscotti per la manutenzione'],
-    requisiti:['Laurea in ingegneria', 'Excel e Power BI', 'Disponibilità a trasferte negli impianti'],
+    requisiti:[['Laurea in Ingegneria'], ['Excel e Power BI', 'Power BI, Excel avanzato'], ['Disponibilità a trasferte negli impianti']],
     ral:[26000, 29000], fonteRal:'indicata nell’annuncio', canale:'Sito carriere dell’azienda', ultimo:'Segnata come inviata da te'},
 };
 const pagaScheda = d => d.ral ? `${euro(d.ral[0])} – ${euro(d.ral[1])}` : d.compenso;
 
+// il voto delle candidature inviate è quello di quando sono state inviate; quello dei nuovi annunci lo calcola `valuta`
 const ESEMPI = [
   {az:'Lumetra Analytics', pos:'AI Engineer', dove:'Milano', voto:5, data:'16/12', stato:'attesa', cv:2},
   {az:'Banca Selvara', pos:'Risk Analyst', dove:'Firenze', voto:4, data:'15/12', stato:'attesa', cv:2},
@@ -1686,19 +1747,71 @@ const ESEMPI = [
   {az:'Orbisa Pagamenti', pos:'Risk Analyst', dove:'Milano', voto:4, data:'04/12', stato:'offerta', cv:2},
   {az:'Tessera Retail', pos:'Business Analyst', dove:'Verona', voto:3, data:'03/12', stato:'rifiutata', cv:0},
   {az:'Corvina Tech', pos:'AI Engineer', dove:'Padova', voto:4, data:'01/12', stato:'colloquio', cv:1},
-  {az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', voto:4, data:'', stato:'nuovo'},
-  {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', voto:3, data:'', stato:'nuovo'},
-  {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', voto:4, data:'', stato:'nuovo'},
+  {az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', data:'', stato:'nuovo'},
+  {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', data:'', stato:'nuovo'},
+  {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', data:'', stato:'nuovo'},
   // L-021: anche gli annunci con il voto basso arrivano tra i nuovi, come nel sito vero; il filtro sul voto li nasconde
-  {az:'Halvora Retail', pos:'Business Analyst', dove:'Verona', voto:2, data:'', stato:'nuovo'},
-  {az:'Brumelia Servizi', pos:'Addetto all’inserimento dati', dove:'Napoli', voto:1, data:'', stato:'nuovo'},
+  {az:'Halvora Retail', pos:'Business Analyst', dove:'Verona', data:'', stato:'nuovo'},
+  {az:'Brumelia Servizi', pos:'Addetto all’inserimento dati', dove:'Napoli', data:'', stato:'nuovo'},
 ];
 // una voce di esempio prende contratto, RAL e canale dalla sua scheda; `eta` è l'opposto dell'ordine d'arrivo (più recenti prima)
 function voceEsempio(o, n){
   const d = SCHEDE[o.az];
-  return Object.assign(o, {id:o.az, contratto:d.contratto, paga:pagaScheda(d), ralMax:d.ral ? d.ral[1] : 0, eta:-n, pubblicato:'', link:'',
+  Object.assign(o, {id:o.az, contratto:d.contratto, paga:pagaScheda(d), ralMax:d.ral ? d.ral[1] : 0, eta:-n, pubblicato:'', link:'',
     canale:d.canale, ultimo:d.ultimo, src:d});
+  return o.stato === 'nuovo' ? valuta(o) : o;
 }
+// ------------------------------------------------ L-033: il voto dai soli criteri o dal CV di esempio
+// `strada` dice da dove viene il voto dei nuovi annunci: è una sola per tutti, si riparte sempre dai criteri e non si salva nel browser.
+// Una voce valutata ha in `origine` la strada del suo voto. Le candidature di esempio non ce l'hanno: la loro scheda resta quella di prima.
+let strada = 'criteri';
+const ORIGINE = {
+  criteri:{lunga:'dai criteri di ricerca', breve:'dai criteri', tessera:'criteri',
+    fascia:['Voto dai criteri di ricerca.', 'Il CV non conta. Voti di esempio: non cambiano se modifichi i criteri.', 'Usa il CV di esempio'],
+    voce:'quanto l’annuncio è vicino a ciò che cerchi. Non guarda il CV.',
+    inCv:['In «Cerca lavoro» il voto degli annunci viene dai soli criteri. Puoi farlo venire dal CV di esempio.', 'Scegli in Cerca lavoro']},
+  cv:{lunga:'dal CV di esempio', breve:'dal CV di esempio', tessera:'CV',
+    fascia:['Voto dal CV di esempio.', 'Dice quanti requisiti dell’annuncio ci sono nel CV. Voti di esempio: non cambiano se modifichi i criteri.', 'Torna ai soli criteri'],
+    voce:'quanti requisiti dell’annuncio ci sono nel CV. Nella demo il confronto è scritto a mano.',
+    inCv:['In «Cerca lavoro» il voto degli annunci viene dal CV di esempio, quello di base. Le modifiche che accetti per un’offerta non lo cambiano.', 'Vai a Cerca lavoro']},
+};
+// La regola del voto dal CV: gli obbligatori coperti valgono il 70%, i preferenziali il 30%; senza preferenziali contano solo gli obbligatori.
+// Il 5 c'è solo con tutti gli obbligatori. Si confrontano numeri interi (n su d, per cento), così un valore esatto sul bordo è nella fascia giusta.
+// Senza nessun obbligatorio non c'è voto né percentuale, come nel grafo: oggi nessuna scheda è in questo caso, e la pagina non ha un testo per dirlo
+const FASCE_VOTO = [[85, 5], [70, 4], [50, 3], [30, 2]];
+function votoDalCv(obbligatoriCoperti, obbligatori, preferenzialiCoperti, preferenziali){
+  if (!obbligatori) return {voto:null, percentuale:null};
+  const [n, d] = preferenziali ? [70 * obbligatoriCoperti * preferenziali + 30 * preferenzialiCoperti * obbligatori, obbligatori * preferenziali]
+    : [100 * obbligatoriCoperti, obbligatori];
+  const fascia = FASCE_VOTO.find(([soglia, voto]) => n >= soglia * d && (voto < 5 || obbligatoriCoperti === obbligatori));
+  return {voto: fascia ? fascia[1] : 1, percentuale: Math.floor((2 * n + d) / (2 * d))};
+}
+const coperti = v => v.filter(([, nelCv]) => nelCv).length;
+function contoCv(d){ const g = d.graditi || []; return [coperti(d.requisiti), d.requisiti.length, coperti(g), g.length]; }
+// la «Corrispondenza stimata» da cui parte la revisione del CV è la stessa percentuale da cui nasce il voto
+const percentualeCv = az => votoDalCv(...contoCv(SCHEDE[az])).percentuale;
+// La regola del voto dai criteri, quella del sito vero (_valuta), sui criteri di esempio e non su quelli modificati: si parte da 5, il minimo è 1.
+// `righe`: segno (come nell'elenco `perche`), motivo e punti tolti, nell'ordine posizione, città, contratto, RAL
+function votoDaiCriteri(a){
+  const d = SCHEDE[a.az], c = PREDEFINITI(), soglia = Number(c.ral), tipo = CONTRATTI.find(x => d.contratto.startsWith(x)) || d.contratto;
+  const settore = SETTORI.map(s => s[1]).find(s => s.includes(a.pos) && s.some(p => c.ruoli.includes(p))), vicina = settore && c.ruoli.find(p => settore.includes(p));
+  const righe = [
+    c.ruoli.includes(a.pos) ? ['si', `${a.pos} è tra le posizioni dei criteri`, 0]
+      : ['forse', vicina ? `Posizione vicina a «${vicina}», stesso settore` : `${a.pos} non è tra le posizioni dei criteri`, 1],
+    c.citta.includes(a.dove) ? ['si', `${a.dove} è tra le città dei criteri`, 0] : ['forse', `${a.dove} non è tra le città dei criteri`, 1],
+    c.contratti.includes(tipo) ? ['si', `${tipo}: tra i contratti dei criteri`, 0] : ['no', `${tipo}: non è tra i contratti dei criteri`, 3],
+    !CON_SOGLIA.includes(tipo) ? ['si', `${tipo}: la RAL minima vale solo per tempo indeterminato e determinato`, 0]
+      : !d.ral || d.stima ? ['forse', 'L’annuncio non indica la RAL', 1]       // una stima non è una RAL indicata
+      : d.ral[1] < soglia ? ['no', `RAL sotto la soglia di ${euro(soglia)}`, 3]
+      : d.ral[0] >= soglia ? ['si', `RAL sopra la soglia di ${euro(soglia)}`, 0] : ['forse', `RAL a cavallo della soglia di ${euro(soglia)}: nessun punto in meno`, 0],
+  ];
+  return {voto: Math.max(1, 5 - righe.reduce((t, [, , p]) => t + p, 0)),
+    righe: righe.map(([s, t, p]) => [s, p ? `${t}: ${p === 1 ? '1 punto' : p + ' punti'} in meno` : t])};
+}
+const votoDi = a => (strada === 'cv' ? votoDalCv(...contoCv(SCHEDE[a.az])) : votoDaiCriteri(a)).voto;
+// «voto 4 su 5 dai criteri»: in «Ultime attività» ogni riga con un voto dice da dove viene, con la strada di quando la riga nasce
+const votoDetto = a => `voto ${votoDi(a)} su 5 ${ORIGINE[strada].breve}`;
+function valuta(r){ r.voto = votoDi(r); r.origine = strada; return r; }
 cand.push(...ESEMPI.map(voceEsempio));
 // già tuo: è tra i nuovi annunci o le candidature. Quelli che i controlli fermano (chi, no) rientrano: il controllo si ripete
 const giaTuo = a => !a.chi && !a.no && cand.some(r => r.az === a.az);
@@ -1776,7 +1889,7 @@ function arriva(a){
   if (cand.some(r => r.az === a.az) || !ha(SCHEDE, a.az)) return;
   for (const r of cand) r.fresco = false;
   for (const p of document.querySelectorAll('#nuovi .pill.att')) p.remove();
-  const r = voceEsempio({az:a.az, pos:a.pos, dove:a.dove, voto:a.voto, data:'', stato:'nuovo', fresco:true}, cand.length);
+  const r = voceEsempio({az:a.az, pos:a.pos, dove:a.dove, data:'', stato:'nuovo', fresco:true}, cand.length);
   cand.push(r);
   const tutti = nuoviAnnunci().map(conIndice);
   controlliNu(tutti);
@@ -1802,6 +1915,36 @@ function partePrep(altri){
     crea('h4', '', 'Domande che potrebbero farti'), domande, crea('h4', '', 'Punti del tuo CV da saper raccontare'), punti,
     crea('h4', '', 'Requisiti che il CV non copre'), requisiti);
 }
+// L-033: le parti che spiegano un voto. Dai criteri: le quattro righe con i punti tolti. Dal CV: requisito per requisito, prima quelli che mancano
+const REGOLA_CRITERI = 'Si parte da 5 e si tolgono i punti indicati; il minimo è 1. Valgono i criteri di esempio, anche se li modifichi.';
+const PESI_CV = {con:'Gli obbligatori valgono il 70% del voto, i preferenziali il 30%. Il 5 c’è solo se nel CV ci sono tutti gli obbligatori.',
+  senza:'L’annuncio non ha requisiti preferenziali: contano solo gli obbligatori. Il 5 c’è solo se nel CV ci sono tutti.'};
+const CV_DI_BASE = 'Il confronto usa il CV di base, non quello adattato a un’offerta.';
+const MANCA_CV = {si:`«Manca» vuol dire che il CV non lo dice, non che la persona non lo sappia fare. Ci si può candidare con qualunque voto. ${CV_DI_BASE}`,
+  no:`Nel CV ci sono tutti i requisiti dell’annuncio. ${CV_DI_BASE}`};
+function percheDaiCriteri(r){
+  return [crea('h4', '', 'Perché questo voto'), crea('ul', 'perche', ...votoDaiCriteri(r).righe.map(([s, t]) => { const li = crea('li', '', t); li.dataset.s = s; return li; })),
+    crea('p', 'muted', REGOLA_CRITERI)];
+}
+function requisitoCv([t, nelCv]){
+  const segno = crea('i', '', nelCv ? '✓' : '!'); segno.setAttribute('aria-hidden', 'true');
+  const li = crea('li', '', segno, crea('div', 'req-t', crea('span', '', t), ' ', crea('span', nelCv ? 'pill ok' : 'pill att', nelCv ? 'C’è nel CV' : 'Manca nel CV')),
+    nelCv && crea('p', 'muted', `Nel CV: «${nelCv}»`));
+  li.dataset.s = nelCv ? 'c' : 'm';
+  return li;
+}
+function requisitiDi(r){
+  const d = r.src, g = d.graditi || [], nomi = v => elencoVoci(v.map(([t]) => t));
+  if (!r.origine) return [crea('h4', '', 'Requisiti'), nomi(d.requisiti)];
+  if (r.origine === 'criteri') return [crea('h4', '', 'Requisiti obbligatori'), nomi(d.requisiti), ...(g.length ? [crea('h4', '', 'Requisiti preferenziali'), nomi(g)] : [])];
+  const [oc, ot, pc, pt] = contoCv(d), elenco = v => crea('ul', 'req', ...[...v.filter(x => !x[1]), ...v.filter(x => x[1])].map(requisitoCv));
+  return [crea('h4', '', `Requisiti obbligatori: ${oc} su ${ot} nel CV`), elenco(d.requisiti),
+    ...(pt ? [crea('h4', '', `Requisiti preferenziali: ${pc} su ${pt} nel CV`), elenco(g)] : []),
+    crea('p', 'muted', pt ? PESI_CV.con : PESI_CV.senza), crea('p', 'muted', oc + pc < ot + pt ? MANCA_CV.si : MANCA_CV.no)];
+}
+// la voce «Voto»: per una candidatura segnata durante la visita voto e origine sono quelli di quel momento; quelle di esempio hanno la frase di prima
+const voceVoto = r => !r.origine ? `${Number(r.voto)} su 5: quanto l’annuncio è vicino a ciò che cerchi. Non guarda il CV.`
+  : `${Number(r.voto)} su 5, ${ORIGINE[r.origine].lunga}: ${ORIGINE[r.origine].voce}${inviata(r.stato) ? ' È il voto di quando l’hai segnata come inviata.' : ''}`;
 // le parti della demo: «L’azienda», «La posizione» (con «Apri l’annuncio…» in fondo), RAL o compenso confrontati con la RAL minima della ricerca
 function partiEsempio(r, apri){
   const d = r.src, soglia = Number(st.ral) || 0;
@@ -1812,8 +1955,8 @@ function partiEsempio(r, apri){
   const azienda = crea('section', '', crea('h3', '', 'L’azienda'), crea('p', '', d.storia),
     coppie([['Settore', d.settore], ['Sede', d.sede], ['Dimensione', d.dim], ['Fondata nel', String(d.anno)]]));
   const posizione = crea('section', '', crea('h3', '', 'La posizione'),
-    coppie([['Ruolo', r.pos], ['Contratto', d.contratto], ['Modalità', d.modo], ['Voto', `${Number(r.voto)} su 5: quanto l’annuncio è vicino a ciò che cerchi. Non guarda il CV.`]]),
-    crea('h4', '', 'Cosa farai'), elencoVoci(d.compiti), crea('h4', '', 'Requisiti'), elencoVoci(d.requisiti), ...apri);
+    coppie([['Ruolo', r.pos], ['Contratto', d.contratto], ['Modalità', d.modo], ['Voto', voceVoto(r)]]), ...(r.origine === 'criteri' ? percheDaiCriteri(r) : []),
+    crea('h4', '', 'Cosa farai'), elencoVoci(d.compiti), ...requisitiDi(r), ...apri);
   const ral = crea('section', 'sc-ral', crea('h3', '', d.ral ? 'RAL' : 'Compenso'), crea('p', 'cifra', pagaScheda(d)), crea('p', 'muted', d.fonteRal), crea('p', '', confronto));
   return [azienda, posizione, ral];
 }
@@ -1841,13 +1984,57 @@ const FONTE = {
     return x;
   },
   elenco: () => ({vuoto:'Nessun annuncio nuovo. Quando ne arriva uno che passa i controlli, lo trovi qui.', coda:'', senzaFiltri:false}),
-  // il CV inviato si fissa quando la segni come inviata; tornata tra i nuovi annunci, non c'è più. Poi i numeri simulati
+  // il CV inviato si fissa quando la segni come inviata; tornata tra i nuovi annunci, non c'è più e il voto è quello della strada di adesso. Poi i numeri simulati
   cambiato(r, prima){
     if (inviata(r.stato) && !inviata(prima)) r.cv = cvAdesso(r);
     if (!inviata(r.stato)){ r.cv = undefined; r.fisso = false; }
+    if (r.stato === 'nuovo') valuta(r);
     disegnaKpi();
   },
 };
+// L-033: ciò che dice la strada fuori dall'elenco: l'opzione in «Nuova ricerca», la fascia sopra i filtri, la riga in «Il file del CV»,
+// la fine del riepilogo di «Avvia la ricerca», se c'è. Le due opzioni stanno nell'ordine di ORIGINE: anche il loro valore si riscrive,
+// così un valore cambiato a mano non lascia scelta l'opzione sbagliata
+const fraseVoto = () => `Voto: ${ORIGINE[strada].lunga}.`;
+function disegnaStrada(){
+  const o = ORIGINE[strada], voci = Object.keys(ORIGINE), fine = $('#esito-voto');
+  document.querySelectorAll('#campo-voto input').forEach((x, i) => { x.value = voci[i]; x.checked = x.value === strada; });
+  if (fine) fine.textContent = fraseVoto();
+  $('#voto-fascia p').replaceChildren(crea('b', '', o.fascia[0]), ' ', o.fascia[1]);
+  $('#voto-fascia button').textContent = o.fascia[2];
+  $('#cv-voto').replaceChildren(o.inCv[0], ' ', aDentro('#cerca', o.inCv[1]));
+}
+const zittisciStrada = () => { $('#voto-esito').textContent = ''; };
+// Cambiando strada tutti i nuovi annunci si rivalutano insieme, in un colpo solo; i filtri tornano a «Tutti», l'ordine resta.
+// Le candidature non si toccano. Il fuoco resta sul comando usato, perché né l'opzione né il pulsante si rifanno.
+// Vale solo un testo tra quelli di ORIGINE (un elenco con dentro «cv» no); con ogni altro valore tutto resta com'è e le opzioni tornano sulla strada che vale
+function scegliStrada(s){
+  if (typeof s !== 'string' || !ha(ORIGINE, s) || s === strada){ disegnaStrada(); return; }
+  strada = s;
+  const nuovi = nuoviAnnunci(), n = nuovi.length, filtrati = votoNu !== 1 || !!contrNu || !!cittaNu;
+  nuovi.forEach(([r]) => valuta(r));
+  votoNu = 1; contrNu = ''; cittaNu = '';
+  disegnaStrada(); disegnaNuovi();
+  document.querySelectorAll('#nuovi .fresca').forEach(x => x.classList.remove('fresca'));      // nessuna animazione: la riga non è arrivata adesso
+  $('#voto-esito').textContent = (n ? `${n === 1 ? '1 annuncio rivalutato' : `${n} annunci rivalutati`}: voto ${ORIGINE[s].lunga}.`
+    : `Nessun annuncio da rivalutare: i prossimi avranno il voto ${ORIGINE[s].lunga}.`) + (filtrati ? ' I filtri su voto, contratto e città sono stati tolti.' : '');
+}
+$('#campo-voto').addEventListener('change', e => scegliStrada(e.target.value));
+$('#voto-fascia button').addEventListener('click', () => scegliStrada(strada === 'cv' ? 'criteri' : 'cv'));
+// il messaggio si svuota al primo cambio di filtro o di ordine, e andando in un'altra sezione (mostraVista)
+$('#nu-filtri').addEventListener('click', e => { if (e.target.closest('button')) zittisciStrada(); });
+for (const x of ['#nu-contratto', '#nu-citta', '#nu-ordine']) $(x).addEventListener('change', zittisciStrada);
+// nella riga di un nuovo annuncio: sotto il voto, da dove viene (il lettore di schermo sente la forma intera); con il CV anche quanti requisiti copre
+function origineTessera(r){
+  const o = ORIGINE[r.origine], muto = t => { const e = crea('span', 'muted', t); e.setAttribute('aria-hidden', 'true'); return e; };
+  return [muto('su 5'), muto(o.tessera), crea('span', 'sr', ` su 5, voto ${o.lunga}`)];
+}
+function rigaNelCv(r){
+  if (r.origine !== 'cv') return null;
+  const [oc, ot, pc, pt] = contoCv(r.src);
+  return crea('span', 'sotto', `Nel CV: obbligatori ${oc} su ${ot}${pt ? `, preferenziali ${pc} su ${pt}` : ''}`);
+}
+disegnaStrada();
 // i pulsanti della scheda che ci sono solo nelle demo
 $('#sc-corpo').addEventListener('click', e => {
   const b = e.target.closest('button[data-az][data-i]'); if (!b) return;
@@ -1910,6 +2097,8 @@ const MODELLO = {slot:'e2b1', tipo:'Risultato più concreto', dopo:'Pulizia e an
   motivo:'L’annuncio chiede esperienza con modelli predittivi.', conferma:'Da confermare: accetta solo se il modello l’hai fatto davvero.', domanda:'modello', punti:7};
 const LLM = {slot:'competenze', tipo:'Competenza richiesta', dopo:'Python, SQL, Power BI, modelli linguistici e RAG (progetti personali), Excel avanzato, Inglese B2',
   motivo:'L’annuncio cita i modelli linguistici (LLM).', conferma:'Da confermare: accetta solo se hai davvero questi progetti.', domanda:'llm', punti:8};
+// L-033: per i sei nuovi annunci con una revisione la partenza (`base`) è la percentuale del voto dal CV, calcolata dai requisiti;
+// per le quattro offerte già inviate resta il numero di quando sono state inviate
 const OFFERTE = {
   nivra:{az:'Nivra Insurtech', pos:'ICT Risk Specialist', dove:'Milano', base:64, proposte:[PROFILO_ICT, DORA, AUDIT, ISO]},
   corvina:{az:'Corvina Tech', pos:'AI Engineer', dove:'Padova', base:52, proposte:[
@@ -1929,26 +2118,28 @@ const OFFERTE = {
     {slot:'formazione', tipo:'Dettaglio utile', dopo:'Laurea magistrale in Matematica applicata, tesi su modelli statistici per il rischio',
       motivo:'Una tesi sul rischio è un punto a favore per una banca.', conferma:'Da confermare: il titolo della tesi va scritto com’è.', punti:4},
   ]},
-  fiordo:{az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', base:54, proposte:[
+  fiordo:{az:'Fiordo Data', pos:'Data Scientist', dove:'Firenze', base:percentualeCv('Fiordo Data'), proposte:[
     {slot:'profilo', tipo:'Profilo più mirato', dopo:'Laureata in Matematica, analizzo dati e costruisco modelli statistici in Python. Dal lavoro sui rischi ICT porto rigore e attenzione alla qualità dei dati.',
       motivo:'Per un ruolo da Data Scientist il profilo deve partire dall’analisi dei dati.', punti:7},
-    {...MODELLO, punti:6},
+    {...MODELLO, motivo:'Tra i compiti c’è costruire modelli sui tempi d’attesa: se durante lo stage ne hai costruito uno, va detto.', punti:6},
     {slot:'competenze', tipo:'Competenze richieste', dopo:'Python (pandas, scikit-learn), SQL, Git, statistica, Power BI, Excel avanzato, Inglese B2',
-      motivo:'Statistica e scikit-learn sono i requisiti principali.', conferma:'Da confermare: tieni scikit-learn e Git solo se li sai usare.', domanda:'sklearn', punti:7},
+      motivo:'Statistica, scikit-learn e Git sono tra i requisiti preferenziali e mancano nel CV.', conferma:'Da confermare: tieni scikit-learn e Git solo se li sai usare.', domanda:'sklearn', punti:7},
   ]},
-  quilvia:{az:'Quilvia Labs', pos:'AI Engineer', dove:'Milano', base:53, proposte:[PROFILO_AI, {...MODELLO, punti:6}, LLM]},
-  ostrena:{az:'Ostrena Assicurazioni', pos:'Risk Analyst', dove:'Bologna', base:63, proposte:[DORA, KRI, {...ISO, motivo:'L’annuncio chiede di conoscere le norme sulla sicurezza delle informazioni. Scritta così non sembra una certificazione che non hai.'}]},
-  calvesa:{az:'Calvesa Finanza', pos:'ICT Risk Specialist', dove:'Roma', base:61, proposte:[PROFILO_ICT, DORA, AUDIT]},
+  quilvia:{az:'Quilvia Labs', pos:'AI Engineer', dove:'Milano', base:percentualeCv('Quilvia Labs'), proposte:[PROFILO_AI,
+    {...MODELLO, motivo:'Il lavoro è sui modelli: se durante lo stage ne hai costruito uno, va detto.', punti:6}, LLM]},
+  ostrena:{az:'Ostrena Assicurazioni', pos:'Risk Analyst', dove:'Bologna', base:percentualeCv('Ostrena Assicurazioni'), proposte:[{...DORA, punti:5}, {...KRI, punti:4},
+    {...ISO, motivo:'La ISO/IEC 27001 è tra i requisiti preferenziali e manca nel CV. Scritta così non sembra una certificazione che non hai.', punti:3}]},
+  calvesa:{az:'Calvesa Finanza', pos:'ICT Risk Specialist', dove:'Roma', base:percentualeCv('Calvesa Finanza'), proposte:[PROFILO_ICT, DORA, AUDIT]},
 };
 // Demo (L-013, C20): anche Ardesia Bank e Banca Verdisa, nuovi annunci di Cerca lavoro, hanno la loro revisione. Le proposte vengono
 // da compiti e requisiti della loro scheda e non aggiungono esperienze: quelle che il CV non dice restano da confermare con una domanda.
-OFFERTE.ardesia = {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', base:50, proposte:[
+OFFERTE.ardesia = {az:'Ardesia Bank', pos:'Compliance Specialist', dove:'Milano', base:percentualeCv('Ardesia Bank'), proposte:[
   {slot:'profilo', tipo:'Profilo più mirato', dopo:'Laureata in Matematica, da due anni analizzo i rischi per le banche clienti di una società di servizi IT. Uso Python e SQL per controllare i dati e preparare i report.',
     motivo:'Per un ruolo di compliance in banca conviene dire subito che lavori per le banche e che controlli i dati: è la parte del tuo lavoro più vicina ai controlli che il ruolo chiede.', punti:7},
   {...AUDIT, motivo:'Verificare che i processi rispettino le norme vuol dire lavorare con gli audit: se hai raccolto evidenze, va detto.', punti:6},
   {...KRI, motivo:'Seguire i controlli vuol dire leggere degli indicatori: se nei report usi dei KRI, va detto.', punti:5},
 ]};
-OFFERTE.verdisa = {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', base:58, proposte:[
+OFFERTE.verdisa = {az:'Banca Verdisa', pos:'Graduate Program Risk & Data', dove:'Milano', base:percentualeCv('Banca Verdisa'), proposte:[
   {slot:'profilo', tipo:'Profilo più mirato', dopo:'Laureata in Matematica, lavoro tra rischi e dati: da due anni analizzo i rischi ICT con Python e SQL e preparo i report per il comitato rischi.',
     motivo:'Il programma ruota tra rischi, dati e finanza: il profilo deve tenere insieme le prime due cose, che hai già fatto.', punti:6},
   {...MODELLO, motivo:'Una delle tre rotazioni è sui dati: se durante lo stage hai costruito un modello, va detto.', punti:6},
@@ -1996,7 +2187,7 @@ function disegnaPunti(){
   const acc = vive.filter(([, i]) => scelte[chiave(i)] === 'si').length, dec = vive.filter(([, i]) => scelte[chiave(i)]).length;
   $('#cv-punti').innerHTML = `<div class="pp-testa"><span>Corrispondenza stimata con l’annuncio</span><b>${fatta ? ora_ : o.base}%</b></div>
     <div class="barra-p" aria-hidden="true"><u data-sx="${fatta ? (o.base + max) / 100 : 0}"></u><i data-sx="${(fatta ? ora_ : o.base) / 100}"></i></div>
-    <p class="muted">${fatta ? `Se accetti tutte le proposte: ${o.base + max}%. Hai deciso ${dec} proposte su ${vive.length}, accettate ${acc}.`
+    <p class="muted">${fatta ? `Se accetti tutte le proposte: ${o.base + max}%. Hai deciso ${dec} proposte su ${vive.length}, accettate ${acc}. Le modifiche accettate non cambiano il voto dell’annuncio.`
       : inCorso ? 'Revisione in corso: il valore si aggiorna alla fine.' : 'Avvia la revisione per vedere le proposte.'} Stima della demo.</p>`;
   stili($('#cv-punti'));
 }
@@ -2437,6 +2628,7 @@ function mostraVista(){
     disegnaStriscia();
   }
   if (v === 'ufficio') aggiornaCvNuovi();
+  if (cambia) zittisciStrada();
   if (v === 'candidature' && sub !== undefined) scegliFiltro(sub);
   titolo();
   if (cambia || (v === 'profilo' && !suOfferta)) scrollTo({top:0});
