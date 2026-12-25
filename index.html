@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-IqHapP8AFoixyhC/zIjjs82K5PSZjyATjWf145y3/UU='; style-src 'sha256-PDhWHyDbD6l9zrQuLjih0InCC0W+Dd2+qDj9QBCsMR8='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-2zdRBJKAThPpEkqSQWi+YAOc3cQobNGb6ui29sNQMpU='; style-src 'sha256-zTw3logWTmna85McDpKZz0+jCIRhP+iOof3sHLJvV7Y='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -394,8 +394,6 @@ html{-webkit-tap-highlight-color:color-mix(in srgb,var(--pri) 18%,transparent)}
 .kpi div:first-child{padding-left:0}
 .kpi b{font-weight:600;letter-spacing:-.01em}
 @media(max-width:700px){.kpi div:nth-child(3){padding-left:0}}
-/* P6 · Il CV resta in vista mentre si scorrono le proposte, solo sullo schermo largo e alto */
-@media(min-width:1101px) and (min-height:760px){.cv-griglia>section:first-child{position:sticky;top:76px}}
 /* P7 · Un colore proprio: verde petrolio al posto dell'azzurro */
 :root{--pri:light-dark(#0e6b74,#5cc4cc);--pri-bg:light-dark(#e2f1f2,#0d3236);--pri-ink:light-dark(#ffffff,#052a2e)}
 /* P8 · Titoli con più presenza: stesso carattere, scala più decisa */
@@ -435,6 +433,27 @@ nav a[aria-current=page]::before{opacity:1}
 /* aggiunta 2 · il riquadro «Caratteristiche essenziali del CV»: elenco a sinistra, aggiunte a destra; una colonna fino a 900 px */
 .ess-griglia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start;margin-top:12px}
 @media(max-width:900px){.ess-griglia{grid-template-columns:minmax(0,1fr)}}
+/* L-038 · il CV fermo a lato: da 1101 px app.js sposta la colonna del foglio in #cv-fisso; se la finestra è alta almeno 560 px resta ferma e il foglio scorre dentro di sé */
+.cv-lavoro,.cv-scorre{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start}
+#cv-fisso:empty{display:none}
+.foglio{--foglio:light-dark(#fff,#18202b);--ombra-foglio:light-dark(rgb(15 30 51/.18),rgb(0 0 0/.6))}
+@media(min-width:1101px){
+.cv-lavoro{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+.cv-scorre .ess-griglia,.cv-scorre .cv-griglia{grid-template-columns:minmax(0,1fr)}
+.cv-scorre .passi-cv{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1101px) and (min-height:560px){
+#cv-fisso>section{position:sticky;top:76px;max-height:calc(100dvh - 92px);display:flex;flex-direction:column}
+#cv-fisso .cv-file{margin-bottom:6px}
+#cv-fisso #cv-file{min-height:2lh}      /* sempre due righe: il foglio non sale quando il testo si accorcia */
+/* le due sfumature che scorrono col testo coprono le due ombre quando si è in cima o in fondo */
+#cv-fisso .foglio{flex:0 1 auto;min-height:0;overflow-y:auto;padding:24px 28px;scroll-behavior:smooth;
+  background:linear-gradient(var(--foglio) 30%,transparent) top/100% 32px no-repeat local,
+    linear-gradient(transparent,var(--foglio) 70%) bottom/100% 32px no-repeat local,
+    linear-gradient(var(--ombra-foglio),transparent) top/100% 14px no-repeat scroll,
+    linear-gradient(transparent,var(--ombra-foglio)) bottom/100% 14px no-repeat scroll,var(--foglio)}
+}
+@media(prefers-reduced-motion:reduce){#cv-fisso .foglio{scroll-behavior:auto}}
 .ess-lista{list-style:none;margin:0;padding:0}
 .ess-lista li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 .ess-lista i{width:20px;height:20px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;background:var(--warn-bg);color:var(--warn)}
@@ -639,13 +658,73 @@ nav a[aria-current=page]::before{opacity:1}
 @media(pointer:coarse){.opzione{min-height:44px;padding:8px 0}.vedi-cv,.voto-fascia .btn{min-height:44px}}
 /* L-019 Parte 2: «Nuovi annunci» riceve il fuoco dal codice (dopo la ricerca, a scheda chiusa): come i titoli h1, senza contorno */
 #t-nuovi:focus{outline:none}
+/* L-036 (2-schermate-criteri-fissi.md 4) · i criteri scelti, fermi nella colonna quando il pannello è passato. `main` alto quanto ciò che contiene:
+   il codice lo confronta con il pannello per decidere se il riquadro serve. 1001 e 560 cambiano insieme ad ABBASTANZA_GRANDE in ricerca.js */
+.riepilogo{display:none}
+@media(min-width:1001px) and (min-height:560px){
+.app.con-riepilogo{grid-template-rows:auto 1fr}
+.con-riepilogo>aside.pannello{grid-column:1;grid-row:1}
+.con-riepilogo>main{grid-column:2;grid-row:1/span 2}
+.con-riepilogo>.riepilogo{display:block;grid-column:1;grid-row:2;align-self:start;position:sticky;top:76px;padding:16px 20px}
+}
+@media(min-width:1001px){.app>main{align-self:start}}
+.riepilogo dl{margin:8px 0 0;font-size:14px}
+.riepilogo dt{color:var(--muted);font-size:13px}
+.riepilogo dd{margin:0 0 8px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.riepilogo .btn{width:100%;margin-top:4px}
+#riepilogo-nota{margin:0 0 6px}
 /* T2 · il menù sul telefono: la voce attiva resta fuori dalla sfumatura */
 @media(max-width:760px){.menu-passi{scroll-padding-inline:calc(var(--pad) - 10px) 28px}}
 /* sotto i 420 px voci più strette: cerchio 20 px, 6 px di spazio */
 @media(max-width:420px){.menu-passi{padding-inline:calc(var(--pad) - 6px) 28px;scroll-padding-inline:calc(var(--pad) - 6px) 28px}.menu-passi a{padding:0 6px;column-gap:6px}.menu-passi .nr-passo{width:20px;height:20px}}
 @media(max-width:374px){.menu-passi a{font-size:14px}}
+/* la testa ferma della scheda sta sopra ciò che le scorre sotto: i segni del voto e i numeri dei passi sono posizionati */
+#scheda .dlg-testa{z-index:1}
 /* demo pubblica e sito vero: tre voci, sotto i 420 px stanno intere; niente sfumatura */
 @media(max-width:420px){.menu-passi{mask-image:none;padding-inline:calc(var(--pad) - 6px)}}
+/* ---- L-038, 2-schermate.md 2 · i menù a tendina: uguali da chiusi in ogni browser; dove si può, disegnati anche da aperti. Dopo le regole di prima su select */
+select{appearance:none;cursor:pointer;color:var(--ink);background-color:var(--card);padding-right:32px;transition:border-color .15s;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);
+  background-size:5px 5px;background-position:right 17px center,right 12px center;background-repeat:no-repeat}
+select:hover:not(:disabled){border-color:var(--ink2)}
+select:disabled{opacity:.55;cursor:not-allowed}
+.ordina select{padding:4px 32px 4px 10px}
+.sel-stato{padding:4px 32px 4px 10px}
+#nu-contratto,#nu-citta{width:13em}#nu-ordine{min-width:8.5em}
+@supports(appearance:base-select){@media(hover:hover) and (pointer:fine){
+select,::picker(select){appearance:base-select}
+select::picker-icon{display:none}
+select>button{all:unset;flex:1;min-width:0;overflow:hidden}
+selectedcontent{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+::picker(select){margin-block:4px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);
+  box-shadow:0 10px 30px rgb(15 30 51/.14);min-width:anchor-size(width);max-width:min(420px,90vw);max-height:min(340px,60dvh);overflow-y:auto}
+option{display:flex;align-items:center;gap:10px;min-height:34px;padding:6px 10px;border-radius:6px;font-size:14px;white-space:normal;cursor:pointer}
+option:hover,option:focus-visible{background:var(--sub)}
+option:focus-visible{outline-offset:-2px}
+option:checked{color:var(--pri);font-weight:500}
+option::checkmark{content:"✓";order:1;margin-left:auto}
+}}
+/* per ultima: deve vincere sul blocco qui sopra, altrimenti con il contrasto elevato la freccia sparisce */
+@media(forced-colors:active){select{appearance:auto;background-image:none}}
+/* ---- L-038, 3 · «Posizioni» e «Città»: l'elenco sotto il campo. Il titolo di un gruppo è alto al più SPAZIO_TITOLO, in ricerca.js */
+#pos-aiuto{margin:-4px 0 8px}
+.cerca-voce{position:relative}
+.voci{position:absolute;z-index:6;left:0;top:calc(100% + 4px);width:100%;display:flex;flex-direction:column;max-height:min(360px,50dvh);
+  background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgb(15 30 51/.14);overflow:hidden}
+@media(min-width:1001px){.voci{width:380px}}
+.voci-lista{overflow-y:auto;overscroll-behavior:contain;padding:0 6px 6px}
+.voci-titolo{position:sticky;top:0;padding:10px 10px 4px;background:var(--card);color:var(--muted);font-size:12px;font-weight:600}
+.voci-vuoto{padding:12px 16px 4px;color:var(--ink2);font-size:14px}
+.voce-el{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;padding:6px 10px;border-radius:6px;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.voce-el:hover,.voce-el[aria-selected=true]{background:var(--sub)}
+.voce-el[aria-selected=true]{box-shadow:inset 0 0 0 2px var(--pri)}
+.voce-el[aria-disabled=true]{color:var(--muted);cursor:default}
+.voce-nuova{flex:none;margin:6px;color:var(--pri);font-weight:500;background:var(--pri-bg)}
+.voce-gia{flex:none;margin:6px}
+.voci-lista:has(+.voce-nuova),.voci-lista:has(+.voce-gia){border-bottom:1px solid var(--line)}
+.voci-lista+.voce-nuova{margin-top:6px}
+.chip .tua{color:var(--muted);font-size:12px}
+@media(pointer:coarse){.voce-el{min-height:44px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -658,13 +737,13 @@ nav a[aria-current=page]::before{opacity:1}
       <a href="#cv" data-v="profilo" data-t="Il tuo CV"><span class="nr-passo" aria-hidden="true">2</span><span class="voce">Il tuo CV</span></a>
       <a href="#candidature" data-v="candidature" data-t="Candidature"><span class="nr-passo" aria-hidden="true">3</span><span class="voce">Candidature</span></a>
     </nav>
-    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span><span aria-hidden="true">·</span><span class="versione"><span class="sr">, numero di versione </span>2.4.0</span></span>
+    <span class="demo"><i aria-hidden="true"></i><span class="lungo">Versione dimostrativa</span><span class="corto">Demo</span><span aria-hidden="true">·</span><span class="versione"><span class="sr">, numero di versione </span>2.5.0</span></span>
   </div>
 </header>
 
 <div class="wrap app">
   <aside class="pannello" aria-labelledby="t-ricerca">
-    <div class="testa-ricerca"><h2 id="t-ricerca">Nuova ricerca</h2><button type="button" class="btn" id="apri-ricerca" aria-expanded="true" aria-controls="form">Nascondi</button></div>
+    <div class="testa-ricerca"><h2 id="t-ricerca" tabindex="-1">Nuova ricerca</h2><button type="button" class="btn" id="apri-ricerca" aria-expanded="true" aria-controls="form">Nascondi</button></div>
     <p class="muted">Nella demo i criteri restano nel browser e la ricerca non parte</p>
     <form id="form" autocomplete="off">
       <div class="campo" id="campo-voto">
@@ -690,15 +769,22 @@ nav a[aria-current=page]::before{opacity:1}
       </div>
       <div class="campo">
         <label for="citta">Città</label>
-        <div class="row"><input type="text" id="citta" name="citta" list="elenco-citta" placeholder="Aggiungi una città…" autocomplete="off" maxlength="60"><button type="button" class="btn piu" id="add-citta" aria-label="Aggiungi la città">+</button></div>
-        <datalist id="elenco-citta"></datalist>
+        <div class="cerca-voce">
+          <div class="row"><input type="text" id="citta" name="citta" role="combobox" aria-expanded="false" aria-controls="voci-citta" aria-autocomplete="list" placeholder="Cerca una città…" autocomplete="off" maxlength="60"><button type="button" class="btn piu" id="add-citta" aria-label="Aggiungi la città">+</button></div>
+          <div class="voci" id="voci-citta" role="listbox" aria-label="Città" hidden></div>
+        </div>
+        <p class="sr" id="citta-trovate" role="status"></p>
         <div class="chips" id="citta-scelte" aria-live="polite"></div>
         <p id="citta-nota" class="muted nota" role="status"></p>
       </div>
       <div class="campo">
         <label for="pos">Posizioni</label>
-        <div class="row"><input type="text" id="pos" name="posizione" list="elenco-pos" placeholder="Aggiungi una posizione…" autocomplete="off" maxlength="60"><button type="button" class="btn piu" id="add-pos" aria-label="Aggiungi la posizione">+</button></div>
-        <datalist id="elenco-pos"></datalist>
+        <p class="muted" id="pos-aiuto">Scegli dall’elenco o scrivi la tua.</p>
+        <div class="cerca-voce">
+          <div class="row"><input type="text" id="pos" name="posizione" role="combobox" aria-expanded="false" aria-controls="voci-pos" aria-autocomplete="list" aria-describedby="pos-aiuto" placeholder="Cerca una posizione…" autocomplete="off" maxlength="60"><button type="button" class="btn piu" id="add-pos" aria-label="Aggiungi la posizione">+</button></div>
+          <div class="voci" id="voci-pos" role="listbox" aria-label="Posizioni" hidden></div>
+        </div>
+        <p class="sr" id="pos-trovate" role="status"></p>
         <div class="chips" id="pos-scelte" aria-live="polite"></div>
         <p id="pos-nota" class="muted nota" role="status"></p>
       </div>
@@ -721,6 +807,12 @@ nav a[aria-current=page]::before{opacity:1}
       <button type="button" class="link azzera" id="azzera">Torna ai criteri di esempio</button>
     </form>
   </aside>
+  <section class="pannello riepilogo" id="riepilogo" aria-labelledby="t-riepilogo" hidden>
+    <h2 class="h-sez" id="t-riepilogo">Criteri scelti</h2>
+    <dl id="riepilogo-voci"></dl>
+    <p class="muted" id="riepilogo-nota" hidden></p>
+    <button type="button" class="btn" id="riepilogo-cambia">Cambia i criteri</button>
+  </section>
 
   <main id="contenuto" tabindex="-1">
     <section class="vista" id="v-ufficio" aria-labelledby="t-ufficio">
@@ -780,63 +872,68 @@ nav a[aria-current=page]::before{opacity:1}
           <p class="muted nota" id="cv-voto"></p>
         </div>
       </div>
-      <div class="blocco ess" id="ess" aria-labelledby="t-ess">
-        <h3 class="h-sez" id="t-ess">Caratteristiche essenziali del CV<span class="muted" id="ess-conta"></span></h3>
-        <p class="muted">Ciò che ogni CV deve avere, qualunque sia l’offerta. Per ognuna che manca nel CV di esempio c’è un’aggiunta: la accetti o la rifiuti tu, e compare nel CV di base, in ogni CV adattato e nell’anteprima.</p>
-        <div class="ess-griglia">
-          <ol class="ess-lista" id="ess-lista" aria-label="Le 9 caratteristiche"></ol>
-          <section class="ess-agg" aria-labelledby="t-ess-agg">
-            <h4 class="h-sez" id="t-ess-agg">Da aggiungere al CV</h4>
-            <p class="ess-completo" id="ess-completo" hidden>Il CV ha tutte le caratteristiche essenziali.</p>
-            <div class="proposte" id="ess-prop"></div>
-            <div class="ess-fine"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button></div>
-          </section>
-        </div>
-        <p class="sr" id="ess-annuncio" role="status"></p>
-      </div>
-      <div class="pf-sez" id="v-cv">
-        <h2 id="t-cv" tabindex="-1">Adatta il CV a un’offerta</h2>
-        <p>La revisione confronta il CV con l’offerta scelta e propone modifiche. Ogni modifica la accetti o la rifiuti tu: il CV non cambia da solo e la revisione non inventa esperienze.</p>
-      </div>
-      <div class="striscia" id="striscia" hidden><p id="striscia-t"></p><button type="button" class="btn piccolo" id="striscia-torna">Torna alla candidatura</button></div>
-      <div class="cv-testa">
-        <div class="chi" id="cv-chi"></div>
-        <div class="cv-stato"><span class="stato" id="cv-stato" data-s="attesa">In attesa</span><span id="cv-ora"></span></div>
-        <div class="scelta"><label for="cv-offerta">Offerta</label><select id="cv-offerta" name="offerta"></select><button type="button" class="btn pri" id="cv-avvia">Avvia la revisione</button></div>
-      </div>
-      <ol class="passi-cv" id="passi-cv" aria-label="Fasi della revisione"></ol>
-      <p id="cv-annuncio" class="sr" role="status"></p>
-      <p id="cv-nota" class="muted"></p>
-      <div class="blocco dom-offerta">
-        <h3 class="h-sez" id="t-domande">Domande per questa offerta<span class="muted" id="dom-conta"></span></h3>
-        <p class="muted">Sono i punti che l’annuncio chiede e che il CV non chiarisce. Rispondi solo il vero: con un sì la modifica non ha più bisogno di conferma, con un no non viene proposta. La risposta vale per tutte le offerte in cui la domanda compare.</p>
-        <p class="vuoto" id="dom-prima">Avvia la revisione per vedere le domande e le proposte per questa offerta.</p>
-        <ol class="domande" id="domande"></ol>
-      </div>
-      <div class="cv-griglia">
-        <section aria-labelledby="t-foglio">
-          <div class="foglio-testa"><h3 class="h-sez" id="t-foglio">Il CV</h3>
-            <div class="cv-az"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-pdf-perche">Salva in PDF</button></div></div>
-          <p class="muted cv-file" id="cv-file"></p>
-          <p class="muted cv-file" id="cv-pdf-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p>
-          <div class="foglio" id="foglio"></div>
-        </section>
-        <section aria-labelledby="t-prop">
-          <h3 class="h-sez" id="t-prop">Proposte di modifica</h3>
-          <div class="punteggio" id="cv-punti"></div>
-          <div class="proposte" id="proposte"></div>
-          <div class="cv-fine" id="cv-fine" hidden>
-            <p id="cv-fine-t"></p>
-            <div class="cv-az"><button type="button" class="btn piccolo pri" id="cv-torna">Torna alla candidatura</button><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-fine-perche">Salva in PDF</button></div>
-            <p class="cv-perche" id="cv-fine-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p>
+      <div class="cv-lavoro">
+        <div id="cv-fisso"></div>
+        <div class="cv-scorre">
+          <div class="blocco ess" id="ess" aria-labelledby="t-ess">
+            <h3 class="h-sez" id="t-ess">Caratteristiche essenziali del CV<span class="muted" id="ess-conta"></span></h3>
+            <p class="muted">Ciò che ogni CV deve avere, qualunque sia l’offerta. Per ognuna che manca nel CV di esempio c’è un’aggiunta: la accetti o la rifiuti tu, e compare nel CV di base, in ogni CV adattato e nell’anteprima.</p>
+            <div class="ess-griglia">
+              <ol class="ess-lista" id="ess-lista" aria-label="Le 9 caratteristiche"></ol>
+              <section class="ess-agg" aria-labelledby="t-ess-agg">
+                <h4 class="h-sez" id="t-ess-agg">Da aggiungere al CV</h4>
+                <p class="ess-completo" id="ess-completo" hidden>Il CV ha tutte le caratteristiche essenziali.</p>
+                <div class="proposte" id="ess-prop"></div>
+                <div class="ess-fine"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button></div>
+              </section>
+            </div>
+            <p class="sr" id="ess-annuncio" role="status"></p>
           </div>
-          <div class="limiti"><h3>Cosa non fa la revisione del CV</h3><ul>
-            <li>Non inventa esperienze, titoli o date: se a una domanda rispondi no, la modifica non viene proposta.</li>
-            <li>Non cambia il CV da sola: ogni modifica la decidi tu.</li>
-            <li>Non scrive lettere di presentazione e non invia candidature.</li>
-            <li>Tiene il CV leggibile dai sistemi di selezione automatica (ATS): testo vero su una colonna, niente tabelle; la foto non contiene testo.</li>
-          </ul></div>
-        </section>
+          <div class="pf-sez" id="v-cv">
+            <h2 id="t-cv" tabindex="-1">Adatta il CV a un’offerta</h2>
+            <p>La revisione confronta il CV con l’offerta scelta e propone modifiche. Ogni modifica la accetti o la rifiuti tu: il CV non cambia da solo e la revisione non inventa esperienze.</p>
+          </div>
+          <div class="striscia" id="striscia" hidden><p id="striscia-t"></p><button type="button" class="btn piccolo" id="striscia-torna">Torna alla candidatura</button></div>
+          <div class="cv-testa">
+            <div class="chi" id="cv-chi"></div>
+            <div class="cv-stato"><span class="stato" id="cv-stato" data-s="attesa">In attesa</span><span id="cv-ora"></span></div>
+            <div class="scelta"><label for="cv-offerta">Offerta</label><select id="cv-offerta" name="offerta"></select><button type="button" class="btn pri" id="cv-avvia">Avvia la revisione</button></div>
+          </div>
+          <ol class="passi-cv" id="passi-cv" aria-label="Fasi della revisione"></ol>
+          <p id="cv-annuncio" class="sr" role="status"></p>
+          <p id="cv-nota" class="muted"></p>
+          <div class="blocco dom-offerta">
+            <h3 class="h-sez" id="t-domande">Domande per questa offerta<span class="muted" id="dom-conta"></span></h3>
+            <p class="muted">Sono i punti che l’annuncio chiede e che il CV non chiarisce. Rispondi solo il vero: con un sì la modifica non ha più bisogno di conferma, con un no non viene proposta. La risposta vale per tutte le offerte in cui la domanda compare.</p>
+            <p class="vuoto" id="dom-prima">Avvia la revisione per vedere le domande e le proposte per questa offerta.</p>
+            <ol class="domande" id="domande"></ol>
+          </div>
+          <div class="cv-griglia">
+            <section>
+              <div class="foglio-testa"><h3 class="h-sez" id="t-foglio">Il CV</h3>
+                <div class="cv-az"><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-pdf-perche">Salva in PDF</button></div></div>
+              <p class="muted cv-file" id="cv-file"></p>
+              <p class="muted cv-file" id="cv-pdf-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p>
+              <div class="foglio" id="foglio" role="region" aria-labelledby="t-foglio"></div>
+            </section>
+            <section aria-labelledby="t-prop">
+              <h3 class="h-sez" id="t-prop">Proposte di modifica</h3>
+              <div class="punteggio" id="cv-punti"></div>
+              <div class="proposte" id="proposte"></div>
+              <div class="cv-fine" id="cv-fine" hidden>
+                <p id="cv-fine-t"></p>
+                <div class="cv-az"><button type="button" class="btn piccolo pri" id="cv-torna">Torna alla candidatura</button><button type="button" class="btn piccolo" data-cv="anteprima">Anteprima del CV</button><button type="button" class="btn piccolo" data-cv="pdf" disabled aria-describedby="cv-fine-perche">Salva in PDF</button></div>
+                <p class="cv-perche" id="cv-fine-perche">Nella demo «Salva in PDF» è spento: il CV si vede nell’anteprima ma non si scarica.</p>
+              </div>
+              <div class="limiti"><h3>Cosa non fa la revisione del CV</h3><ul>
+                <li>Non inventa esperienze, titoli o date: se a una domanda rispondi no, la modifica non viene proposta.</li>
+                <li>Non cambia il CV da sola: ogni modifica la decidi tu.</li>
+                <li>Non scrive lettere di presentazione e non invia candidature.</li>
+                <li>Tiene il CV leggibile dai sistemi di selezione automatica (ATS): testo vero su una colonna, niente tabelle; la foto non contiene testo.</li>
+              </ul></div>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -856,7 +953,7 @@ nav a[aria-current=page]::before{opacity:1}
 </dialog>
 <div class="pagina-cv" id="cv-stampa"></div>
 
-<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1. Versione del sito: 2.4.0.</div></footer>
+<footer><div class="wrap muted">Versione dimostrativa: nessuna ricerca, nessun invio e nessun account. Aziende, persone e numeri sono inventati. Confini delle regioni: ISTAT, tramite openpolis, licenza CC BY 4.0. Carattere: IBM Plex Sans, licenza SIL OFL 1.1. Versione del sito: 2.5.0.</div></footer>
 
 <script>
 {
@@ -869,12 +966,12 @@ const stili = r => { for (const e of r.querySelectorAll('[data-fl],[data-bg],[da
   if (d.fl) e.style.flex = d.fl; if (d.bg) e.style.background = d.bg; if (d.w) e.style.width = d.w + '%'; if (d.sx) e.style.transform = `scaleX(${d.sx})`; } };
 let vista = 'ufficio';
 const MAPPA = {"w":508,"h":600,"regioni":[{"nome":"Abruzzo","d":"M312.3 310.4L310.2 307.7L304.9 306.9L303.3 304.1L302.2 304.7L299.8 303.4L296.5 306.6L289.9 302.0L288.3 303.0L287.7 296.9L276.6 291.0L276.4 292.1L274.4 291.6L272.9 288.3L273.4 285.5L275.8 284.2L275.8 282.3L280.4 283.4L282.7 285.2L288.3 282.1L282.5 277.1L281.8 274.2L278.7 272.0L280.4 270.2L277.1 267.0L279.7 265.0L278.8 261.5L280.3 258.8L284.6 259.8L288.4 259.1L289.6 255.7L287.0 254.1L287.4 252.5L290.8 252.4L291.2 250.5L293.2 250.2L294.9 245.6L296.6 246.5L298.8 245.6L300.4 246.1L302.3 243.7L306.8 242.4L311.4 241.2L314.5 251.5L320.0 260.9L325.9 267.2L332.8 272.1L333.0 273.8L336.6 278.1L345.2 282.3L345.5 286.5L348.1 288.5L347.3 289.9L348.1 290.8L345.7 292.5L339.0 303.0L335.7 306.2L334.2 306.1L333.7 301.6L330.9 299.4L329.4 300.4L328.6 298.5L326.9 297.6L321.1 302.4L322.1 305.2L323.4 305.9L323.1 306.9L322.1 306.0L320.0 307.1L319.4 309.3L318.8 307.6L317.8 307.6L315.6 310.8L312.3 310.4Z"},{"nome":"Basilicata","d":"M377.4 371.0L379.0 369.3L373.8 365.8L373.7 360.8L371.8 359.4L373.6 359.4L372.6 356.7L377.2 357.6L377.5 356.3L380.0 355.3L381.8 351.4L380.5 345.9L381.4 344.9L389.1 344.2L390.3 345.2L394.6 341.9L398.2 343.7L401.9 348.0L401.3 350.5L399.0 351.6L399.2 352.3L405.4 355.8L407.1 354.1L408.8 354.7L410.6 359.2L417.3 366.8L418.5 367.0L421.6 363.6L423.2 365.7L423.1 364.2L424.6 365.1L425.2 363.6L428.1 365.1L428.5 364.4L431.1 366.4L429.9 367.0L431.2 367.9L430.3 375.8L431.9 380.7L434.5 381.1L437.2 384.6L431.5 395.8L427.7 400.6L425.3 399.7L422.8 400.6L418.2 399.1L417.2 406.4L414.7 411.0L415.2 413.2L413.7 411.5L411.6 411.2L409.3 411.6L409.4 413.4L406.9 412.0L406.1 413.1L402.3 413.5L400.5 409.9L401.5 407.8L399.3 408.3L397.1 407.3L395.8 408.5L393.7 407.1L390.5 409.6L389.8 411.8L386.3 405.7L385.0 405.0L386.4 404.3L385.3 402.9L387.6 400.6L387.9 397.2L391.4 394.7L391.9 391.7L388.5 389.3L387.4 385.4L380.5 379.4L380.5 374.8L376.7 372.4L377.4 371.0Z"},{"nome":"Calabria","d":"M399.1 438.0L394.9 433.1L392.3 425.8L390.3 416.9L391.3 415.4L389.8 411.8L390.5 409.6L393.7 407.1L395.8 408.5L397.1 407.3L399.3 408.3L401.0 407.6L401.6 408.4L400.5 409.9L402.3 413.5L406.1 413.1L406.9 412.0L409.4 413.4L409.3 411.6L411.6 411.2L413.7 411.5L415.2 413.2L414.7 411.0L417.2 406.4L418.2 399.1L422.8 400.6L427.0 400.0L427.7 400.7L425.8 405.1L427.0 409.8L421.1 419.1L421.2 421.7L422.8 423.2L422.3 426.5L426.6 429.1L433.1 429.2L437.2 433.9L443.8 437.1L446.3 440.6L449.6 441.8L447.3 449.7L449.2 453.0L447.6 459.2L449.1 462.1L451.7 463.2L450.0 465.0L449.8 467.7L446.9 471.0L446.5 469.9L443.8 470.3L442.1 468.4L437.6 469.2L426.5 475.2L423.0 481.3L424.0 483.2L424.9 493.5L424.2 498.3L420.1 502.7L413.8 505.8L407.2 514.5L406.3 520.6L402.9 526.6L388.8 526.6L384.7 522.0L385.5 520.0L384.4 516.5L385.5 514.6L384.5 509.5L391.4 506.2L396.2 496.7L397.2 490.9L392.8 486.8L393.2 485.3L399.6 480.8L406.1 481.0L408.2 478.9L409.6 474.1L409.4 469.2L406.9 467.7L404.4 463.2L402.4 447.9L399.1 438.0Z"},{"nome":"Campania","d":"M318.5 323.6L320.0 320.8L321.8 322.5L322.2 321.3L325.1 321.4L328.8 323.9L335.2 325.9L336.4 328.0L339.0 327.4L340.5 329.1L343.2 326.6L346.7 326.5L348.3 324.0L351.7 325.5L357.8 322.0L358.9 324.0L361.8 325.3L361.7 327.5L360.0 328.6L360.6 330.9L363.1 331.7L363.9 333.8L366.1 333.5L369.4 336.0L368.0 336.4L368.7 338.6L367.0 339.5L366.5 341.4L369.6 344.4L373.1 345.1L374.4 343.8L380.9 346.9L381.8 351.4L380.0 355.3L377.5 356.3L377.2 357.6L372.6 356.7L373.6 359.4L371.8 359.4L373.7 360.8L373.8 365.8L379.0 369.3L376.7 372.4L380.5 374.8L380.5 379.4L387.4 385.4L388.5 389.3L391.9 391.7L391.4 394.7L387.9 397.2L387.6 400.6L385.3 402.9L386.2 403.4L385.0 404.9L384.2 403.2L379.8 403.3L375.4 408.0L372.6 407.4L370.9 405.6L369.1 406.1L369.1 403.1L363.2 397.6L359.0 397.5L357.1 394.8L353.6 393.4L355.1 391.4L355.1 388.1L357.3 387.0L357.4 385.1L353.0 374.9L348.6 369.3L346.8 368.5L344.2 371.0L341.5 370.2L337.3 372.6L335.6 371.4L328.7 374.7L329.3 371.5L331.9 370.8L335.2 367.5L334.0 364.2L331.9 363.9L326.3 359.0L322.9 361.8L319.3 359.6L317.9 360.4L318.6 362.7L316.5 361.9L316.8 358.5L315.5 354.1L307.6 340.3L304.6 337.2L305.1 336.1L307.7 335.3L307.5 333.8L310.1 332.9L309.9 327.0L309.0 325.9L313.7 323.3L315.1 324.0L314.8 325.2L316.6 327.4L319.6 327.8L318.5 323.6Z"},{"nome":"Emilia-Romagna","d":"M115.5 135.4L113.5 133.5L116.8 130.4L115.9 127.8L113.2 126.2L113.5 124.1L115.1 123.4L118.9 115.4L122.6 114.2L124.1 115.6L124.8 112.5L126.4 114.4L128.2 112.6L128.4 115.3L131.9 116.8L133.3 115.7L133.7 113.7L136.5 117.1L137.1 114.7L139.6 115.5L138.9 112.9L140.7 112.4L140.5 114.4L143.4 112.5L146.2 117.8L147.5 117.5L148.0 118.8L150.9 117.6L153.0 118.2L159.2 122.1L161.4 121.1L162.7 123.5L168.2 125.4L170.8 124.5L173.3 120.9L173.7 122.3L175.1 120.6L175.8 123.1L182.0 125.2L186.6 122.7L190.0 122.4L193.2 124.0L197.2 122.9L198.3 123.7L200.5 122.4L204.9 122.9L205.0 124.2L209.4 123.8L213.1 126.6L218.1 124.3L218.5 122.6L221.1 121.5L231.4 121.5L234.2 122.4L235.6 124.3L236.7 123.5L239.0 124.6L241.2 123.4L242.0 128.2L243.9 128.8L244.6 130.8L246.4 132.1L243.2 132.3L245.9 132.2L242.9 129.3L241.6 129.4L240.4 130.8L241.6 130.6L239.7 136.7L241.4 143.4L241.7 150.9L244.7 162.1L246.2 165.4L251.4 171.6L258.8 178.3L261.5 179.4L260.3 184.5L260.7 185.1L258.5 186.1L258.5 187.5L256.3 187.9L254.6 184.2L252.6 185.4L250.8 184.8L251.1 178.1L246.7 180.2L246.8 183.2L249.2 183.9L248.4 185.0L246.5 184.9L246.0 188.1L241.6 189.4L241.5 191.1L238.3 191.7L237.7 193.0L236.2 191.3L232.4 192.5L227.4 190.5L225.6 188.3L222.7 188.6L217.0 184.7L217.3 182.1L214.3 178.1L218.9 170.7L215.8 170.6L214.6 171.8L211.7 171.2L213.0 168.5L208.8 168.6L204.7 163.9L198.7 168.6L195.1 168.9L197.8 171.0L197.3 172.0L193.3 171.2L188.8 172.4L186.8 171.2L187.0 169.6L182.9 174.0L182.1 172.3L176.1 168.7L171.4 168.4L170.7 170.7L169.2 170.9L166.4 168.6L164.7 164.8L162.4 164.6L160.1 162.3L157.1 161.3L154.9 162.2L150.2 157.3L148.2 157.7L144.5 155.3L143.6 154.4L144.1 152.2L142.3 150.8L136.3 150.8L133.8 155.2L130.1 156.7L129.3 154.0L127.0 152.5L120.2 153.7L121.3 149.9L122.5 149.9L122.3 145.5L119.4 144.6L118.6 143.1L117.6 144.5L114.2 142.7L111.8 143.2L111.8 142.0L109.9 142.3L109.9 138.2L111.7 138.1L111.4 136.5L112.4 138.5L115.2 138.0L114.5 137.1L115.5 135.4Z"},{"nome":"Friuli-Venezia Giulia","d":"M294.2 40.7L290.8 42.0L291.2 43.7L288.1 45.6L290.1 49.2L289.6 50.5L292.8 49.8L295.7 50.7L296.3 52.0L299.7 51.9L300.5 52.9L296.5 57.6L293.5 59.2L293.7 60.9L292.4 62.4L295.2 64.7L297.3 63.3L299.5 63.7L299.3 66.5L296.6 71.4L297.6 73.7L300.7 74.3L306.1 77.5L307.8 80.7L311.3 83.9L308.0 86.7L303.0 86.0L303.3 85.2L306.6 85.3L304.0 83.4L304.9 82.6L304.3 81.1L299.0 76.0L296.1 75.4L294.9 73.9L295.5 75.2L294.2 77.4L295.7 78.5L292.0 79.5L290.6 81.2L286.8 81.1L282.6 78.8L278.6 79.9L276.4 83.2L274.8 82.4L271.6 75.6L271.0 73.7L271.8 73.3L270.3 71.5L269.1 73.2L268.7 72.4L267.4 73.0L266.2 71.3L263.9 73.0L262.7 71.1L258.0 74.7L255.3 72.0L254.7 73.3L253.1 72.5L251.0 67.2L247.6 65.7L246.4 60.3L250.7 54.8L248.5 52.3L248.5 50.8L246.7 50.8L246.6 49.6L245.3 49.8L243.2 48.0L244.6 44.3L246.9 43.7L247.2 42.3L249.2 41.5L248.8 40.2L250.7 39.0L252.1 36.0L257.7 35.8L256.3 33.9L256.3 30.5L261.9 25.5L264.9 26.5L265.6 27.9L276.1 28.3L282.0 30.9L285.8 31.0L288.0 29.4L290.3 30.7L293.6 30.2L294.2 31.3L302.6 32.7L301.5 37.4L297.7 37.5L296.4 39.6L294.2 40.7Z"},{"nome":"Lazio","d":"M221.3 246.2L222.9 244.4L225.3 244.7L226.3 247.6L228.5 248.6L226.3 252.1L230.7 255.6L234.0 254.3L234.7 255.2L236.3 253.6L238.1 254.6L239.8 256.4L239.6 259.6L241.2 260.3L241.1 263.3L242.5 263.9L241.8 264.1L244.4 265.3L246.1 263.9L247.4 264.2L247.1 268.1L249.2 267.9L248.7 269.7L251.2 269.3L251.9 271.6L255.3 269.3L255.9 265.6L258.1 267.1L261.1 265.5L259.8 263.7L267.5 260.1L267.4 257.3L269.1 257.9L272.6 257.1L273.1 255.8L274.6 256.7L277.1 254.7L278.4 255.3L279.5 254.2L280.2 250.4L283.0 251.1L284.0 249.9L285.7 251.0L287.4 252.6L287.0 254.1L289.5 255.6L288.9 258.5L284.6 259.8L280.3 258.8L278.8 261.5L279.7 265.0L277.1 267.0L280.4 270.2L278.7 272.0L281.8 274.2L282.5 277.1L288.3 282.1L282.7 285.2L280.4 283.4L275.8 282.3L275.8 284.2L273.4 285.5L273.2 289.6L274.4 291.6L276.4 292.1L276.6 291.0L287.7 296.8L288.3 303.0L289.9 302.0L296.5 306.6L299.8 303.4L302.0 304.7L303.3 304.1L304.9 306.9L306.8 306.6L311.3 308.7L314.3 312.3L315.3 315.0L314.8 317.0L315.9 318.1L315.0 319.0L316.0 319.9L313.6 321.6L314.5 322.3L313.9 323.4L308.9 326.0L309.9 327.0L310.0 333.1L307.5 333.8L307.7 335.3L305.1 336.1L304.6 337.2L302.2 335.4L298.6 335.0L296.6 336.2L297.3 337.9L296.4 338.2L288.1 333.8L284.1 332.9L279.5 334.1L276.1 337.0L274.5 337.1L271.1 330.4L267.9 327.5L265.3 326.2L262.0 326.4L258.6 323.9L256.0 324.5L248.2 313.3L239.5 307.5L240.4 307.1L238.9 307.2L238.1 302.3L235.4 297.4L225.8 290.3L222.3 290.8L215.1 277.0L205.9 270.8L207.6 267.3L213.1 267.5L213.0 264.4L210.7 262.8L211.4 259.9L214.2 260.0L217.0 257.5L218.1 257.7L218.7 255.8L221.1 255.5L220.0 252.0L221.7 249.7L218.6 247.4L219.6 245.4L221.1 246.8L221.3 246.2Z"},{"nome":"Liguria","d":"M39.5 183.7L40.1 180.8L43.7 179.1L44.3 175.9L48.3 172.8L46.6 171.7L47.0 170.3L48.6 169.5L53.7 171.6L58.8 171.7L58.0 169.4L61.7 169.2L62.7 166.3L61.4 165.2L62.1 163.8L61.3 163.1L62.5 161.8L61.2 160.4L61.9 159.6L63.0 160.3L65.0 155.5L67.4 154.4L68.1 152.8L67.0 150.9L68.3 148.0L69.4 147.2L74.0 150.9L76.4 148.2L77.8 149.0L78.7 147.6L83.2 148.4L85.3 143.9L89.4 144.3L91.4 147.5L91.4 149.3L92.3 149.5L93.9 145.3L97.8 145.4L96.3 140.9L98.4 138.8L102.0 139.3L103.3 142.3L104.5 141.7L107.2 144.6L111.8 142.0L111.8 143.2L114.2 142.7L116.1 144.3L117.6 144.5L118.6 143.1L119.4 144.6L122.3 145.5L122.5 149.9L121.3 149.9L120.0 153.6L121.8 154.1L125.2 152.4L129.3 154.0L130.1 156.7L131.5 156.6L132.5 158.7L137.7 162.1L138.7 164.7L138.0 166.7L140.1 165.6L141.2 166.3L139.5 168.0L142.9 168.0L143.5 172.0L145.1 170.8L147.0 172.3L144.8 175.1L143.1 175.6L137.0 171.3L136.0 171.8L137.7 174.2L136.9 174.8L129.9 169.4L128.5 169.9L127.2 167.8L122.2 163.9L118.6 163.1L117.4 160.9L111.4 157.6L110.6 160.5L107.8 159.4L107.9 157.6L105.6 156.2L98.4 154.9L97.9 153.9L97.8 154.7L90.4 153.1L77.9 161.1L76.8 166.4L70.1 169.6L68.3 175.1L65.6 178.0L66.1 180.2L61.7 183.9L51.5 188.2L45.8 189.2L44.7 190.5L38.6 190.0L37.1 185.5L39.5 183.7Z"},{"nome":"Lombardia","d":"M83.4 77.0L82.2 74.9L84.0 72.3L83.0 68.4L89.6 61.7L88.8 57.8L90.3 55.7L95.0 58.4L92.2 63.3L96.8 65.1L98.8 70.2L97.6 72.5L99.2 71.7L102.8 72.9L105.1 68.4L102.2 66.8L100.8 64.4L102.5 63.1L101.7 60.6L104.7 59.0L104.4 55.8L109.2 52.9L110.8 49.5L111.9 49.3L114.1 43.9L113.3 39.1L111.9 37.6L113.4 34.2L116.8 33.4L118.8 35.9L121.0 33.6L121.0 41.1L124.8 45.3L131.4 46.0L132.8 42.6L134.5 43.5L140.0 40.8L140.8 41.7L142.0 40.9L143.9 42.5L143.9 46.4L146.4 47.6L146.0 49.6L149.3 49.8L151.6 47.9L148.6 43.7L151.1 39.3L149.6 37.9L147.4 38.5L145.8 37.2L145.9 31.8L148.3 29.2L148.4 27.6L154.3 26.2L154.4 29.5L156.6 31.1L161.9 31.1L164.3 34.2L167.7 34.6L170.6 37.0L171.0 39.6L169.9 40.9L166.2 42.3L168.7 45.3L168.0 46.4L169.0 48.6L167.1 51.9L168.2 53.1L167.4 56.1L164.6 59.4L163.4 63.3L165.7 67.1L164.9 69.3L165.5 72.5L167.2 73.2L166.8 74.9L171.4 74.1L172.0 72.3L173.7 71.9L179.9 72.3L170.9 85.6L171.7 94.4L170.6 94.7L171.6 94.8L171.5 96.2L172.4 95.6L174.7 96.8L173.3 100.5L174.5 101.0L175.5 103.7L177.4 102.0L180.2 105.4L184.0 106.8L183.9 107.9L186.6 109.4L186.4 111.5L188.9 111.5L188.4 113.6L190.9 114.7L192.9 112.9L195.4 113.7L194.3 114.6L194.2 116.7L197.0 117.7L198.1 116.9L198.5 119.2L205.0 122.6L199.9 122.4L198.3 123.7L197.2 122.9L193.2 124.0L189.8 122.4L186.6 122.7L182.0 125.2L181.0 124.2L175.8 123.1L175.1 120.6L173.7 122.3L173.3 120.9L170.8 124.5L166.2 125.2L162.6 123.4L161.3 121.1L159.3 122.1L153.0 118.2L150.8 117.6L148.6 118.9L147.5 117.5L146.2 117.8L143.4 112.5L140.5 114.4L140.7 112.4L138.9 112.9L139.6 115.5L137.1 114.7L136.5 117.1L133.7 113.7L133.3 115.7L131.9 116.8L128.4 115.3L128.2 112.6L126.4 114.4L124.8 112.5L124.1 115.6L122.6 114.2L118.9 115.4L115.1 123.4L113.5 124.1L113.2 126.2L115.9 127.8L116.8 130.4L113.5 133.5L115.5 135.4L114.5 137.1L115.2 138.0L112.4 138.5L111.4 136.5L111.7 138.1L109.9 138.2L110.4 134.4L108.7 133.3L108.2 130.8L104.4 130.6L103.7 126.5L101.4 125.4L99.6 120.9L97.8 120.8L96.5 116.7L92.6 118.1L91.6 119.8L88.9 118.0L86.8 119.1L84.8 112.8L81.8 110.2L83.4 108.5L81.0 108.8L82.0 108.4L81.2 106.4L82.4 106.3L80.9 105.8L81.8 105.6L81.5 104.2L79.9 103.4L81.6 101.9L81.1 100.5L82.2 99.4L85.3 99.9L87.0 103.3L88.1 103.4L91.1 99.9L89.3 98.4L94.6 97.5L92.3 92.2L89.1 90.3L88.7 85.7L86.8 83.5L88.0 83.6L87.7 81.3L86.0 81.3L86.5 79.0L84.1 78.3L83.4 77.0Z"},{"nome":"Marche","d":"M250.8 205.2L249.0 205.4L248.1 204.2L246.3 205.8L245.2 204.5L243.6 205.0L242.8 203.8L245.1 201.9L245.3 199.9L240.5 201.2L239.0 200.9L237.5 198.7L239.9 195.9L241.9 195.7L242.6 193.1L242.9 196.1L243.8 196.1L243.5 194.4L245.3 194.3L241.5 191.1L241.6 189.5L246.0 188.1L246.5 184.9L248.4 185.0L249.5 183.6L252.5 185.4L254.6 184.2L256.1 187.9L258.2 187.7L258.5 186.1L260.7 185.1L261.5 179.4L263.5 179.6L268.1 182.0L284.8 196.4L291.5 200.0L292.8 200.1L293.7 198.8L298.8 203.4L298.8 206.4L308.2 230.1L311.2 241.1L302.3 243.7L300.4 246.1L298.8 245.6L296.6 246.5L294.9 245.6L293.2 250.2L291.2 250.5L290.8 252.3L288.9 253.0L284.2 250.0L283.0 251.1L280.1 250.4L280.4 248.7L282.4 248.7L283.4 246.1L282.2 242.7L279.1 244.7L274.3 239.7L272.1 240.3L271.1 242.5L271.1 239.3L267.7 237.1L267.7 229.7L265.0 227.1L266.2 225.4L266.3 223.0L263.1 218.8L263.3 215.9L261.3 212.6L262.7 211.2L262.4 208.8L260.8 208.4L259.7 210.6L257.7 210.0L255.9 211.1L250.8 205.2Z"},{"nome":"Molise","d":"M332.7 325.0L328.8 323.9L325.1 321.4L322.2 321.3L321.8 322.5L320.0 320.8L318.1 324.3L319.7 327.6L316.6 327.4L313.6 321.6L316.0 319.9L315.0 319.0L315.9 318.1L314.7 316.9L315.3 315.0L312.3 310.4L315.6 310.8L317.8 307.6L318.8 307.6L319.4 309.3L320.0 307.1L322.1 306.0L323.1 306.9L323.4 305.9L322.1 305.2L321.1 302.4L326.9 297.6L328.6 298.5L329.4 300.4L330.9 299.4L333.7 301.6L334.3 306.2L335.7 306.2L340.3 301.1L343.4 295.6L348.2 290.7L347.3 289.9L348.1 288.5L352.9 291.2L357.7 292.1L360.9 295.8L363.4 296.6L361.7 306.0L362.7 308.6L364.4 309.2L359.6 312.2L358.6 314.2L356.0 313.0L354.8 314.2L354.8 319.7L357.8 322.0L356.7 323.0L351.2 325.5L348.3 324.0L346.7 326.5L343.2 326.6L340.5 329.1L339.0 327.4L336.4 328.0L335.2 325.9L332.7 325.0Z"},{"nome":"Piemonte","d":"M21.7 104.1L20.6 101.4L23.0 99.4L23.9 97.0L20.2 94.0L21.7 90.5L22.1 92.7L25.4 93.1L27.4 90.6L32.0 90.5L36.8 86.7L40.1 86.2L41.9 87.8L47.2 88.5L51.3 85.9L54.4 86.2L54.3 85.0L56.1 83.2L54.6 80.8L55.9 78.5L52.8 74.8L53.4 64.2L54.6 63.0L58.2 62.9L60.1 60.0L60.0 57.1L63.2 56.3L65.0 54.6L65.7 52.2L64.6 49.7L62.1 47.7L64.5 45.4L67.3 45.2L69.9 41.8L72.1 40.8L71.0 39.3L71.7 38.3L77.7 36.1L78.6 41.7L76.9 45.6L78.1 47.6L77.6 48.4L81.4 50.2L84.8 55.7L89.2 57.1L89.7 61.0L83.0 68.4L84.0 72.3L82.4 75.6L84.0 78.2L86.5 79.1L86.0 81.3L87.7 81.3L88.0 83.6L86.8 83.5L88.7 85.7L89.1 90.3L92.3 92.2L94.6 97.5L89.3 98.4L91.1 99.9L88.1 103.4L87.0 103.3L85.3 99.9L82.3 99.4L81.1 100.5L81.6 101.9L79.9 103.4L81.5 104.2L81.8 105.6L80.9 105.8L82.4 106.3L81.2 106.4L82.0 108.4L81.2 109.0L83.4 108.5L81.8 110.2L84.8 112.8L86.5 118.8L89.0 118.0L91.6 119.8L92.6 118.2L96.5 116.7L97.8 120.8L99.6 120.9L101.4 125.4L103.7 126.5L104.4 130.6L108.2 130.8L108.7 133.3L110.4 134.4L110.0 143.4L107.1 144.6L104.5 141.7L103.3 142.3L102.0 139.3L98.4 138.8L96.3 140.9L97.8 145.4L93.9 145.3L92.3 149.5L89.1 144.2L85.3 143.9L83.2 148.4L78.7 147.6L77.8 149.0L76.4 148.2L74.0 150.9L69.4 147.2L67.1 150.6L68.1 152.8L67.4 154.4L65.0 155.5L63.0 160.3L61.9 159.6L61.2 160.4L62.5 161.8L61.3 163.1L62.1 163.8L61.4 165.2L62.7 166.3L61.7 169.2L59.0 168.7L57.7 169.8L59.1 171.6L56.2 171.9L48.6 169.5L46.6 171.7L48.4 172.8L46.4 174.1L44.4 170.2L45.2 167.6L43.1 167.4L42.4 169.0L34.2 170.1L34.0 171.1L31.3 170.9L30.5 169.2L27.8 169.5L23.9 166.1L16.3 164.1L15.8 161.5L11.1 156.8L11.4 153.5L13.7 152.9L10.7 149.9L9.8 147.0L13.1 144.7L14.6 142.0L13.7 140.1L14.3 138.7L19.2 138.0L16.0 132.2L17.0 130.3L13.0 128.0L12.2 129.1L10.4 128.8L5.3 125.6L5.9 122.4L5.1 119.4L1.9 118.8L0.0 114.2L2.3 112.1L4.8 112.3L6.1 111.0L9.5 112.8L11.4 112.3L11.4 110.5L13.7 110.4L14.4 108.4L16.1 107.5L19.2 107.9L21.7 105.6L21.7 104.1Z"},{"nome":"Puglia","d":"M361.7 327.5L361.7 325.0L358.9 324.0L358.5 322.5L354.9 319.8L354.7 314.4L356.0 313.0L358.6 314.2L359.6 312.2L364.4 309.2L362.7 308.6L361.7 306.0L363.4 296.7L374.8 298.2L384.0 296.6L387.4 297.4L400.7 295.4L403.9 295.9L408.1 299.2L408.5 304.2L406.3 307.3L397.5 313.3L398.0 314.3L397.4 313.4L396.0 314.6L396.1 319.2L398.3 323.4L425.1 338.0L436.5 342.5L437.3 341.7L437.7 342.9L446.8 346.3L455.8 352.4L457.8 355.4L463.3 359.7L473.1 363.9L478.7 367.7L483.0 368.1L484.6 369.3L482.5 370.7L486.2 370.5L487.5 373.1L487.2 375.0L489.0 377.2L495.6 381.7L503.9 390.9L507.8 401.2L505.9 404.6L503.0 408.8L502.3 417.8L501.3 419.3L493.0 416.0L486.1 409.2L485.3 407.4L486.2 407.3L486.3 405.6L484.4 404.3L485.7 403.3L486.0 401.1L482.4 396.8L481.6 392.9L479.6 391.1L472.0 389.9L464.6 390.5L451.7 383.9L453.5 381.0L447.7 377.6L442.4 379.1L437.0 384.4L434.5 381.1L430.9 379.8L431.6 378.1L430.3 375.6L431.2 367.9L429.9 367.0L431.1 366.4L428.5 364.4L428.1 365.1L424.7 363.6L424.4 365.1L423.8 363.9L423.2 365.7L421.6 363.6L418.5 367.0L417.3 366.8L410.6 359.2L408.8 354.7L407.1 354.1L405.4 355.8L399.2 352.3L399.0 351.6L401.3 350.5L401.9 348.0L398.2 343.7L394.6 341.9L391.2 344.9L382.5 344.3L380.7 346.8L374.4 343.8L373.1 345.1L369.6 344.4L366.4 341.0L368.7 338.6L368.0 336.4L369.4 336.0L366.1 333.5L363.9 333.8L363.1 331.7L360.6 330.9L360.0 328.6L361.7 327.5Z"},{"nome":"Sardegna","d":"M74.3 378.9L73.1 378.7L71.2 373.3L67.3 374.7L68.0 372.9L67.0 371.9L65.7 375.2L65.0 373.8L64.8 371.6L66.6 370.7L67.4 368.3L64.3 365.4L68.0 357.5L66.1 353.7L67.2 351.5L68.7 352.9L68.8 355.5L72.0 358.9L75.0 358.5L73.6 359.2L81.0 360.1L84.4 358.6L88.5 354.9L92.4 354.4L95.6 350.7L96.3 348.3L98.3 347.5L101.8 342.8L105.9 342.3L108.1 340.7L108.5 336.8L107.5 335.8L108.4 336.4L111.4 335.1L113.3 336.8L113.1 338.9L113.6 337.4L113.7 338.9L115.0 338.3L115.5 339.3L116.8 338.0L117.1 339.4L119.4 339.8L118.6 340.9L120.3 342.2L120.2 344.0L121.3 341.7L123.8 341.0L124.4 343.4L125.6 343.7L122.9 349.4L125.3 347.8L125.0 349.7L126.7 348.7L129.7 350.2L128.9 350.8L127.4 349.8L126.3 350.7L125.9 354.1L123.8 353.8L122.8 355.0L125.3 354.5L126.5 355.7L128.8 354.6L127.7 356.3L129.3 356.9L129.7 358.4L132.4 359.0L130.6 359.4L130.0 362.3L132.0 364.3L131.9 366.7L133.4 368.5L133.4 372.9L136.7 377.1L134.0 385.0L130.5 388.1L128.0 392.9L129.4 399.2L132.7 402.9L130.7 408.3L130.7 410.4L131.9 411.6L130.4 413.7L131.1 415.8L129.0 427.4L128.9 438.4L126.8 444.8L128.4 447.7L126.2 449.6L125.4 453.5L126.0 454.8L123.6 458.1L123.7 459.4L122.8 457.3L120.0 457.9L115.1 453.1L110.4 451.8L108.2 454.4L106.1 452.6L103.0 454.9L101.7 457.8L102.0 459.9L103.6 460.0L102.4 460.2L103.3 461.6L102.5 464.8L95.1 472.0L93.0 470.6L92.8 471.5L89.4 468.5L87.0 469.9L86.0 472.6L86.2 470.9L84.6 471.0L85.1 467.8L83.7 467.4L82.8 465.0L83.2 463.0L81.3 461.5L78.6 461.7L77.5 466.7L76.1 467.3L73.6 459.3L74.4 458.3L74.9 459.1L76.8 458.6L78.6 461.6L79.5 460.0L78.5 458.0L77.4 458.3L77.3 455.9L76.3 455.0L76.2 456.3L74.4 452.4L77.3 448.2L74.6 443.4L76.3 440.3L75.0 438.6L78.7 430.5L77.6 421.3L78.3 420.7L80.1 423.8L81.9 419.2L81.9 415.4L82.9 415.2L79.6 412.6L77.2 415.6L77.1 413.9L75.7 412.9L76.3 406.4L74.7 405.4L78.0 404.5L79.7 402.4L78.1 397.2L79.3 391.6L78.2 389.1L75.0 387.9L75.8 383.9L74.3 378.9Z M72.2 343.0L73.5 344.8L73.1 346.5L70.6 346.2L68.7 348.6L69.7 350.6L67.7 350.7L68.0 347.6L70.8 345.6L70.4 344.0L72.2 343.0Z"},{"nome":"Sicilia","d":"M268.2 520.9L275.4 517.3L274.4 514.4L276.6 511.4L280.3 512.6L285.5 509.4L287.7 511.8L288.5 516.1L291.0 516.9L293.8 515.4L295.1 515.8L295.0 518.5L296.2 520.0L303.9 524.0L315.8 519.9L317.6 521.2L321.0 520.8L327.1 521.9L333.0 520.0L337.1 519.9L342.0 518.1L346.8 512.8L348.4 513.6L353.8 511.3L356.3 513.6L359.5 513.7L361.6 515.4L366.5 511.7L367.8 508.3L367.1 506.8L368.2 507.8L367.8 509.8L370.0 510.5L375.8 508.4L380.6 505.0L385.3 506.8L382.3 508.3L381.3 511.0L382.0 511.2L378.6 518.0L366.6 536.3L365.1 546.7L362.4 549.3L361.8 552.0L361.4 551.2L361.8 561.7L365.6 563.6L366.3 562.9L368.4 565.9L367.0 566.0L367.4 568.4L366.6 565.6L365.4 566.2L366.2 570.9L367.9 571.4L367.1 571.1L366.9 572.4L370.1 573.6L370.1 576.6L369.4 576.0L369.1 576.8L369.5 577.8L371.0 577.8L371.8 579.6L370.4 578.9L369.0 579.6L368.7 581.2L366.6 581.8L364.1 584.5L362.3 588.3L361.6 592.6L363.1 598.9L362.4 598.4L360.9 600.0L358.6 597.0L355.6 597.3L353.0 595.3L348.2 596.8L344.7 596.0L341.6 593.3L335.8 592.0L331.1 582.3L325.8 576.4L318.1 573.4L309.6 573.9L307.3 571.5L304.1 571.2L300.4 568.6L295.8 563.4L290.4 562.3L283.7 557.3L279.3 551.5L273.0 551.3L270.5 547.4L268.6 546.6L262.8 546.4L258.2 547.6L255.2 542.9L251.5 541.8L249.5 539.3L249.5 536.8L247.6 533.7L249.1 532.8L250.2 529.6L249.0 527.6L251.6 521.8L250.4 521.4L253.7 518.4L256.9 517.8L257.6 515.9L259.7 516.1L260.9 514.3L260.0 512.4L260.7 511.4L262.2 512.0L264.0 517.6L268.2 520.9Z"},{"nome":"Toscana","d":"M139.7 168.2L141.2 166.3L139.4 165.7L138.3 167.2L138.7 164.7L137.7 162.1L134.2 160.2L130.6 156.6L133.8 155.2L136.3 150.8L139.8 150.5L142.8 150.9L144.2 152.5L144.1 155.0L148.2 157.7L150.2 157.3L154.9 162.2L157.1 161.3L160.1 162.3L162.4 164.6L164.7 164.8L166.4 168.6L169.3 171.0L170.7 170.7L171.5 168.4L176.2 168.8L182.1 172.3L182.9 174.0L187.0 169.6L186.8 171.2L188.8 172.4L193.3 171.2L197.2 172.0L197.8 171.0L195.1 168.9L198.7 168.6L204.7 163.9L208.8 168.6L213.0 168.5L211.7 171.2L214.6 171.8L215.8 170.6L218.6 170.4L214.3 178.1L217.3 182.1L217.0 184.7L222.7 188.6L225.6 188.3L227.4 190.5L232.4 192.5L236.2 191.3L237.7 193.0L238.3 191.7L241.5 191.1L245.3 194.2L243.5 194.4L243.8 196.1L242.9 196.1L242.6 193.1L241.9 195.7L239.9 195.9L239.4 197.3L237.3 198.2L238.5 200.0L236.0 204.7L233.8 204.6L233.3 205.7L235.5 208.0L230.5 211.2L230.8 212.1L232.7 212.0L232.7 214.0L234.7 214.5L235.1 218.2L237.0 218.9L237.7 217.0L239.0 218.0L234.6 220.4L233.4 221.5L230.9 220.9L230.4 224.3L226.2 226.6L226.2 230.7L226.9 232.0L227.6 231.1L228.7 232.1L226.5 240.3L227.7 242.5L226.4 242.6L224.9 244.6L221.5 245.2L221.2 246.8L219.8 245.3L218.9 246.4L218.6 247.4L221.7 249.7L220.0 252.0L221.3 255.0L218.7 255.8L218.1 257.7L217.0 257.5L214.2 260.0L211.4 259.9L210.7 262.8L213.0 264.4L213.1 267.5L207.6 267.3L205.9 270.8L197.1 268.5L195.7 269.0L194.8 271.6L193.2 271.8L190.9 269.9L190.5 268.0L191.2 266.8L192.0 267.5L194.1 267.0L194.4 261.6L193.4 260.2L192.0 260.4L190.4 256.5L187.3 254.8L184.6 250.2L175.2 246.4L177.0 244.8L177.1 240.3L171.6 237.8L168.0 237.9L167.2 239.6L165.3 239.0L164.7 235.7L166.1 235.1L166.9 230.2L166.5 221.3L162.2 212.1L158.1 207.8L156.5 203.6L157.7 201.5L156.6 202.9L154.2 185.0L150.2 179.0L144.8 175.1L146.8 171.8L144.8 170.8L143.7 172.3L142.9 168.0L139.7 168.2Z M155.4 249.7L154.2 249.5L154.1 250.8L150.0 250.4L148.5 248.4L148.7 246.9L151.9 245.9L154.3 247.3L155.8 245.5L155.3 244.8L159.0 246.7L161.6 242.4L162.9 243.8L162.6 247.9L160.5 248.9L162.4 250.2L162.5 251.6L160.3 251.4L158.7 248.6L157.6 248.8L157.7 250.2L157.2 248.9L156.3 250.2L155.4 249.7Z"},{"nome":"Trentino-Alto Adige/Südtirol","d":"M230.0 31.1L229.3 32.1L228.0 31.4L222.1 33.5L221.4 35.2L224.2 35.7L224.6 37.3L223.0 37.8L222.4 41.7L221.7 41.1L219.8 42.1L222.2 44.2L222.6 47.2L224.5 46.7L224.8 48.2L226.4 48.4L225.5 49.8L227.8 51.3L227.3 52.9L226.4 52.6L224.7 55.8L216.0 57.3L216.8 60.0L215.2 60.6L216.2 63.4L215.6 64.7L211.8 64.5L211.4 62.3L208.5 62.0L205.8 63.8L202.7 63.7L203.0 65.7L202.0 65.9L201.6 67.9L199.6 66.4L199.7 67.4L197.7 67.3L196.9 70.9L194.8 73.4L195.4 75.2L194.1 74.9L194.3 77.8L192.1 80.5L187.2 79.0L185.4 81.1L185.5 79.8L184.3 81.5L183.4 81.1L183.6 80.0L180.0 78.9L181.9 73.5L179.3 72.0L173.7 71.9L172.0 72.3L171.4 74.1L166.8 74.9L167.2 73.2L165.5 72.5L164.9 69.3L165.7 67.1L164.8 64.4L163.3 63.7L168.2 53.1L167.1 51.9L169.0 48.6L168.0 46.4L168.8 45.5L166.1 42.8L171.0 39.6L170.6 37.0L167.7 34.6L163.6 33.4L165.0 27.4L163.1 25.9L161.2 26.1L160.5 23.6L161.8 22.0L161.2 20.5L162.9 19.5L162.2 17.4L164.5 13.4L167.7 14.5L172.5 12.4L176.6 15.4L175.2 17.4L177.6 17.0L181.7 18.9L187.7 18.8L188.5 16.6L190.3 15.5L190.8 10.3L193.8 8.7L193.8 7.3L200.3 5.7L204.0 7.3L207.2 4.6L209.7 6.2L213.4 4.6L218.6 7.0L226.5 3.1L237.4 0.0L239.7 1.4L238.2 3.7L234.6 4.9L235.0 7.4L236.6 8.8L235.6 10.2L237.5 10.6L238.6 12.5L239.7 11.6L241.1 12.0L242.5 14.4L241.5 17.7L244.7 18.2L245.8 21.5L249.8 23.7L245.6 25.8L245.9 26.9L240.5 26.6L237.6 28.6L237.7 27.1L232.3 23.9L232.2 26.7L230.0 31.1Z"},{"nome":"Umbria","d":"M278.9 254.9L277.1 254.7L274.8 256.7L273.1 255.8L272.3 257.2L267.0 257.5L267.5 260.1L259.8 263.7L261.1 265.5L258.1 267.1L255.9 265.6L255.3 269.3L251.9 271.6L251.2 269.3L248.7 269.7L249.2 267.9L247.1 268.1L247.4 264.2L246.1 263.9L244.4 265.3L241.8 264.1L242.5 263.9L241.1 263.3L241.2 260.3L239.6 259.6L239.8 256.4L238.1 254.6L236.3 253.6L234.7 255.2L234.0 254.3L230.7 255.6L226.9 253.3L226.3 252.0L228.5 248.6L226.3 247.6L224.8 244.1L227.7 242.5L226.5 240.3L228.7 232.2L227.6 231.1L226.7 231.8L225.7 227.7L226.9 225.9L230.4 224.3L230.9 220.9L233.4 221.5L238.9 218.2L237.7 217.0L237.0 218.9L235.1 218.2L235.0 214.9L232.6 213.9L232.7 212.0L230.8 212.1L230.5 211.2L235.5 208.0L233.4 206.3L233.5 205.1L236.0 204.7L238.5 200.0L239.1 201.0L242.1 201.4L245.2 199.9L245.1 201.9L242.8 203.8L243.6 205.0L245.2 204.5L246.3 205.8L247.8 204.2L249.0 205.4L250.1 204.8L255.9 211.1L257.7 210.0L259.7 210.6L260.8 208.4L262.4 208.8L262.7 211.2L261.3 212.6L263.3 215.9L263.1 218.8L266.3 223.0L266.2 225.4L265.0 227.1L267.7 229.7L267.7 237.1L271.1 239.3L271.1 242.5L272.1 240.3L274.4 239.7L276.9 241.4L278.7 244.5L281.1 244.2L282.1 242.7L282.7 243.7L283.4 246.0L282.6 248.4L280.4 248.8L278.9 254.9Z"},{"nome":"Valle d'Aosta/Vallée d'Aoste","d":"M47.3 67.1L48.0 66.2L50.1 67.5L52.8 67.5L52.8 74.8L55.9 78.5L54.6 80.8L56.1 83.2L54.3 85.0L54.4 86.2L51.3 85.9L47.2 88.5L41.9 87.8L40.1 86.2L36.8 86.7L32.0 90.5L27.4 90.6L25.4 93.1L22.1 92.7L21.8 90.5L20.4 93.3L17.9 93.0L18.3 92.0L15.9 91.1L15.0 86.3L15.8 83.3L12.4 82.7L11.8 81.1L9.8 80.8L8.0 78.6L8.2 72.3L13.5 71.4L15.8 70.1L17.7 67.1L20.4 70.8L22.5 69.6L24.3 70.7L28.5 67.2L32.3 68.6L36.4 65.4L39.1 65.2L39.4 63.5L44.3 64.1L47.3 67.1Z"},{"nome":"Veneto","d":"M171.1 89.4L171.0 85.1L179.9 72.3L181.9 73.5L180.0 78.9L183.6 80.0L183.0 80.6L184.0 81.5L187.2 79.0L192.1 80.5L194.3 77.8L194.1 74.9L195.4 75.2L194.8 73.4L196.9 70.9L197.7 67.3L199.7 67.4L199.6 66.4L201.6 67.9L202.0 65.9L203.0 65.7L202.7 63.7L205.8 63.8L208.5 62.0L211.4 62.3L211.8 64.5L215.6 64.7L216.2 63.4L215.2 60.6L216.8 60.0L216.0 57.3L224.8 55.8L227.8 51.3L225.5 49.8L226.4 48.4L224.8 48.2L224.5 46.7L222.4 47.0L222.2 44.2L219.8 42.1L221.7 41.1L222.4 41.7L223.0 37.8L224.6 37.3L224.2 35.7L221.3 34.9L223.1 33.0L228.0 31.4L229.3 32.1L231.4 29.1L232.3 23.9L237.7 27.1L237.6 28.6L240.5 26.6L245.9 26.9L245.6 25.8L249.8 23.7L253.6 25.3L258.7 25.0L260.7 26.3L255.9 31.5L257.7 35.8L252.0 36.0L250.7 39.0L248.8 40.2L249.2 41.5L247.2 42.3L246.9 43.7L244.6 44.3L243.1 47.3L244.6 49.4L248.5 50.8L248.5 52.3L250.6 54.1L250.1 56.6L246.4 60.3L247.6 65.7L251.0 67.1L253.5 72.4L254.7 73.3L255.3 72.0L258.0 74.7L262.7 71.1L263.9 73.0L266.2 71.3L267.4 73.0L268.7 72.4L269.1 73.2L270.5 71.5L271.8 73.3L271.2 74.9L272.4 76.2L272.5 78.5L273.4 77.9L274.8 82.4L276.5 83.3L268.4 84.9L247.7 96.1L246.6 95.5L244.8 97.4L242.1 106.1L243.7 110.8L243.7 115.0L253.1 122.1L249.3 129.1L246.4 132.1L244.6 130.8L243.9 128.8L242.0 128.2L241.4 123.5L239.0 124.6L236.7 123.5L235.6 124.3L234.2 122.4L231.4 121.5L221.1 121.5L218.5 122.6L218.1 124.3L213.2 126.6L209.4 123.8L205.0 124.2L204.7 122.2L198.4 119.1L198.1 116.9L197.0 117.7L194.2 116.7L194.3 114.6L195.4 113.7L193.0 112.9L192.2 114.2L189.8 114.5L187.9 113.1L188.8 111.5L186.4 111.5L186.6 109.4L183.9 107.9L184.0 106.8L180.2 105.4L177.4 102.0L175.1 103.4L175.2 102.1L174.2 102.0L174.5 101.0L173.3 99.8L174.5 99.0L173.8 98.4L174.6 96.3L171.5 96.2L171.6 94.8L170.6 94.7L171.7 94.4L171.1 89.4Z"}]};
-const CATALOGO = {"citta":{"Abruzzo":["L'Aquila","Pescara","Chieti","Teramo"],"Basilicata":["Potenza","Matera"],"Calabria":["Catanzaro","Reggio Calabria","Cosenza","Crotone","Vibo Valentia","Lamezia Terme"],"Campania":["Napoli","Salerno","Caserta","Avellino","Benevento"],"Emilia-Romagna":["Bologna","Modena","Parma","Reggio Emilia","Ferrara","Ravenna","Rimini","Forlì","Cesena","Piacenza"],"Friuli-Venezia Giulia":["Trieste","Udine","Pordenone","Gorizia"],"Lazio":["Roma","Latina","Frosinone","Viterbo","Rieti"],"Liguria":["Genova","La Spezia","Savona","Imperia","Sanremo"],"Lombardia":["Milano","Bergamo","Brescia","Monza","Varese","Pavia","Como","Cremona","Lecco","Lodi","Mantova","Sondrio"],"Marche":["Ancona","Pesaro","Macerata","Urbino","Fermo","Ascoli Piceno"],"Molise":["Campobasso","Isernia"],"Piemonte":["Torino","Novara","Alessandria","Cuneo","Asti","Biella","Vercelli","Verbania"],"Puglia":["Bari","Lecce","Taranto","Foggia","Brindisi","Barletta","Andria","Trani"],"Sardegna":["Cagliari","Sassari","Nuoro","Oristano","Olbia","Carbonia","Iglesias"],"Sicilia":["Palermo","Catania","Messina","Siracusa","Ragusa","Trapani","Agrigento","Caltanissetta","Enna"],"Toscana":["Firenze","Pisa","Siena","Prato","Livorno","Arezzo","Lucca","Pistoia","Grosseto","Massa","Carrara"],"Trentino-Alto Adige":["Trento","Bolzano"],"Umbria":["Perugia","Terni"],"Valle d'Aosta":["Aosta"],"Veneto":["Venezia","Verona","Padova","Vicenza","Treviso","Belluno","Rovigo"]},"settori":[["Dati e intelligenza artificiale",["AI Engineer","Machine Learning Engineer","Data Scientist","Data Analyst","Data Engineer","BI Developer","Statistico"]],["Banca, finanza e rischi",["Risk Analyst","ICT Risk Specialist","Operational Risk Analyst","Credit Risk Analyst","Quant Analyst","Analista attuariale","Compliance Specialist","Analista antiriciclaggio","Financial Analyst","Controller","Revisore contabile","Consulente finanziario","Impiegato di banca","Commercialista"]],["Informatica",["Software Developer","Sviluppatore web","Sviluppatore mobile","DevOps Engineer","Cloud Engineer","Sistemista","Cybersecurity Analyst","Database Administrator","Tester software","Tecnico informatico","Help desk","Consulente IT"]],["Amministrazione e ufficio",["Impiegato amministrativo","Contabile","Addetto paghe e contributi","Segretario","Receptionist","Assistente di direzione","Office Manager","Data entry"]],["Vendite e clienti",["Addetto vendite","Commesso","Store Manager","Agente di commercio","Sales Account","Key Account Manager","Customer Success Manager","Addetto al servizio clienti","Operatore di call center"]],["Marketing e comunicazione",["Digital Marketing Specialist","Social Media Manager","Content Creator","Copywriter","SEO Specialist","Brand Manager","Addetto stampa","Event Manager"]],["Risorse umane",["HR Specialist","Recruiter","HR Business Partner","Formatore","Consulente del lavoro"]],["Ingegneria e tecnica",["Ingegnere meccanico","Ingegnere civile","Ingegnere elettrico","Ingegnere gestionale","Ingegnere ambientale","Progettista","Disegnatore CAD","Responsabile qualità","Tecnico di laboratorio","Tecnico della manutenzione","Responsabile della sicurezza sul lavoro"]],["Produzione e artigianato",["Operaio generico","Operaio specializzato","Addetto alla produzione","Saldatore","Tornitore CNC","Elettricista","Idraulico","Meccanico","Falegname","Manutentore","Addetto al confezionamento"]],["Edilizia e architettura",["Architetto","Geometra","Capocantiere","Muratore","Imbianchino","Interior designer"]],["Logistica e trasporti",["Magazziniere","Carrellista","Autista","Corriere","Addetto alle spedizioni","Responsabile logistica","Buyer","Supply Chain Analyst"]],["Sanità e assistenza",["Infermiere","Medico","Farmacista","Fisioterapista","Operatore socio-sanitario","Psicologo","Tecnico di radiologia","Assistente alla poltrona","Educatore professionale","Assistente familiare"]],["Scuola, formazione e ricerca",["Insegnante di matematica","Insegnante di scuola primaria","Insegnante di lingue","Educatore di asilo nido","Tutor","Ricercatore"]],["Ristorazione e turismo",["Cuoco","Aiuto cuoco","Pizzaiolo","Cameriere","Barista","Receptionist d’albergo","Addetto alle pulizie","Agente di viaggio","Guida turistica"]],["Legale e pubblica amministrazione",["Avvocato","Praticante avvocato","Paralegale","Giurista d’impresa","Funzionario pubblico","Addetto all’ufficio legale"]],["Design e creatività",["Grafico","UX/UI Designer","Fotografo","Videomaker","Illustratore"]],["Gestione e consulenza",["Project Manager","Product Manager","Business Analyst","Consulente di direzione","Responsabile di negozio","Direttore commerciale"]],["Servizi alla persona e altro",["Estetista","Parrucchiere","Personal trainer","Guardia giurata","Operaio agricolo","Giardiniere"]]]};
+const CATALOGO = {"citta":{"Abruzzo":["L'Aquila","Pescara","Chieti","Teramo"],"Basilicata":["Potenza","Matera"],"Calabria":["Catanzaro","Reggio Calabria","Cosenza","Crotone","Vibo Valentia","Lamezia Terme"],"Campania":["Napoli","Salerno","Caserta","Avellino","Benevento"],"Emilia-Romagna":["Bologna","Modena","Parma","Reggio Emilia","Ferrara","Ravenna","Rimini","Forlì","Cesena","Piacenza"],"Friuli-Venezia Giulia":["Trieste","Udine","Pordenone","Gorizia"],"Lazio":["Roma","Latina","Frosinone","Viterbo","Rieti"],"Liguria":["Genova","La Spezia","Savona","Imperia","Sanremo"],"Lombardia":["Milano","Bergamo","Brescia","Monza","Varese","Pavia","Como","Cremona","Lecco","Lodi","Mantova","Sondrio"],"Marche":["Ancona","Pesaro","Macerata","Urbino","Fermo","Ascoli Piceno"],"Molise":["Campobasso","Isernia"],"Piemonte":["Torino","Novara","Alessandria","Cuneo","Asti","Biella","Vercelli","Verbania"],"Puglia":["Bari","Lecce","Taranto","Foggia","Brindisi","Barletta","Andria","Trani"],"Sardegna":["Cagliari","Sassari","Nuoro","Oristano","Olbia","Carbonia","Iglesias"],"Sicilia":["Palermo","Catania","Messina","Siracusa","Ragusa","Trapani","Agrigento","Caltanissetta","Enna"],"Toscana":["Firenze","Pisa","Siena","Prato","Livorno","Arezzo","Lucca","Pistoia","Grosseto","Massa","Carrara"],"Trentino-Alto Adige":["Trento","Bolzano"],"Umbria":["Perugia","Terni"],"Valle d'Aosta":["Aosta"],"Veneto":["Venezia","Verona","Padova","Vicenza","Treviso","Belluno","Rovigo"]},"settori":[["Dati e intelligenza artificiale",["AI Engineer","Machine Learning Engineer","Data Scientist","Data Analyst","Data Engineer","BI Developer","Statistico","MLOps Engineer","Analytics Engineer","Data Architect","Data Steward","Business Intelligence Analyst","Computer Vision Engineer"]],["Banca, finanza e rischi",["Risk Analyst","ICT Risk Specialist","Operational Risk Analyst","Credit Risk Analyst","Quant Analyst","Analista attuariale","Compliance Specialist","Analista antiriciclaggio","Financial Analyst","Controller","Revisore contabile","Consulente finanziario","Impiegato di banca","Commercialista","Market Risk Analyst","Internal Auditor","Treasury Analyst","Addetto recupero crediti","Private Banker","Liquidatore sinistri","Underwriter","Agente assicurativo","Mediatore creditizio"]],["Informatica",["Software Developer","Sviluppatore web","Sviluppatore mobile","DevOps Engineer","Cloud Engineer","Sistemista","Cybersecurity Analyst","Database Administrator","Tester software","Tecnico informatico","Help desk","Consulente IT","Frontend Developer","Backend Developer","Full Stack Developer","Java Developer",".NET Developer","Embedded Developer","Consulente SAP","Network Engineer","Penetration Tester","IT Manager","Solution Architect","Scrum Master","Analista funzionale"]],["Amministrazione e ufficio",["Impiegato amministrativo","Contabile","Addetto paghe e contributi","Segretario","Receptionist","Assistente di direzione","Office Manager","Data entry","Addetto fatturazione","Addetto contabilità fornitori","Centralinista","Addetto back office","Responsabile amministrativo","Addetto ufficio gare","Segretario medico","Addetto controllo di gestione","Facility Manager"]],["Vendite e clienti",["Addetto vendite","Commesso","Store Manager","Agente di commercio","Sales Account","Key Account Manager","Customer Success Manager","Addetto al servizio clienti","Operatore di call center","Cassiere","Banconista","Macellaio","Pescivendolo","Addetto scaffali","Capo reparto","Visual Merchandiser","Promoter","Area Manager","Impiegato commerciale","Agente immobiliare","Sales Manager","Export Manager"]],["Marketing e comunicazione",["Digital Marketing Specialist","Social Media Manager","Content Creator","Copywriter","SEO Specialist","Brand Manager","Addetto stampa","Event Manager","Marketing Manager","Performance Marketing Specialist","CRM Specialist","E-commerce Manager","PR Specialist","Giornalista","Redattore","Media Planner","Traduttore","Interprete"]],["Risorse umane",["HR Specialist","Recruiter","HR Business Partner","Formatore","Consulente del lavoro","HR Manager","HR Generalist","Addetto amministrazione personale","Compensation and Benefits Specialist","Training Specialist","Orientatore professionale"]],["Ingegneria e tecnica",["Ingegnere meccanico","Ingegnere civile","Ingegnere elettrico","Ingegnere gestionale","Ingegnere ambientale","Progettista","Disegnatore CAD","Responsabile qualità","Tecnico di laboratorio","Tecnico della manutenzione","Responsabile della sicurezza sul lavoro","Ingegnere elettronico","Ingegnere chimico","Ingegnere biomedico","Ingegnere di processo","Ingegnere energetico","Programmatore PLC","Tecnico elettronico","Tecnico trasfertista","Addetto controllo qualità","Perito chimico","Perito meccanico","Perito elettrotecnico","Analista chimico","Collaudatore"]],["Produzione e artigianato",["Operaio generico","Operaio specializzato","Addetto alla produzione","Saldatore","Tornitore CNC","Elettricista","Idraulico","Meccanico","Falegname","Manutentore","Addetto al confezionamento","Fresatore CNC","Verniciatore","Carpentiere metallico","Montatore meccanico","Assemblatore","Conduttore di impianti","Capo turno","Responsabile di produzione","Production Planner","Attrezzista","Carrozziere","Gommista","Elettrauto","Meccatronico","Frigorista","Fabbro","Sarto","Orafo","Stampatore"]],["Edilizia e architettura",["Architetto","Geometra","Capocantiere","Muratore","Imbianchino","Interior designer","Ingegnere strutturista","Direttore dei lavori","Topografo","BIM Specialist","Restauratore","Manovale edile","Carpentiere edile","Piastrellista","Cartongessista","Ponteggiatore","Serramentista","Gruista","Escavatorista"]],["Logistica e trasporti",["Magazziniere","Carrellista","Autista","Corriere","Addetto alle spedizioni","Responsabile logistica","Buyer","Supply Chain Analyst","Autista di autobus","Autista patente C","Macchinista","Capotreno","Assistente di volo","Pilota di linea","Addetto di scalo","Marinaio","Operatore portuale","Rider","Portalettere","Traslocatore","Addetto picking","Addetto import export","Doganalista","Responsabile di magazzino","Responsabile acquisti"]],["Sanità e assistenza",["Infermiere","Medico","Farmacista","Fisioterapista","Operatore socio-sanitario","Psicologo","Tecnico di radiologia","Assistente alla poltrona","Educatore professionale","Assistente familiare","Ostetrica","Logopedista","Dietista","Nutrizionista","Veterinario","Odontoiatra","Igienista dentale","Odontotecnico","Ottico","Audioprotesista","Podologo","Osteopata","Terapista occupazionale","Tecnico di laboratorio biomedico","Infermiere pediatrico","Medico competente","Anestesista","Pediatra","Psicoterapeuta","Assistente sociale","Ausiliario socio-assistenziale","Autista soccorritore"]],["Scuola, formazione e ricerca",["Insegnante di matematica","Insegnante di scuola primaria","Insegnante di lingue","Educatore di asilo nido","Tutor","Ricercatore","Insegnante di sostegno","Insegnante scuola infanzia","Insegnante di italiano","Insegnante di scienze","Insegnante di informatica","Insegnante di musica","Insegnante di educazione fisica","Professore universitario","Dirigente scolastico","Collaboratore scolastico","Assistente amministrativo scolastico","Pedagogista","Istruttore di guida","Bibliotecario"]],["Ristorazione e turismo",["Cuoco","Aiuto cuoco","Pizzaiolo","Cameriere","Barista","Receptionist d’albergo","Addetto alle pulizie","Agente di viaggio","Guida turistica","Executive Chef","Sous Chef","Capo partita","Commis di cucina","Chef de rang","Maître","Sommelier","Bartender","Pasticciere","Panettiere","Gelataio","Lavapiatti","Addetto mensa","Direttore di hotel","Cameriere ai piani","Portiere notturno","Facchino","Animatore turistico"]],["Legale e pubblica amministrazione",["Avvocato","Praticante avvocato","Paralegale","Giurista d’impresa","Funzionario pubblico","Addetto all’ufficio legale","Notaio","Impiegato notarile","Data Protection Officer","Contract Manager","Istruttore amministrativo","Istruttore tecnico","Funzionario tributario","Assistente giudiziario","Agente di polizia locale","Agente di polizia penitenziaria","Vigile del fuoco","Carabiniere","Europrogettista"]],["Design e creatività",["Grafico","UX/UI Designer","Fotografo","Videomaker","Illustratore","Art Director","Motion Designer","Product Designer","Web Designer","3D Artist","Fashion Designer","Modellista","Scenografo","Regista","Montatore video","Tecnico del suono"]],["Gestione e consulenza",["Project Manager","Product Manager","Business Analyst","Consulente di direzione","Responsabile di negozio","Direttore commerciale","Direttore generale","Direttore finanziario","Direttore operativo","Product Owner","Program Manager","PMO Specialist","Change Manager","Lean Specialist"]],["Servizi alla persona e altro",["Estetista","Parrucchiere","Personal trainer","Guardia giurata","Operaio agricolo","Giardiniere","Barbiere","Onicotecnico","Massaggiatore","Truccatore","Istruttore di nuoto","Allenatore sportivo","Bagnino","Babysitter","Collaboratore domestico","Custode","Addetto portierato","Addetto lavanderia","Toelettatore","Fiorista","Mediatore culturale"]],["Farmaceutica e biotecnologie",["Informatore scientifico del farmaco","Clinical Research Associate","Addetto alla farmacovigilanza","Regulatory Affairs Specialist","Medical Science Liaison","Medical Writer","Market Access Manager","Clinical Data Manager","Biostatistico","Biologo","Biotecnologo","Microbiologo","Formulatore","Quality Assurance Specialist","Validation Specialist","Operatore di produzione farmaceutica"]],["Agricoltura e ambiente",["Agronomo","Tecnico ambientale","Potatore","Perito agrario","Operaio forestale","Trattorista","Raccoglitore agricolo","Vivaista","Enologo","Cantiniere","Casaro","Allevatore","Tecnologo alimentare","Geologo","HSE Specialist","Sustainability Manager","Operatore ecologico","Installatore fotovoltaico"]]]};
 // ------------------------------------------------ ricerca (demo)
 const breve = n => n.split('/')[0];
 const REGIONI = MAPPA.regioni.map(r => breve(r.nome));
 // città di ogni regione e professioni di ogni settore: stanno in catalogo.json, lo stesso file che legge il server per la ricerca simulata.
-// L'elenco delle professioni si filtra mentre scrivi, e si può scrivere anche una posizione che non c'è
+// Le professioni e le città si cercano mentre scrivi, e si può scrivere anche una voce che non c'è (campoConElenco)
 const CITTA = CATALOGO.citta, SETTORI = CATALOGO.settori;
 const POSIZIONI = [...new Set(SETTORI.flatMap(s => s[1]))];
 const CONTRATTI = ['Tempo indeterminato', 'Tempo determinato', 'Apprendistato', 'Stage', 'Graduate program'];
@@ -900,7 +997,8 @@ const salva = () => { try { localStorage.setItem('ufficio-cerca-lavoro-3', JSON.
 // «Puglia, Milano e Firenze»: regioni e città si sommano, e una città può stare fuori dalle regioni scelte
 const elencoE = v => v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v.at(-1);
 const doveTesto = (regioni, citta) => regioni.length || citta.length ? elencoE([...regioni, ...citta]) : 'tutta Italia';
-const chip = (testo, i, cosa) => `<span class="chip">${esc(testo)}<button type="button" data-i="${i}" aria-label="Togli ${cosa} ${esc(testo)}">×</button></span>`;
+// `segno`: ciò che si legge dopo il nome, in un elemento suo, così il nome resta un pezzo di testo a sé
+const chip = (testo, i, cosa, segno = '') => `<span class="chip">${esc(testo)}${segno && `<span class="tua">${esc(segno)}</span>`}<button type="button" data-i="${i}" aria-label="Togli ${cosa} ${esc(testo)}">×</button></span>`;
 // un indice letto da un attributo data-i vale solo se è fatto di sole cifre e indica una voce vera dell'elenco, altrimenti -1:
 // un valore cambiato a mano («», «1.5», «-1», «constructor»…) non toglie né sceglie nulla
 const indiceVero = (v, elenco) => typeof v === 'string' && /^\d+$/.test(v) && ha(elenco, v) ? +v : -1;
@@ -918,9 +1016,7 @@ function disegnaRegioni(){
   $('#reg-sintesi').textContent = n === 0 ? 'Tutta Italia' : n === REGIONI.length ? 'Tutte le regioni'
     : n <= 2 ? st.regioni.join(', ') : `${n} regioni`;
   $('#reg-scelte').innerHTML = n === REGIONI.length ? '' : st.regioni.map((r, i) => chip(r, i, 'la regione')).join('');
-  // l'elenco propone tutte le città, prima quelle delle regioni scelte: una città si può aggiungere anche fuori da quelle regioni
-  const regs = [...st.regioni, ...REGIONI.filter(r => !st.regioni.includes(r))];
-  $('#elenco-citta').innerHTML = regs.flatMap(r => CITTA[r] || []).map(c => `<option value="${esc(c)}">`).join('');
+  aggiornaRiepilogo();
 }
 function cambiaRegione(r){
   // solo i nomi delle regioni vere: un nome cambiato a mano sulla cartina o nell'elenco non entra nelle scelte né nei criteri
@@ -954,31 +1050,122 @@ $('#reg-filtro').addEventListener('input', e => {
 $('#reg-tutte').addEventListener('click', () => { st.regioni = [...REGIONI]; salva(); disegnaRegioni(); });
 $('#reg-nessuna').addEventListener('click', () => { st.regioni = []; salva(); disegnaRegioni(); });
 
-// città
-const disegnaCitta = () => { $('#citta-scelte').innerHTML = st.citta.map((c, i) => chip(c, i, 'la città')).join(''); };
+// ------------------------------------------------ «Posizioni» e «Città»: cercare, scegliere o scrivere (L-038, 2-schermate.md 3)
+// Le parole di un testo senza accenti, maiuscole e segni: «Operatore socio-sanitario» ne ha tre. Due testi con le stesse parole sono la stessa voce.
+// `+` e `#` restano attaccati alla loro parola: «C++ Developer» e «C# Developer» sono due posizioni
+const paroleDi = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9][a-z0-9+#]*/g) || [];
+const chiaveDi = v => paroleDi(v).join(' ') || v.trim().toLowerCase();
+const stessa = (a, b) => a.toLowerCase() === b.toLowerCase() || chiaveDi(a) === chiaveDi(b);
+// il nome dell'elenco per ciò che è scritto, se è una sua voce; altrimenti nulla
+const cercaNome = voci => { const m = new Map(voci.map(v => [chiaveDi(v), v])); return v => m.get(chiaveDi(v)); };
+const nomePosizione = cercaNome(POSIZIONI), nomeCitta = cercaNome(Object.values(CITTA).flat());
 const pieno = (cosa) => `Puoi scegliere al massimo ${MAX_VOCI} ${cosa}: togline una per aggiungerne un’altra.`;
-function aggiungiCitta(){
-  const v = $('#citta').value.trim().slice(0, MAX_LUNGO);
-  $('#citta-nota').textContent = '';
-  if (v && !st.citta.some(c => c.toLowerCase() === v.toLowerCase())) {
-    if (st.citta.length >= MAX_VOCI) { $('#citta-nota').textContent = pieno('città'); return; }
-    st.citta.push(v); salva(); disegnaCitta();
+const NON_C_E = 'Nell’elenco non c’è.', PUOI = ' Puoi aggiungerla lo stesso.', GIA = '✓ già scelta', A_PAGINA = 8, SPAZIO_TITOLO = 36;
+// Un campo con il suo elenco, scritto una volta sola per tutti e due. `gruppi()`: [[titolo, voci]] nell'ordine in cui si leggono; `scelte()`: le voci
+// già scelte; `metti(nome)`: aggiunge una voce, e dice falso se non può perché sono già 20. Il fuoco resta sempre nel campo: l'elenco non lo prende mai,
+// e la voce evidenziata si dice con aria-activedescendant. Nessuna voce si evidenzia da sola. Ogni testo entra come testo
+function campoConElenco({id, gruppi, scelte, metti}){
+  const campo = $('#' + id), box = $('#voci-' + id), detto = $('#' + id + '-trovate');
+  let voci = [], su = -1, dire = 0;                         // `voci`: {el, nome, ferma} nell'ordine delle frecce; `su`: quella evidenziata
+  const testo = () => campo.value.trim().slice(0, MAX_LUNGO), aperto = () => !box.hidden, pieni = () => scelte().length >= MAX_VOCI;
+  // ogni parola scritta è l'inizio di una parola della voce; se lo è del titolo, vale tutto il gruppo
+  function trova(){
+    const cercate = paroleDi(testo()), c_e = v => { const sue = paroleDi(v); return cercate.every(c => sue.some(p => p.startsWith(c))); };
+    if (!testo()) return gruppi();
+    return !cercate.length ? [] : gruppi().map(([g, v]) => [g, c_e(g) ? v : v.filter(c_e)]).filter(([, v]) => v.length);
   }
-  $('#citta').value = '';
+  function evidenzia(n){
+    if (voci[su]) voci[su].el.setAttribute('aria-selected', 'false');
+    su = n; const v = voci[n], lista = box.querySelector('.voci-lista');
+    if (!v){ campo.removeAttribute('aria-activedescendant'); return; }
+    v.el.setAttribute('aria-selected', 'true'); campo.setAttribute('aria-activedescendant', v.el.id);
+    // si muove solo l'elenco, mai la pagina; in cima resta lo spazio del titolo del gruppo
+    if (!lista || !lista.contains(v.el)) return;
+    const q = v.el.getBoundingClientRect(), l = lista.getBoundingClientRect();
+    if (q.top < l.top + SPAZIO_TITOLO) lista.scrollTop -= l.top + SPAZIO_TITOLO - q.top; else if (q.bottom > l.bottom - 6) lista.scrollTop += q.bottom - l.bottom + 6;
+  }
+  function voce(nome, classe, ferma, ...figli){
+    const el = crea('div', classe, ...figli); el.id = `${id}-voce-${voci.length}`;
+    el.setAttribute('role', 'option'); el.setAttribute('aria-selected', 'false'); if (ferma) el.setAttribute('aria-disabled', 'true');
+    voci.push({el, nome, ferma}); return el;
+  }
+  function disegna(){
+    const scritto = testo(), trovati = trova(), gia = new Set(scelte().map(chiaveDi)), lista = crea('div', 'voci-lista');
+    voci = []; evidenzia(-1);
+    trovati.forEach(([titolo, nomi], k) => {
+      const t = crea('div', 'voci-titolo', titolo), g = crea('div', '', t); t.id = `${id}-gruppo-${k}`; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', t.id);
+      g.append(...nomi.map(n => { const scelta = gia.has(chiaveDi(n)); return voce(n, 'voce-el', scelta, n, scelta && ' ', scelta && crea('span', '', GIA)); }));
+      lista.append(g);
+    });
+    // scritta a mano e già scelta: si dice, invece di proporre di aggiungerla un'altra volta
+    const doppia = scritto && !voci.some(v => stessa(v.nome, scritto)) && scelte().find(n => stessa(n, scritto));
+    const quante = voci.length, nuova = scritto && !pieni() && !trovati.some(([, v]) => v.some(n => stessa(n, scritto))) && !doppia;
+    const vuoto = crea('div', 'voci-vuoto', NON_C_E + (nuova ? PUOI : '')); vuoto.setAttribute('aria-hidden', 'true');      // al lettore di schermo lo dice `detto`
+    box.replaceChildren(...(quante ? [lista] : [vuoto]), ...(nuova ? [voce(scritto, 'voce-el voce-nuova', false, `+ Aggiungi «${scritto}» come l’hai scritta`)] : []));
+    if (doppia){ vuoto.remove(); box.append(voce(doppia, 'voce-el voce-gia', true, doppia, ' ', crea('span', '', GIA))); }
+    return doppia && !quante ? `${doppia} ${GIA}` : !quante ? NON_C_E + (nuova ? PUOI : '') : quante === 1 ? '1 voce trovata.' : `${quante} voci trovate.`;
+  }
+  function apri(){
+    const frase = disegna(); if (aperto()) return frase;
+    box.hidden = false; campo.setAttribute('aria-expanded', 'true');
+    // vicino al fondo della finestra la pagina scorre quanto basta a mostrarlo intero: solo quando si apre
+    const manca = box.getBoundingClientRect().bottom + 8 - innerHeight; if (manca > 0) scrollBy({top:manca, behavior:'instant'});
+    return frase;
+  }
+  function chiudi(){
+    clearTimeout(dire); detto.textContent = ''; voci = []; evidenzia(-1);
+    box.hidden = true; box.replaceChildren(); campo.setAttribute('aria-expanded', 'false');
+  }
+  // chiude prima di aggiungere: se le voci sono già 20 il testo resta, e la nota sotto il campo si vede
+  function aggiungi(nome){ chiudi(); if (!nome || metti(nome)) campo.value = ''; }
+  function scegli(v){ if (v.ferma) return; aggiungi(v.nome); campo.focus(); }
+  campo.addEventListener('click', () => { if (!aperto()) apri(); });
+  campo.addEventListener('input', () => {
+    const frase = apri(); clearTimeout(dire); detto.textContent = '';
+    if (testo()) dire = setTimeout(() => { detto.textContent = frase; }, 500);        // a ogni lettera il lettore di schermo ricomincerebbe da capo
+  });
+  campo.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    const passo = {ArrowDown:1, ArrowUp:-1, PageDown:A_PAGINA, PageUp:-A_PAGINA}[e.key];
+    if (passo){
+      if (!aperto()){ if (e.key !== 'ArrowDown') return; e.preventDefault(); apri(); return; }
+      e.preventDefault();
+      // dalla prima voce, su torna al testo; le pagine si fermano alla prima e all'ultima
+      evidenzia(su < 0 && passo < 0 ? -1 : e.key === 'ArrowUp' && su === 0 ? -1 : Math.min(voci.length - 1, Math.max(0, su + passo)));
+    } else if (e.key === 'Enter'){ e.preventDefault(); if (voci[su]) scegli(voci[su]); else aggiungi(testo()); }
+    else if (e.key === 'Escape' && aperto()){ e.preventDefault(); chiudi(); }
+  });
+  // il fuoco va altrove (Tab, un clic fuori): si chiude senza scegliere. Se è solo la finestra a perdere il fuoco, il campo lo tiene
+  campo.addEventListener('blur', () => { if (document.activeElement !== campo) chiudi(); });
+  box.addEventListener('mousedown', e => e.preventDefault());                       // premere sull'elenco non toglie il fuoco al campo
+  box.addEventListener('click', e => { const el = e.target.closest('[role=option]'), v = el && voci.find(x => x.el === el); if (v) scegli(v); });
+  $('#add-' + id).addEventListener('click', () => { aggiungi(testo()); campo.focus(); });
+  return {chiudi, aggiungi: () => aggiungi(testo())};
 }
-$('#add-citta').addEventListener('click', aggiungiCitta);
-$('#citta').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiCitta(); } });
+
+// città: prima quelle delle regioni scelte, ma si può scegliere anche fuori da quelle regioni
+const disegnaCitta = () => { $('#citta-scelte').innerHTML = st.citta.map((c, i) => chip(c, i, 'la città')).join(''); aggiornaRiepilogo(); };
+const campoCitta = campoConElenco({id:'citta', scelte: () => st.citta,
+  gruppi: () => { const r = Object.keys(CITTA), sua = x => st.regioni.includes(x); return [...r.filter(sua), ...r.filter(x => !sua(x))].map(x => [x, CITTA[x]]); },
+  metti(scritta){
+    const nome = nomeCitta(scritta) || scritta;
+    $('#citta-nota').textContent = '';
+    if (st.citta.some(c => stessa(c, nome))) return true;
+    if (st.citta.length >= MAX_VOCI) { $('#citta-nota').textContent = pieno('città'); return false; }
+    st.citta.push(nome); salva(); disegnaCitta();
+    return true;
+  }});
 $('#citta-scelte').addEventListener('click', e => { const b = e.target.closest('button'), i = b ? indiceVero(b.dataset.i, st.citta) : -1; if (i >= 0) { st.citta.splice(i, 1); salva(); disegnaCitta(); $('#citta-nota').textContent = ''; $('#citta').focus(); } });
 
-// posizioni: ricerca libera, più quelle suggerite dal CV
-$('#elenco-pos').innerHTML = POSIZIONI.map(p => `<option value="${esc(p)}">`).join('');
+// posizioni: quelle dell'elenco, quelle scritte a mano, più quelle suggerite dal CV
 let cvNome = '';
 function disegnaPos(){
-  $('#pos-scelte').innerHTML = st.ruoli.map((r, i) => chip(r, i, 'la posizione')).join('');
+  $('#pos-scelte').innerHTML = st.ruoli.map((r, i) => chip(r, i, 'la posizione', nomePosizione(r) ? '' : 'scritta da te')).join('');
 // le posizioni suggerite dal CV ci sono solo dove il CV si può caricare (in Il tuo CV): la demo completa
+  aggiornaRiepilogo();
 }
 function cambiaRuolo(r, forza){
-  const c = st.ruoli.findIndex(x => x.toLowerCase() === r.toLowerCase());
+  const c = st.ruoli.findIndex(x => stessa(x, r));
   $('#pos-nota').textContent = '';
   if (c >= 0 && forza !== true) st.ruoli.splice(c, 1);
   else if (c < 0) {
@@ -988,16 +1175,38 @@ function cambiaRuolo(r, forza){
   salva(); disegnaPos();
   return true;
 }
-function aggiungiPos(){
-  const v = $('#pos').value.trim().slice(0, MAX_LUNGO);
-  if (v && cambiaRuolo(POSIZIONI.find(p => p.toLowerCase() === v.toLowerCase()) || v, true) === false) return;
-  $('#pos').value = '';
-}
-$('#add-pos').addEventListener('click', aggiungiPos);
-$('#pos').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiPos(); } });
+const campoPos = campoConElenco({id:'pos', scelte: () => st.ruoli, gruppi: () => SETTORI, metti: scritta => cambiaRuolo(nomePosizione(scritta) || scritta, true)});
 $('#pos-scelte').addEventListener('click', e => { const b = e.target.closest('button'), i = b ? indiceVero(b.dataset.i, st.ruoli) : -1; if (i >= 0) { st.ruoli.splice(i, 1); salva(); disegnaPos(); $('#pos-nota').textContent = ''; $('#pos').focus(); } });
 
 // CV (si carica in Il tuo CV) e RAL
+// ------------------------------------------------ «Criteri scelti» (L-036, 2-schermate-criteri-fissi.md)
+// Il riquadro che resta fermo nella colonna quando «Nuova ricerca» è passata. C'è solo se la finestra è abbastanza grande e l'elenco supera il pannello
+// di OLTRE_IL_PANNELLO pixel: il riquadro pieno è alto 483 e nasce 24 sotto, quindi non allunga mai la pagina. Quando non c'è, è vuoto.
+// 1001 e 560 cambiano insieme alla regola di .con-riepilogo in stile.css
+const OLTRE_IL_PANNELLO = 510, ABBASTANZA_GRANDE = matchMedia('(min-width: 1001px) and (min-height: 560px)');
+// nella demo la ricerca non parte: i criteri non sono mai «cambiati dopo»
+const cambiatiDopo = () => false;
+// i primi tre nomi; se sono di più, quanti sono in tutto sta nell'etichetta, dove i puntini di un nome lungo non lo nascondono (L-038, 3.3)
+const rigaRiepilogo = (nome, v, nessuna) => [v.length > 3 ? `${nome} (${v.length})` : nome, v.slice(0, 3).join(', ') || nessuna];
+function vociRiepilogo(){
+  const luoghi = [...st.regioni, ...st.citta], contratti = st.contratti.length ? st.contratti : CONTRATTI, ral = Number(st.ral) || 0;
+  return [rigaRiepilogo('Posizioni', st.ruoli, 'Nessuna'), st.regioni.length === REGIONI.length ? ['Dove', 'Tutta Italia'] : rigaRiepilogo('Dove', luoghi, 'Tutta Italia'),
+    ['Contratto', st.contratti.join(', ') || 'Tutti'],
+    ['RAL minima', !contratti.some(c => CON_SOGLIA.includes(c)) ? 'Non si applica' : ral ? `${migliaia(String(ral))} €` : 'Nessuna']];
+}
+// decide se il riquadro c'è e lo riscrive: a ogni scelta, quando cambia la sezione, la finestra o l'altezza del pannello o dell'elenco
+function aggiornaRiepilogo(){
+  const pannello = $('aside.pannello'), nota = $('#riepilogo-nota');
+  const serve = ABBASTANZA_GRANDE.matches && pannello.getClientRects().length > 0 && $('main').offsetHeight - pannello.offsetHeight >= OLTRE_IL_PANNELLO;
+  $('#riepilogo').hidden = !serve; $('.app').classList.toggle('con-riepilogo', serve);
+  $('#riepilogo-voci').replaceChildren(...(serve ? vociRiepilogo().flatMap(([nome, valore]) => [crea('dt', '', nome), crea('dd', '', valore)]) : []));
+  nota.textContent = serve && cambiatiDopo() ? 'Li hai cambiati dopo l’ultima ricerca: gli annunci qui accanto sono di prima.' : '';
+  nota.hidden = !nota.textContent;
+}
+ABBASTANZA_GRANDE.addEventListener('change', aggiornaRiepilogo);
+if (window.ResizeObserver){ const o = new ResizeObserver(aggiornaRiepilogo); o.observe($('aside.pannello')); o.observe($('main')); }
+$('#riepilogo-cambia').addEventListener('click', () => { scrollTo({top:0, behavior:'instant'}); $('#t-ricerca').focus({preventScroll:true}); });
+
 const ralR = $('#ral'), ralN = $('#ral-num'), RAL_MIN = 20000, RAL_MAX = 150000;
 // 33000 -> "33.000": il punto separa le migliaia anche sotto i 10.000 (toLocaleString non lo fa)
 const migliaia = cifre => cifre.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -1007,6 +1216,7 @@ function mostraRal(fonte){
   if (fonte !== 'r') ralR.value = Math.min(RAL_MAX, Math.max(RAL_MIN, v || RAL_MIN));
   ralR.setAttribute('aria-valuetext', v ? `${migliaia(String(v))} euro l'anno` : 'nessuna soglia');
   ralNo.checked = !v; $('#campo-ral').classList.toggle('senza', !v);
+  aggiornaRiepilogo();
 }
 // «Nessuna RAL minima»: toglie la soglia; togliendo la spunta torna l'ultima cifra scritta
 const ralNo = $('#ral-nessuna');
@@ -1036,6 +1246,7 @@ function disegnaContratti(){
   const n = $('#ral-nota'); n.hidden = !anche;
   n.textContent = solo ? 'Con i contratti che hai scelto la RAL minima non si applica: vale solo per tempo indeterminato e determinato.'
     : 'La RAL minima vale solo per tempo indeterminato e determinato: apprendistato, stage e graduate program restano nella ricerca.';
+  aggiornaRiepilogo();
 }
 $('#contratti').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1397,9 +1608,13 @@ const passaNu = x => x.r.voto >= votoNu && (!contrNu || x.r.contratto === contrN
 const VUOTO_FILTRI = 'Nessun annuncio con questi filtri: allarga il voto, il contratto o la città.';
 // menù a tendina di un filtro: le voci sono quelle presenti negli annunci; se la scelta di prima non c'è più, torna «tutti».
 // Le voci si rifanno solo se sono cambiate, così un menù aperto non si chiude all'arrivo di un annuncio.
+// Il pulsante con <selectedcontent> fa finire con i puntini un nome lungo nel menù chiuso (L-038, D3). Chi non lo conosce non lo mostra e non lo conta tra le voci.
 function tendinaNu(sel, voci, scelta, tutte){
   const s = $(sel);
-  if ([...s.options].map(o => o.value).join('\n') !== ['', ...voci].join('\n')) s.replaceChildren(new Option(tutte, ''), ...voci.map(v => new Option(v, v)));
+  if ([...s.options].map(o => o.value).join('\n') !== ['', ...voci].join('\n')) {
+    const chiuso = crea('button', '', document.createElement('selectedcontent')); chiuso.type = 'button';
+    s.replaceChildren(chiuso, new Option(tutte, ''), ...voci.map(v => new Option(v, v)));
+  }
   s.value = voci.includes(scelta) ? scelta : '';
   return s.value;
 }
@@ -1825,8 +2040,8 @@ const offertaDi = r => r.src && r.src.k && ha(OFFERTE, r.src.k) ? r.src.k : '';
 const PREP = {
   passo:'Preparati con le domande probabili e i punti del CV da raccontare.',
   passoScheda:'Preparati con le domande probabili e i punti del CV da raccontare: sono qui sotto.',
-  grigia:'Esempio scritto a mano per la demo. Nel sito vero lo preparerà un modello in locale, sul computer del sito, a partire dal CV che hai inviato e dall’annuncio.',
-  avviso:'Nella demo c’è un solo esempio di preparazione, quello scritto per Nivra Insurtech: qui lo vedi uguale, non adattato a questa candidatura. Nel sito vero un modello in locale la scriverà per ogni colloquio, dall’annuncio e dal CV che hai inviato.',
+  grigia:'Esempio scritto a mano per la demo. Nel sito vero lo preparerà l’intelligenza artificiale, dall’annuncio e dal CV che hai inviato: prima i tuoi dati personali vengono coperti, e serve il tuo consenso.',
+  avviso:'Nella demo c’è un solo esempio di preparazione, quello scritto per Nivra Insurtech: qui lo vedi uguale, non adattato a questa candidatura. Nel sito vero la scriverà l’intelligenza artificiale per ogni colloquio, dall’annuncio e dal CV che hai inviato, con i dati personali coperti e solo con il tuo consenso.',
   // per gli altri (L-016, K2) la frase non dice «hai inviato» né la data: resta vera anche per Nivra tolta o rimandata con un altro CV
   apertura: altri => `Domande, punti e requisiti vengono dall’annuncio di Nivra Insurtech e dal CV ${altri ? 'di esempio che le è stato inviato' : 'che hai inviato il 10/12'}. Rispondi con ciò che hai fatto davvero.`,
   fonte: altri => `Dall’annuncio${altri ? ' di Nivra Insurtech' : ''}`,
@@ -2159,6 +2374,41 @@ $('#foglio').innerHTML = `<h3>${esc(CV.nome)}</h3><p class="ruolo">${esc(CV.ruol
   <h4>Competenze</h4><p>${slotHtml('competenze')}</p>
   <h4>Formazione</h4><p>${slotHtml('formazione')}</p>`;
 const FOGLIO_0 = $('#foglio').cloneNode(true);     // il foglio vuoto, da cui si compone il CV inviato a Nivra Insurtech (fisso, C28)
+// L-038: il CV fermo a lato. Da 1101 px la colonna del foglio, sempre lo stesso elemento, sta in #cv-fisso; sotto torna prima delle
+// proposte. Il foglio prende il fuoco con Tab solo quando la colonna è ferma, cioè quando scorre dentro di sé.
+const larga = matchMedia('(min-width:1101px)'), ferma = matchMedia('(min-width:1101px) and (min-height:560px)');
+let foglioA = 0;                                     // dov'era il foglio: finché non è fermo si vede intero e il browser lo dimentica
+function posaFoglio(){
+  const f = $('#foglio'), col = f.closest('section'), casa = larga.matches ? $('#cv-fisso') : $('.cv-griglia'), conFuoco = document.activeElement;
+  if (col.parentElement !== casa) casa.prepend(col);
+  verso = null;
+  if (ferma.matches){ f.tabIndex = 0; f.scrollTo({top: foglioA, behavior: 'instant'}); }
+  else if (conFuoco === f) f.tabIndex = -1;            // il fuoco resta sul foglio finché non lo si lascia
+  else f.removeAttribute('tabindex');
+  if (col.contains(conFuoco) && document.activeElement !== conFuoco) conFuoco.focus({preventScroll: true});
+}
+let verso = null;                                    // dove sta andando il foglio, finché lo spostamento morbido non è finito
+$('#foglio').addEventListener('scroll', e => {
+  if (ferma.matches) foglioA = e.target.scrollTop;
+  if (verso !== null && Math.abs(e.target.scrollTop - verso) < 1) verso = null;
+});
+$('#foglio').addEventListener('scrollend', () => { verso = null; });
+$('#foglio').addEventListener('blur', e => { if (!ferma.matches && document.activeElement !== e.target) e.target.removeAttribute('tabindex'); });
+larga.addEventListener('change', posaFoglio); ferma.addEventListener('change', posaFoglio);
+posaFoglio();
+// porta in vista un punto del foglio con 16 px di margine, se non si vede già tutto. Si muove solo il foglio, mai la pagina.
+// Se il foglio si sta già muovendo si guarda dove arriverà: due scelte vicine non lasciano fuori vista il punto dell'ultima
+function mostraNelFoglio(punti){
+  const f = $('#foglio'), r = [...punti].map(x => x.getBoundingClientRect());
+  if (!ferma.matches || !r.length) return;
+  const da = verso ?? f.scrollTop, cima = f.getBoundingClientRect().top + f.clientTop + da - f.scrollTop;
+  const su = Math.min(...r.map(x => x.top)) - cima, giu = cima + f.clientHeight - Math.max(...r.map(x => x.bottom));
+  if (su >= 0 && giu >= 0) return;
+  const a = da + (su < 0 ? Math.floor(su - 16) : Math.ceil(Math.min(16 - giu, su - 16)));
+  verso = Math.max(0, Math.min(a, f.scrollHeight - f.clientHeight));
+  f.scrollTop = verso;
+  if (Math.abs(f.scrollTop - verso) < 1) verso = null;                   // c'era già, o il movimento è ridotto
+}
 // nell'elenco ci sono le offerte che hai già davanti: quelle nuove di Cerca lavoro e quelle a cui ti sei candidato
 const etichettaOfferta = o => `${o.az}, ${o.pos} (${o.dove})`;
 $('#cv-offerta').innerHTML = Object.entries(OFFERTE).filter(([, o]) => cand.some(r => r.az === o.az)).map(([id, o]) => `<option value="${id}">${esc(etichettaOfferta(o))}</option>`).join('');
@@ -2276,13 +2526,14 @@ $('#proposte').addEventListener('click', e => {
   const b = e.target.closest('button[data-az]'); if (!b) return;
   const i = propostaVera(b.closest('.prop')), az = b.dataset.az; if (i < 0) return;
   if (az === 'annulla') delete scelte[chiave(i)]; else scelte[chiave(i)] = az;
-  aggiornaProposta(i); disegnaFoglio(); disegnaPunti();
+  aggiornaProposta(i); disegnaFoglio(); disegnaPunti(); mostraNelFoglio(puntiDi(i));
   const dopo = $('#prop-' + i)?.querySelector('button'); if (dopo) dopo.focus();
 });
+const puntiDi = i => document.querySelectorAll(`#foglio .slot[data-slot="${OFFERTE[offerta].proposte[i].slot}"]`);
 const mira = (e, on) => {
   const i = propostaVera(e.target.closest('.prop')); if (i < 0) return;
-  const slot = $(`#foglio .slot[data-slot="${OFFERTE[offerta].proposte[i].slot}"]`);
-  if (slot) slot.classList.toggle('mira', on);
+  puntiDi(i).forEach(slot => slot.classList.toggle('mira', on));
+  if (on) mostraNelFoglio(puntiDi(i));
 };
 $('#proposte').addEventListener('mouseover', e => mira(e, true));
 $('#proposte').addEventListener('mouseout', e => mira(e, false));
@@ -2468,6 +2719,7 @@ $('#ess-prop').addEventListener('click', e => {
   if (!a || !['si', 'no', 'annulla'].includes(az)) return;
   if (az === 'annulla') delete aggiunte[a.id]; else aggiunte[a.id] = az;
   aggiornaAggiunta(a.id); disegnaEss(); aggiornaFile();
+  if (az === 'si') mostraNelFoglio(document.querySelectorAll(`#foglio [data-agg="${a.id}"]`));
   const nome = nomeAgg(a);
   $('#ess-annuncio').textContent = az === 'si' ? `Aggiunta accettata: ${nome}. Ci sono ${contaEss()} su ${ESSENZIALI.length}.`
     : az === 'no' ? `Aggiunta rifiutata: ${nome} ${a.voce === null ? 'resta fuori dal CV' : 'resta tra le mancanti'}.` : `Scelta annullata: ${nome}.`;
@@ -2618,6 +2870,7 @@ function mostraVista(){
   VISTE.forEach(x => { $('#v-' + x).hidden = x !== v; });
   // la «Nuova ricerca» sta solo in Cerca lavoro: nelle altre sezioni il contenuto prende tutta la larghezza
   $('aside.pannello').hidden = v !== 'ufficio'; $('.app').classList.toggle('sola', v !== 'ufficio');
+  aggiornaRiepilogo();
   document.querySelectorAll('#menu a').forEach(a => {
     if (a.dataset.v === v){ a.setAttribute('aria-current', 'page'); a.scrollIntoView({block:'nearest', inline:'nearest'}); }
     else a.removeAttribute('aria-current');
